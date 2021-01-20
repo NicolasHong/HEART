@@ -35,6 +35,8 @@ def treeview_set_value(event,tv,first_col_width,col_width,controller_fun,control
     column= tv.identify_column(event.x)
     row = tv.identify_row(event.y) # row = item
     value = tv.set(row, column)    # find the current value in the selected cell
+    row_name = tv.set(row,0)   #find row name
+    column_name = tv["columns"][int(column.strip('#'))-1] #find column name
     # x, y, width, height = tv.bbox(row, column) # find location of selected cell
     rn=(event.y-25)//25
     cn=1+(event.x-first_col_width)//col_width+1 if event.x>first_col_width else 1 
@@ -49,7 +51,8 @@ def treeview_set_value(event,tv,first_col_width,col_width,controller_fun,control
             return 1
         tv.set(item, column=column, value=entryvalue)
         _column = column.strip('#')
-        controller_fun(controller,int(row),int(_column),entryvalue)
+        # controller_fun(controller,int(row),int(_column)-2,entryvalue)
+        controller_fun(controller,row_name,column_name,entryvalue)
         entryedit.destroy()
         # yesb.destroy()
         # nob.destroy() 
@@ -75,7 +78,7 @@ def treeview_show(tv,data,first_col_width,col_width):
     """
     Display data in treeview, with specific column widths.
     """
-
+    data = data.reset_index(drop=False)
     for item in tv.get_children():  #delete all existing items
         tv.delete(item)
         

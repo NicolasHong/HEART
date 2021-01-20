@@ -51,6 +51,10 @@ def read_set(filename):
     default_sets_i=default_sets['i']
     default_sets_t=default_sets['t']
     default_sets_d=default_sets['d']
+    default_sets_ng=default_sets['ng']
+    default_sets_coal=default_sets['coal']
+    default_sets_biomass=default_sets['biomass']
+    default_sets_lcoe=default_sets['lcoe']    
     default_c_b=pd.notnull(default_sets_c)    
     default_c=[]   
     default_g_b=pd.notnull(default_sets_g)
@@ -65,42 +69,40 @@ def read_set(filename):
     default_t=[]        
     default_d_b=pd.notnull(default_sets_d)
     default_d=[]    
-    for i in range(len(default_sets_c)):
-        if default_c_b[i] == True:
-            default_c.append(default_sets_c[i])
-        else:
-            pass
-    for i in range(len(default_sets_g)):
-        if default_g_b[i] == True:
-            default_g.append(default_sets_g[i])
-        else:
-            pass            
-    for i in range(len(default_sets_p)):
-        if default_p_b[i] == True:
-            default_p.append(default_sets_p[i])
-        else:
-            pass  
-    for i in range(len(default_sets_e)):
-        if default_e_b[i] == True:
-            default_e.append(default_sets_e[i])
-        else:
-            pass
-    for i in range(len(default_sets_i)):
-        if default_i_b[i] == True:
-            default_i.append(default_sets_i[i])
-        else:
-            pass  
+    default_ng_b=pd.notnull(default_sets_ng)
+    default_ng=[] 
+    default_coal_b=pd.notnull(default_sets_coal)
+    default_coal=[] 
+    default_biomass_b=pd.notnull(default_sets_biomass)
+    default_biomass=[] 
+    default_lcoe_b=pd.notnull(default_sets_lcoe)
+    default_lcoe=[]        
+    def hahaha(sets,b_l,l):
+        for i in range(len(sets)):
+            if b_l[i] == True:
+                l.append(sets[i])
+            else:
+                pass
+        return l  
+    default_c = hahaha(default_sets_c,default_c_b,default_c)       
+    default_g = hahaha(default_sets_g,default_g_b,default_g)       
+    default_p = hahaha(default_sets_p,default_p_b,default_p)       
+    default_e = hahaha(default_sets_e,default_e_b,default_e)       
+    default_i = hahaha(default_sets_i,default_i_b,default_i)       
     for i in range(len(default_sets_t)):
         if default_t_b[i] == True:
             default_t.append(int(default_sets_t[i]))
         else:
             pass  
-    for i in range(len(default_sets_d)):
-        if default_d_b[i] == True:
-            default_d.append(default_sets_d[i])
-        else:
-            pass                  
-    return default_c,default_g,default_p,default_e,default_i,default_t,default_d
+    default_d = hahaha(default_sets_d,default_d_b,default_d)       
+    default_ng = hahaha(default_sets_ng,default_ng_b,default_ng)       
+    default_coal = hahaha(default_sets_coal,default_coal_b,default_coal)       
+    default_biomass = hahaha(default_sets_biomass,default_biomass_b,default_biomass)       
+    default_lcoe = hahaha(default_sets_lcoe,default_lcoe_b,default_lcoe)       
+                          
+    return default_c,default_g,default_p,default_e,default_i,default_t,default_d,default_ng,default_coal,default_biomass,default_lcoe
+
+       
 
 def read_green_gray_blue(filename):
     """
@@ -404,7 +406,7 @@ def pack(source_dir,output_filename):
 def make_zip(source_dir,output_filename):
     zipf = zipfile.ZipFile(output_filename, 'w')
     pre_len = len(os.path.dirname(source_dir))
-    for parent, dirnames, filenames in os.walk(source_dir):
+    for parent, _, filenames in os.walk(source_dir): #_ is dirnames
         for filename in filenames:
             pathfile = os.path.join(parent, filename)
             arcname = pathfile[pre_len:].strip(os.path.sep)   #相对路径
@@ -493,10 +495,14 @@ class FrameTreeButton(ttk.LabelFrame):
         self.tree= Custom_Tree(self,style='SgEC.Treeview')          
         self.tree.place(x=0,y=0,anchor="nw",width=width,height = height-30)   
         try:
-            search_c = kwargs['search_c']
-            import_c = kwargs['import_c']           
+            search_c = kwargs['search_c']         
             self.button1 = ttk.Button(self,text='Search',style='SgEC3.TButton',command=search_c)    
             self.button1.place(x=width-5-60,y=5,anchor="se",width=60) 
+        except KeyError:
+            pass
+
+        try:
+            import_c = kwargs['import_c']           
             self.button2 = ttk.Button(self,text='Import',style='SgEC3.TButton',command=import_c)    
             self.button2.place(x=width-5,y=5,anchor="se",width=60) 
         except KeyError:
