@@ -24,6 +24,16 @@ sys.path.append(BASE_DIR)
 
 from core import custom
 
+def treeview_current_selection(tv):
+    """
+    Return row names of current seletions as list
+    """
+    items = tv.selection()
+    items_list = [int(i) for i in items]
+    
+    return items_list
+
+
 def treeview_set_value(event,tv,first_col_width,col_width,controller_fun,controller):
     """
     Revise data by binding a Double Click with Tree. 
@@ -74,10 +84,14 @@ def treeview_set_value(event,tv,first_col_width,col_width,controller_fun,control
     
     return None
 
-def treeview_show(tv,data,first_col_width,col_width):
+
+def treeview_show(tv,data,first_col_width,col_width,selected=None,all=True):
     """
     Display data in treeview, with specific column widths.
     """
+    if isinstance(selected,list):
+        data = data.iloc[selected,:]  #np.r_ [0,2,5,8,11,14]
+
     data = data.reset_index(drop=False)
     for item in tv.get_children():  #delete all existing items
         tv.delete(item)

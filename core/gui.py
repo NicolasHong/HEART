@@ -497,6 +497,7 @@ class AppGUI(tk.Tk):
         self.grayp,self.bluep,self.greenp,self.graye,self.bluee,self.greene = misc.read_green_gray_blue(docs_dir_default + 'GrayBlueGreen.csv')
         self.ptoe = misc.read_csv(docs_dir_default + 'PtoE.csv')  
         self.ctog = misc.read_csv(docs_dir_default + 'CtoG.csv')  
+        self.default_gcountry=misc.read_csv(docs_dir_default + 'GCountry.csv')
         self.default_b_y=int(self.default_t[0])
         self.default_e_y=int(self.default_t[-1])
         self.default_t=np.arange(self.default_b_y,self.default_e_y+1,1)
@@ -612,6 +613,7 @@ class AppGUI(tk.Tk):
         self.user_fpt = misc.read_csv(self.user_dir_basic + 'user_fpt.csv',default = self.default_fpt)
         # country set
         self.user_locations = self.user_lf.index.tolist() 
+        self.user_gcountry = misc.read_csv(self.user_dir_basic + 'user_gcountry.csv',default = self.default_gcountry)
         # self.user_locations = self.default_c if self.user_locations == [] else self.user_locations
 
     def h2_production_data(self):
@@ -769,27 +771,36 @@ class Basic_Information(ttk.Frame):
         self.FM_lable1.place(x=20,y=55,anchor="nw")    
         self.FM_cbb_country = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox') 
         self.FM_cbb_country["values"]=controller.default_c
-        self.FM_cbb_country.place(x=120,y=55,anchor="nw",width=100)     
+        self.FM_cbb_country.place(x=100,y=55,anchor="nw",width=140)     
         self.FM_cbb_country.bind("<<ComboboxSelected>>",lambda event:self.refresh_cbb_location(event,item=self.FM_cbb_country.get(),controller=controller))
         
-        # self.FM_cbb_country.bind("<<ComboboxSelected>>",lambda event:self.selected_locations_add(event,item=self.FM_cbb_country.get(),controller=controller))
         self.FM_lable_location = ttk.Label(self.frame_main,text='Location',style='SgEC2.TLabel')    
         self.FM_lable_location.place(x=20,y=105,anchor="nw")    
         self.FM_cbb_location = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox') 
-        self.FM_cbb_location.place(x=120,y=105,anchor="nw",width=100)     
-        # self.FM_cbb_location.bind("<<ComboboxSelected>>",lambda event:self.selected_locations_add(event,item=self.FM_cbb_location.get(),controller=controller))
-        # self.FM_cbb_location.bind('<Return>', lambda event:self.selected_locations_add(event,item=self.FM_cbb_location.get(),controller=controller))   
+        self.FM_cbb_location.place(x=100,y=105,anchor="nw",width=140)     
+        self.FM_cbb_location.bind("<<ComboboxSelected>>",lambda event:self.user_locations_add(event,location=self.FM_cbb_location.get(),country=self.FM_cbb_country.get(),controller=controller))
+        self.FM_cbb_location.bind('<Return>', lambda event:self.user_locations_add(event,item=self.FM_cbb_location.get(),controller=controller))   
       
-        self.FM_button_add = ttk.Button(self.frame_main,text='Add',style='SgEC3.TButton',command= lambda :self.selected_locations_clear(controller))    
-        self.FM_button_add.place(x=300,y=35,anchor="nw",width=100)
-        self.FM_button_delete = ttk.Button(self.frame_main,text='Delete',style='SgEC3.TButton',command= lambda :self.selected_locations_clear(controller))    
-        self.FM_button_delete.place(x=300,y=70,anchor="nw",width=100)
-        self.FM_button_deleteall = ttk.Button(self.frame_main,text='Delete All',style='SgEC3.TButton',command= lambda :self.selected_locations_clear(controller))    
-        self.FM_button_deleteall.place(x=300,y=105,anchor="nw",width=100)
+        self.FM_button_add = ttk.Button(self.frame_main,text='Add',style='SgEC3.TButton',command= lambda :self.user_locations_add(event=None,location=self.FM_cbb_location.get(),country=self.FM_cbb_country.get(),controller=controller))    
+        self.FM_button_add.place(x=250,y=35,anchor="nw",width=100)
+        self.FM_button_delete = ttk.Button(self.frame_main,text='Delete',style='SgEC3.TButton',command= lambda :self.user_locations_delete(controller))    
+        self.FM_button_delete.place(x=250,y=70,anchor="nw",width=100)
+        self.FM_button_deleteall = ttk.Button(self.frame_main,text='Delete All',style='SgEC3.TButton',command= lambda :self.user_locations_clear(controller))    
+        self.FM_button_deleteall.place(x=250,y=105,anchor="nw",width=100)
+        
+        self.display_option = tk.IntVar()
+        self.display_option.set(3)
+        self.FM_rb_1 = ttk.Radiobutton(self.frame_main, text='Single', variable=self.display_option,value=1,style='SgEC.TCheckbutton')
+        self.FM_rb_1.place(x=380,y=35,anchor="nw") 
+        self.FM_rb_2 = ttk.Radiobutton(self.frame_main, text='Multiple', variable=self.display_option,value=2,style='SgEC.TCheckbutton')
+        self.FM_rb_2.place(x=380,y=70,anchor="nw") 
+        self.FM_rb_3 = ttk.Radiobutton(self.frame_main, text='Dispaly All', variable=self.display_option,value=3,style='SgEC.TCheckbutton')
+        self.FM_rb_3.place(x=380,y=105,anchor="nw") 
 
-        self.FM_frame_cg = misc.FrameTreeButton(self.frame_main,width=400,height=170,text='Selected Locations') 
-        self.FM_frame_cg.place(x=400,y=0,anchor="nw") 
-        self.FM_tree_cg = self.FM_frame_cg.tree
+        self.FM_frame_gc = misc.FrameTreeButton(self.frame_main,width=400,height=170,text='Selected Locations') 
+        self.FM_frame_gc.place(x=490,y=0,anchor="nw") 
+        self.FM_tree_gc = self.FM_frame_gc.tree
+        self.FM_tree_gc.bind('<<TreeviewSelect>>',lambda event:self.FM_tree_cg_selected(event,controller))    
 
         #frame LF
         self.frame_lf = misc.FrameTreeButton(self.scrollable_frame,width=300,height=200,text='Financial',import_c=lambda:self.import_file_lf(controller)) 
@@ -862,26 +873,34 @@ class Basic_Information(ttk.Frame):
         self.selected_locations_cb_v = {}  #selected countries checkbotton value
         self.selected_locations_f = {}   #selected countries checkbotton frame
      
-        #frame1
-        self.frame1 = ttk.LabelFrame(self.scrollable_frame, text='Main',style='SgEC.TLabelframe')
-        self.frame1.place(x=20,y=2500,anchor="nw",width=900, height =200) 
-        self.F1_lable0 = ttk.Label(self.frame1,text='Country',style='SgEC2.TLabel')    
-        self.F1_lable0.place(x=10,y=5,anchor="nw")    
-        self.F1_cbb1 = ttk.Combobox(self.frame1,font=self.c_style.f3,style='SgEC.TCombobox') 
-        self.F1_cbb1["values"]=controller.default_c
-        self.F1_cbb1.place(x=90,y=5,anchor="nw",width=100)     
-        self.F1_cbb1.bind("<<ComboboxSelected>>",lambda event:self.selected_locations_add(event,item=self.F1_cbb1.get(),controller=controller))
-
-        #frame1_1
-        self.frame1_1 = ttk.LabelFrame(self.frame1, text='Country Set',style='SgEC.TLabelframe')
-        self.frame1_1.place(x=10,y=35,anchor="nw",width=880, height =130)
-
-        self.F1_button0 = ttk.Button(self.frame1_1,text='Clear all',style='SgEC3.TButton',command= lambda :self.selected_locations_clear(controller))    
-        self.F1_button0.place(x=875,y=5,anchor="se",width=100)
-
+        # #frame1
+        # self.frame1 = ttk.LabelFrame(self.scrollable_frame, text='Main',style='SgEC.TLabelframe')
+        # self.frame1.place(x=20,y=2500,anchor="nw",width=900, height =200) 
+        # self.F1_lable0 = ttk.Label(self.frame1,text='Country',style='SgEC2.TLabel')    
+        # self.F1_lable0.place(x=10,y=5,anchor="nw")    
+        # self.F1_cbb1 = ttk.Combobox(self.frame1,font=self.c_style.f3,style='SgEC.TCombobox') 
+        # self.F1_cbb1["values"]=controller.default_c
+        # self.F1_cbb1.place(x=90,y=5,anchor="nw",width=100)     
+        # self.F1_cbb1.bind("<<ComboboxSelected>>",lambda event:self.selected_locations_add(event,item=self.F1_cbb1.get(),controller=controller))
+        # #frame1_1
+        # self.frame1_1 = ttk.LabelFrame(self.frame1, text='Country Set',style='SgEC.TLabelframe')
+        # self.frame1_1.place(x=10,y=35,anchor="nw",width=880, height =130)
+        # self.F1_button0 = ttk.Button(self.frame1_1,text='Clear all',style='SgEC3.TButton',command= lambda :self.selected_locations_clear(controller))    
+        # self.F1_button0.place(x=875,y=5,anchor="se",width=100)
 
         self.loading_from_project(controller)
 
+    def loading_from_project(self,controller):
+
+        tree.treeview_show(self.FM_tree_gc,controller.user_gcountry,200,200)
+        self.refresh_tables(controller)
+        #update
+        self.update_selected_energy(controller)
+        #update tables
+        # self.update_tables(controller)
+        # self.update_energyp_all(controller)
+        #update page
+        self.update_user_locations_pages(controller)
 
     def refresh_cbb_location(self,event,item,controller):
         self.FM_cbb_location.delete(0, "end")
@@ -889,16 +908,6 @@ class Basic_Information(ttk.Frame):
         if np.nan in temp:
             temp.remove(np.nan) # remove NaN
         self.FM_cbb_location['values']= temp
-
-    def loading_from_project(self,controller):
-        for item in controller.user_locations:
-            self.create_frame_cb(item,controller)
-        #update
-        self.update_selected_energy(controller)
-        #update tables
-        self.update_tables(controller)
-        #update page
-        self.update_selected_locations_pages(controller)
 
     def revise_lf(self,controller,row,column,new_value):
         controller.user_lf.loc[row,column] = float(new_value)
@@ -1096,73 +1105,133 @@ class Basic_Information(ttk.Frame):
         controller.user_energyp_all = controller.user_energyp_all.append(controller.user_energyp_lcoe,ignore_index=False)
         controller.user_energyp_all.to_csv(controller.user_dir_basic+'user_energyp_all.csv') 
 
-    def create_frame_cb(self,item,controller):
-        i = len(self.selected_locations_f)                    
-        f= ttk.Frame(self.frame1_1,style='SgEC.TFrame')
-        v = tk.IntVar()
-        c = ttk.Checkbutton(f, text=item, variable=v,style='SgEC.TCheckbutton')
-        c.pack(side='left')  
-        v.set(1)
-        f.grid(column=i%6, row=i//6, sticky=tk.W)      
-        b = ttk.Button(f, text='✕', style='SgEC2.TButton',width=1.5, command=lambda: self.selected_locations_destroy(i,controller))
-        b.pack(side='left') 
-        self.selected_locations_f[item] = f  # add frame, which includes checkbox and button. For clear action.
-        self.selected_locations_cb_v[item] = v    
+    # def create_frame_cb(self,item,controller):
+    #     i = len(self.selected_locations_f)                    
+    #     f= ttk.Frame(self.frame1_1,style='SgEC.TFrame')
+    #     v = tk.IntVar()
+    #     c = ttk.Checkbutton(f, text=item, variable=v,style='SgEC.TCheckbutton')
+    #     c.pack(side='left')  
+    #     v.set(1)
+    #     f.grid(column=i%6, row=i//6, sticky=tk.W)      
+    #     b = ttk.Button(f, text='✕', style='SgEC2.TButton',width=1.5, command=lambda: self.selected_locations_destroy(i,controller))
+    #     b.pack(side='left') 
+    #     self.selected_locations_f[item] = f  # add frame, which includes checkbox and button. For clear action.
+    #     self.selected_locations_cb_v[item] = v    
 
-    def selected_locations_add(self,event,item,controller):   
-        self.F1_cbb1.delete(0, 'end') 
-        if item in controller.user_locations and item in self.selected_locations_f:
-            messagebox.showinfo('Warning','Exists! Please select another one')
-            return 
-        if item not in controller.default_c:
-            messagebox.showinfo('Warning',item + ' is not in Databank! Default data is adopted. Please check and revise!')
+    # def selected_locations_add(self,event,item,controller):   
+    #     self.F1_cbb1.delete(0, 'end') 
+    #     if item in controller.user_locations and item in self.selected_locations_f:
+    #         messagebox.showinfo('Warning','Exists! Please select another one')
+    #         return 
+    #     if item not in controller.default_c:
+    #         messagebox.showinfo('Warning',item + ' is not in Databank! Default data is adopted. Please check and revise!')
 
-        self.create_frame_cb(item,controller)
+    #     self.create_frame_cb(item,controller)
 
-        if not (item in controller.user_locations):
-            controller.user_locations.append(item)       
-        #update
-        self.update_selected_energy(controller)
-        #update tables
-        self.update_tables(controller)
-        self.update_energyp_all(controller)
-        #update page
-        self.update_selected_locations_pages(controller)
+    #     if not (item in controller.user_locations):
+    #         controller.user_locations.append(item)       
+    #     #update
+    #     self.update_selected_energy(controller)
+    #     #update tables
+    #     self.update_tables(controller)
+    #     self.update_energyp_all(controller)
+    #     #update page
+    #     self.update_user_locations_pages(controller)
 
-    def selected_locations_destroy(self,ind,controller):    
-        controller.user_locations.pop(ind)
+    # def selected_locations_destroy(self,ind,controller):    
+    #     controller.user_locations.pop(ind)
          
-        for key in self.selected_locations_f:
-            if self.selected_locations_f[key].winfo_exists():    # Checks if the widget exists or not
-                self.selected_locations_f[key].destroy()        # use destroy if you dont need those checkbuttons in future    
+    #     for key in self.selected_locations_f:
+    #         if self.selected_locations_f[key].winfo_exists():    # Checks if the widget exists or not
+    #             self.selected_locations_f[key].destroy()        # use destroy if you dont need those checkbuttons in future    
                              
-        self.selected_locations_f = {}   
-        self.selected_locations_cb_v = {}
-        for item in controller.user_locations:   
-            self.create_frame_cb(item,controller)
-        #update
-        self.update_selected_energy(controller)
-        #update tables
-        self.update_tables(controller)
-        self.update_energyp_all(controller)
-        #
-        self.update_selected_locations_pages(controller)
+    #     self.selected_locations_f = {}   
+    #     self.selected_locations_cb_v = {}
+    #     for item in controller.user_locations:   
+    #         self.create_frame_cb(item,controller)
+    #     #update
+    #     self.update_selected_energy(controller)
+    #     #update tables
+    #     self.update_tables(controller)
+    #     self.update_energyp_all(controller)
+    #     #update page
+    #     self.update_user_locations_pages(controller)
 
-    def selected_locations_clear(self,controller):  
-        for i in self.selected_locations_f:
-            if self.selected_locations_f[i].winfo_exists():    # Checks if the widget exists or not
-                self.selected_locations_f[i].destroy()        # use destroy if you dont need those checkbuttons in future        
-        controller.user_locations = []
-        self.selected_locations_f = {}          
-        self.selected_locations_cb_v = {}
+    # def selected_locations_clear(self,controller):  
+    #     for i in self.selected_locations_f:
+    #         if self.selected_locations_f[i].winfo_exists():    # Checks if the widget exists or not
+    #             self.selected_locations_f[i].destroy()        # use destroy if you dont need those checkbuttons in future        
+    #     controller.user_locations = []
+    #     self.selected_locations_f = {}          
+    #     self.selected_locations_cb_v = {}
+    #     #update
+    #     self.update_selected_energy(controller)
+    #     #update tables
+    #     self.update_tables(controller)
+    #     self.update_energyp_all(controller)
+    #     #update page
+    #     self.update_user_locations_pages(controller)
+
+    def user_locations_add(self,event,location,country,controller):
+        if location == '' or country == '':
+            messagebox.showinfo('Warning','Not completed!')
+            return 
+        if location in controller.user_locations:
+            messagebox.showinfo('Warning','Exists! Please select another one')
+            return
+        if location not in controller.default_g:
+            messagebox.showinfo('Warning',location + ' is not in Databank! Default data is adopted. Please check and revise!')
+        self.FM_cbb_location.delete(0, 'end') 
+        controller.user_locations.append(location)
+        controller.user_gcountry.loc[location] = country
+        tree.treeview_show(self.FM_tree_gc,controller.user_gcountry,200,200)
+        controller.user_gcountry.to_csv(controller.user_dir_basic+'user_gcountry.csv')
         #update
         self.update_selected_energy(controller)
         #update tables
         self.update_tables(controller)
         self.update_energyp_all(controller)
         #update page
-        self.update_selected_locations_pages(controller)
+        self.update_user_locations_pages(controller)        
 
+    def user_locations_delete(self,controller):
+        
+        selected = tree.treeview_current_selection(self.FM_tree_gc)
+        selected.reverse()
+        for i in selected:
+            controller.user_locations.pop(i)
+        to_drop =list(set(controller.user_gcountry.index.tolist()).difference(set(controller.user_locations)))
+        controller.user_gcountry= controller.user_gcountry.drop(index=to_drop)
+        tree.treeview_show(self.FM_tree_gc,controller.user_gcountry,200,200)
+        controller.user_gcountry.to_csv(controller.user_dir_basic+'user_gcountry.csv')
+
+        #update
+        self.update_selected_energy(controller)
+        #update tables
+        self.update_tables(controller)
+        self.update_energyp_all(controller)
+        #update page
+        self.update_user_locations_pages(controller)        
+
+    def user_locations_clear(self,controller):
+        controller.user_locations = []
+        controller.user_gcountry= controller.user_gcountry.drop(index=controller.user_gcountry.index)
+        tree.treeview_show(self.FM_tree_gc,controller.user_gcountry,200,200)
+        controller.user_gcountry.to_csv(controller.user_dir_basic+'user_gcountry.csv')
+        #update
+        self.update_selected_energy(controller)
+        #update tables
+        self.update_tables(controller)
+        self.update_energyp_all(controller)
+        #update page
+        self.update_user_locations_pages(controller)  
+
+    def FM_tree_cg_selected(self,event,controller):
+        if self.display_option.get() ==3:
+            pass
+        else:
+            self.refresh_tables(controller,selected=tree.treeview_current_selection(self.FM_tree_gc))
+        
     def update_t(self,event,controller):
         old_user_t_s = controller.user_t_s
         old_user_b_y = controller.user_b_y
@@ -1237,21 +1306,22 @@ class Basic_Information(ttk.Frame):
         controller.user_co2ds.to_csv(controller.user_dir_basic+'user_co2ds.csv')
         controller.user_fps.to_csv(controller.user_dir_basic+'user_fps.csv')
         controller.user_fpt.to_csv(controller.user_dir_basic+'user_fpt.csv')
-    def refresh_tables(self,controller):
-        tree.treeview_show(self.FLF_tree,controller.user_lf,100,100)
-        tree.treeview_show(self.FEP_tree,controller.user_electricity,100,100)
-        tree.treeview_show(self.FGEF_tree,controller.user_electricity_cf,100,100)
-        tree.treeview_show(self.FCT_tree,controller.user_ct,100,100)
-        tree.treeview_show(self.FNG_tree,controller.user_energyp_ng,200,100)
-        tree.treeview_show(self.FCoal_tree,controller.user_energyp_coal,200,100)
-        tree.treeview_show(self.FBiomass_tree,controller.user_energyp_biomass,200,100)
-        tree.treeview_show(self.FLCOE_tree,controller.user_energyp_lcoe,200,100)
-        tree.treeview_show(self.FCO2DS_tree,controller.user_co2ds,100,100)
-        tree.treeview_show(self.FFPS_tree,controller.user_fps,100,100)
-        tree.treeview_show(self.FFPT_tree,controller.user_fpt,100,100)
-        
+
+    def refresh_tables(self,controller,selected=None):
+        tree.treeview_show(self.FLF_tree,controller.user_lf,100,100,selected)
+        tree.treeview_show(self.FEP_tree,controller.user_electricity,100,100,selected)
+        tree.treeview_show(self.FGEF_tree,controller.user_electricity_cf,100,100,selected)
+        tree.treeview_show(self.FCT_tree,controller.user_ct,100,100,selected)
+        tree.treeview_show(self.FNG_tree,controller.user_energyp_ng,200,100,selected)
+        tree.treeview_show(self.FCoal_tree,controller.user_energyp_coal,200,100,selected)
+        tree.treeview_show(self.FBiomass_tree,controller.user_energyp_biomass,200,100,selected)
+        tree.treeview_show(self.FLCOE_tree,controller.user_energyp_lcoe,200,100,selected)
+        tree.treeview_show(self.FCO2DS_tree,controller.user_co2ds,100,100,selected)
+        tree.treeview_show(self.FFPS_tree,controller.user_fps,100,100,selected)
+        tree.treeview_show(self.FFPT_tree,controller.user_fpt,100,100,selected)
+    
     #### Need to update data in other pages
-    def update_selected_locations_pages(self,controller):
+    def update_user_locations_pages(self,controller):
         try:
             controller.tabs['H2_Production'].F1_cbb1["values"]= controller.user_locations
         except KeyError:
