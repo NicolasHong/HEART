@@ -1,0 +1,12 @@
+p,,,,,
+SMR,PNG,LNG,CNG,NGL,LPG
+SMRCCS,PNG,LNG,CNG,NGL,LPG
+ATR,PNG,LNG,CNG,NGL,LPG
+ATRCCS,PNG,LNG,CNG,NGL,LPG
+CG,Coal,,,,
+CGCCS,Coal,,,,
+BG,Biomass,,,,
+BGCCS,Biomass,,,,
+WEALK,Solar-E,Wind-E,Biomass-E,,
+WEPEM,Solar-E,Wind-E,Biomass-E,,
+WESOEC,Solar-E,Wind-E,Biomass-E,,
