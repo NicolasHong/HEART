@@ -510,23 +510,25 @@ class AppGUI(tk.Tk):
         self.default_energyp_biomass = misc.read_csv(docs_dir_default + 'Defaultenergyp_Biomass.csv',method=2)  
         self.default_energyp_lcoe = misc.read_csv(docs_dir_default + 'Defaultenergyp_LCOE.csv',method=2)  
 
-        self.default_electricity = misc.read_csv(docs_dir_default + 'DefaultElectricity.csv')  
-        self.default_electricity_cf = misc.read_csv(docs_dir_default + 'DefaultElectricityCF.csv')         
+        self.default_gridp = misc.read_csv(docs_dir_default + 'DefaultGridP.csv')  
+        self.default_gridef = misc.read_csv(docs_dir_default + 'DefaultGridEF.csv')         
         self.default_ct = misc.read_csv(docs_dir_default + 'DefaultCT.csv')
         self.default_co2ds = misc.read_csv(docs_dir_default + 'DefaultCO2DS.csv')
         self.default_fps = misc.read_csv(docs_dir_default + 'DefaultFPS.csv')
         self.default_fpt = misc.read_csv(docs_dir_default + 'DefaultFPT.csv')
+        self.default_efsf = misc.read_csv(docs_dir_default + 'DefaultEFSF.csv')
+        self.default_eftf = misc.read_csv(docs_dir_default + 'DefaultEFTF.csv')
 
         self.alldata = {'default_lf':self.default_lf,'default_fps':self.default_fps}
   
         #default production technologies
         self.default_we = misc.read_csv(docs_dir_default + 'DefaultWE.csv')       
-        self.default_h2p= misc.read_csv(docs_dir_default + 'DefaultH2P.csv',method=2)
-        self.default_h2p_c= self.default_h2p.reset_index(drop=False)  
-        self.default_h2p_c= self.default_h2p_c.rename(columns={'pe':'cpe'})
-        self.default_h2p_c= self.default_h2p_c.set_index('cpe',drop=True)  # for loading
-        self.default_h2pcr= misc.read_csv(docs_dir_default + 'DefaultH2PCR.csv',method=2)
-        self.default_h2pei= misc.read_csv(docs_dir_default + 'DefaultH2PEI.csv',method=2)
+        self.default_h2p_tedp = misc.read_csv(docs_dir_default + 'DefaultH2P_TEDP.csv',method=3)
+        self.default_h2p_g= self.default_h2p_tedp.reset_index(drop=False)  
+        self.default_h2p_g= self.default_h2p_g.rename(columns={'pei':'gpei'})
+        self.default_h2p_g= self.default_h2p_g.set_index('gpei',drop=True)  # for loading
+        self.default_h2p_crfp= misc.read_csv(docs_dir_default + 'DefaultH2P_CRFP.csv',method=3)
+        self.default_h2p_efp= misc.read_csv(docs_dir_default + 'DefaultH2P_EFP.csv',method=3)
         #default demand, historical energy data, projection setting
         self.default_h2de = misc.read_csv(docs_dir_default + 'DefaultH2DE.csv') 
         self.default_his_energy = misc.read_csv(docs_dir_default + 'DefaultHISEnergy.csv')  
@@ -605,12 +607,14 @@ class AppGUI(tk.Tk):
         self.user_energyp_biomass = misc.read_csv(self.user_dir_basic + 'user_energyp_biomass.csv',default = self.default_energyp_biomass)
         self.user_energyp_lcoe = misc.read_csv(self.user_dir_basic + 'user_energyp_lcoe.csv',default = self.default_energyp_lcoe)
         
-        self.user_electricity = misc.read_csv(self.user_dir_basic + 'user_electricity.csv',default = self.default_electricity)
-        self.user_electricity_cf = misc.read_csv(self.user_dir_basic + 'user_electricity_cf.csv',default = self.default_electricity_cf)
+        self.user_girdp = misc.read_csv(self.user_dir_basic + 'user_girdp.csv',default = self.default_gridp)
+        self.user_girdef = misc.read_csv(self.user_dir_basic + 'user_girdef.csv',default = self.default_gridef)
         self.user_ct = misc.read_csv(self.user_dir_basic + 'user_ct.csv',default = self.default_ct)
         self.user_co2ds = misc.read_csv(self.user_dir_basic + 'user_co2ds.csv',default = self.default_co2ds)
         self.user_fps = misc.read_csv(self.user_dir_basic + 'user_fps.csv',default = self.default_fps)
         self.user_fpt = misc.read_csv(self.user_dir_basic + 'user_fpt.csv',default = self.default_fpt)
+        self.user_eftf = misc.read_csv(self.user_dir_basic + 'user_eftf.csv',default = self.default_eftf)
+        self.user_efsf = misc.read_csv(self.user_dir_basic + 'user_efsf.csv',default = self.default_efsf)        
         # country set
         self.user_locations = self.user_lf.index.tolist() 
         self.user_gcountry = misc.read_csv(self.user_dir_basic + 'user_gcountry.csv',default = self.default_gcountry)
@@ -619,18 +623,21 @@ class AppGUI(tk.Tk):
     def h2_production_data(self):
         #user production technologies
         self.user_we =  misc.read_csv(self.user_dir_production + 'user_we.csv',default = self.default_we)
-        self.user_h2p =  misc.read_csv(self.user_dir_production + 'user_h2p.csv',default = self.default_h2p_c)
-        self.user_h2pcr =  misc.read_csv(self.user_dir_production + 'user_h2pcr.csv',default = self.default_h2pcr)    
-        self.user_h2pei = misc.read_csv(self.user_dir_production + 'user_h2pei.csv',default = self.default_h2pei)
+        self.user_h2p_tedp =  misc.read_csv(self.user_dir_production + 'user_h2p_tedp.csv',default = self.default_h2p_g)
+        self.user_h2p_crfp =  misc.read_csv(self.user_dir_production + 'user_h2p_crfp.csv',default = self.default_h2p_crfp)    
+        self.user_h2p_efp = misc.read_csv(self.user_dir_production + 'user_h2p_efp.csv',default = self.default_h2p_efp)
 
-        self.user_production = self.user_h2p.index.tolist()
-        self.user_production_pe = []        
-        self.user_production_countries = []  
+        self.user_production = self.user_h2p_tedp.index.tolist()
+        self.user_production_pei = []        
+        self.user_production_locations = []  
 
-        self.user_production_cost = pd.DataFrame(columns=['cpe','CAPEX','FXOPEX','VAOPEX','CARBONT','CARBOND','H2COST'])
-        self.user_production_cost.set_index('cpe',inplace=True)
-        self.user_production_cost_2 = pd.DataFrame(columns=['cpe','CAPEX','FXOPEX','VAOPEX','CARBONT','CARBOND','H2COST'])
-        self.user_production_cost_2.set_index('cpe',inplace=True)   
+        self.user_production_cost = pd.DataFrame(columns=['gpei','CAPEX','FXOPEX','VAOPEX','CARBONT','CARBOND','H2COST'])
+        self.user_production_cost.set_index('gpei',inplace=True)
+        self.user_production_cost_2 = pd.DataFrame(columns=['gpei','CAPEX','FXOPEX','VAOPEX','CARBONT','CARBOND','H2COST'])
+        self.user_production_cost_2.set_index('gpei',inplace=True)   
+        gpei = pd.DataFrame(columns=['gpei'])
+        gpei.set_index('gpei',inplace=True)   
+        self.user_gpei = misc.read_csv(self.user_dir_production + 'user_gpei.csv',default = gpei)
 
     def h2_demand_data(self):    
         #user demand
@@ -779,7 +786,7 @@ class Basic_Information(ttk.Frame):
         self.FM_cbb_location = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox') 
         self.FM_cbb_location.place(x=100,y=105,anchor="nw",width=140)     
         self.FM_cbb_location.bind("<<ComboboxSelected>>",lambda event:self.user_locations_add(event,location=self.FM_cbb_location.get(),country=self.FM_cbb_country.get(),controller=controller))
-        self.FM_cbb_location.bind('<Return>', lambda event:self.user_locations_add(event,item=self.FM_cbb_location.get(),controller=controller))   
+        self.FM_cbb_location.bind('<Return>', lambda event:self.user_locations_add(event,location=self.FM_cbb_location.get(),country=self.FM_cbb_country.get(),controller=controller))   
       
         self.FM_button_add = ttk.Button(self.frame_main,text='Add',style='SgEC3.TButton',command= lambda :self.user_locations_add(event=None,location=self.FM_cbb_location.get(),country=self.FM_cbb_country.get(),controller=controller))    
         self.FM_button_add.place(x=250,y=35,anchor="nw",width=100)
@@ -796,7 +803,8 @@ class Basic_Information(ttk.Frame):
         self.FM_rb_2.place(x=380,y=70,anchor="nw") 
         self.FM_rb_3 = ttk.Radiobutton(self.frame_main, text='Dispaly All', variable=self.display_option,value=3,style='SgEC.TCheckbutton')
         self.FM_rb_3.place(x=380,y=105,anchor="nw") 
-
+        self.FM_rb_3.bind('<Button-1>', lambda event:self.refresh_tables(controller,selected=None))   
+      
         self.FM_frame_gc = misc.FrameTreeButton(self.frame_main,width=400,height=170,text='Selected Locations') 
         self.FM_frame_gc.place(x=490,y=0,anchor="nw") 
         self.FM_tree_gc = self.FM_frame_gc.tree
@@ -857,37 +865,34 @@ class Basic_Information(ttk.Frame):
         self.FCO2DS_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.FCO2DS_tree,100,100,self.revise_co2ds,controller))                        
 
         #frame FPT 
-        self.frame_FPT = misc.FrameTreeButton(self.scrollable_frame,width=1220, height =200, text='Fuel price of trucking, $/MWh',import_c=lambda:self.import_file_fpt(controller))
+        self.frame_FPT = misc.FrameTreeButton(self.scrollable_frame,width=1220, height =200, text='Fuel price of trucking, $/L (Default as Diesel)',import_c=lambda:self.import_file_fpt(controller))
         self.frame_FPT.place(x=20,y=1900,anchor="nw") 
         self.FFPT_tree=self.frame_FPT.tree
         self.FFPT_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.FFPT_tree,100,100,self.revise_fpt,controller))                        
 
         #frame FPS
-        self.frame_FPS = misc.FrameTreeButton(self.scrollable_frame,width=1220, height =200, text='Fuel price of shipping, $/MWh',import_c=lambda:self.import_file_fps(controller))
+        self.frame_FPS = misc.FrameTreeButton(self.scrollable_frame,width=1220, height = 200, text='Fuel price of shipping, $/t (Default as Marine Diesel Oil)',import_c=lambda:self.import_file_fps(controller))
         self.frame_FPS.place(x=20,y=2110,anchor="nw") 
         self.FFPS_tree=self.frame_FPS.tree
         self.FFPS_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.FFPS_tree,100,100,self.revise_fps,controller))                        
+
+        #frame EFTF 
+        self.frame_EFTF = misc.FrameTreeButton(self.scrollable_frame,width=1220, height = 200, text='Emission factor of trucking fuel, kg CO2/L (Default as Diesel)',import_c=lambda:self.import_file_eftf(controller))
+        self.frame_EFTF.place(x=20,y=2320,anchor="nw") 
+        self.FEFTF_tree=self.frame_EFTF.tree
+        self.FEFTF_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.FEFTF_tree,100,100,self.revise_eftf,controller))                        
+
+        #frame EFSF
+        self.frame_EFSF = misc.FrameTreeButton(self.scrollable_frame,width=1220, height = 200, text='Emission factor of trucking fuel, kg CO2/kg (Default as Marine Diesel Oil)',import_c=lambda:self.import_file_efsf(controller))
+        self.frame_EFSF.place(x=20,y=2530,anchor="nw") 
+        self.FEFSF_tree=self.frame_EFSF.tree
+        self.FEFSF_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.FEFSF_tree,100,100,self.revise_efsf,controller))                        
 
         self.selected_locations_cb = {}     #selected countries checkbotton 
         self.selected_locations_cb_b = {}   #selected countries checkbotton botton to delete entire frame
         self.selected_locations_cb_v = {}  #selected countries checkbotton value
         self.selected_locations_f = {}   #selected countries checkbotton frame
-     
-        # #frame1
-        # self.frame1 = ttk.LabelFrame(self.scrollable_frame, text='Main',style='SgEC.TLabelframe')
-        # self.frame1.place(x=20,y=2500,anchor="nw",width=900, height =200) 
-        # self.F1_lable0 = ttk.Label(self.frame1,text='Country',style='SgEC2.TLabel')    
-        # self.F1_lable0.place(x=10,y=5,anchor="nw")    
-        # self.F1_cbb1 = ttk.Combobox(self.frame1,font=self.c_style.f3,style='SgEC.TCombobox') 
-        # self.F1_cbb1["values"]=controller.default_c
-        # self.F1_cbb1.place(x=90,y=5,anchor="nw",width=100)     
-        # self.F1_cbb1.bind("<<ComboboxSelected>>",lambda event:self.selected_locations_add(event,item=self.F1_cbb1.get(),controller=controller))
-        # #frame1_1
-        # self.frame1_1 = ttk.LabelFrame(self.frame1, text='Country Set',style='SgEC.TLabelframe')
-        # self.frame1_1.place(x=10,y=35,anchor="nw",width=880, height =130)
-        # self.F1_button0 = ttk.Button(self.frame1_1,text='Clear all',style='SgEC3.TButton',command= lambda :self.selected_locations_clear(controller))    
-        # self.F1_button0.place(x=875,y=5,anchor="se",width=100)
-
+    
         self.loading_from_project(controller)
 
     def loading_from_project(self,controller):
@@ -914,12 +919,12 @@ class Basic_Information(ttk.Frame):
         controller.user_lf.to_csv(controller.user_dir_basic+'user_lf.csv')
         
     def revise_electricity(self,controller,row,column,new_value):
-        controller.user_electricity.loc[row,column] = float(new_value)
-        controller.user_electricity.to_csv(controller.user_dir_basic+'user_electricity.csv')
+        controller.user_girdp.loc[row,column] = float(new_value)
+        controller.user_girdp.to_csv(controller.user_dir_basic+'user_girdp.csv')
 
     def revise_electricity_cf(self,controller,row,column,new_value):
-        controller.user_electricity_cf.loc[row,column] = float(new_value)
-        controller.user_electricity_cf.to_csv(controller.user_dir_basic+'user_electricity_cf.csv')
+        controller.user_girdef.loc[row,column] = float(new_value)
+        controller.user_girdef.to_csv(controller.user_dir_basic+'user_girdef.csv')
 
     def revise_ct(self,controller,row,column,new_value):
         controller.user_ct.loc[row,column] = float(new_value)
@@ -953,10 +958,18 @@ class Basic_Information(ttk.Frame):
         controller.user_fpt.loc[row,column] = float(new_value)
         controller.user_fpt.to_csv(controller.user_dir_basic+'user_fpt.csv')
 
+    def revise_efsf(self,controller,row,column,new_value):
+        controller.user_efsf.loc[row,column] = float(new_value)
+        controller.user_efsf.to_csv(controller.user_dir_basic+'user_efsf.csv')
+
+    def revise_eftf(self,controller,row,column,new_value):
+        controller.user_eftf.loc[row,column] = float(new_value)
+        controller.user_eftf.to_csv(controller.user_dir_basic+'user_eftf.csv')
+
     def update_tables(self,controller):
         self.search_default_lf(controller)
-        self.search_default_electricity(controller)
-        self.search_default_electricity_cf(controller)
+        self.search_default_gridp(controller)
+        self.search_default_gridef(controller)
         self.search_default_ct(controller)
         self.search_default_co2ds(controller)
         self.search_default_energyp_ng(controller)
@@ -965,6 +978,8 @@ class Basic_Information(ttk.Frame):
         self.search_default_energyp_lcoe(controller)
         self.search_default_fpt(controller)
         self.search_default_fps(controller)
+        self.search_default_eftf(controller)
+        self.search_default_efsf(controller)
 
         self.save_to_csv(controller)
         self.refresh_tables(controller)
@@ -974,15 +989,15 @@ class Basic_Information(ttk.Frame):
         # tree.treeview_show(self.FLF_tree,controller.user_lf,100,100)#
         # controller.user_lf.to_csv(controller.user_dir_basic+'user_lf.csv')
 
-    def search_default_electricity(self,controller):
-        controller.user_electricity = misc.search_default(controller.user_electricity,controller.user_locations,controller.default_electricity,controller.user_t_s,100,'g')
-        # tree.treeview_show(self.FEP_tree,controller.user_electricity,100,100)
-        # controller.user_electricity.to_csv(controller.user_dir_basic+'user_electricity.csv')
+    def search_default_gridp(self,controller):
+        controller.user_girdp = misc.search_default(controller.user_girdp,controller.user_locations,controller.default_gridp,controller.user_t_s,100,'g')
+        # tree.treeview_show(self.FEP_tree,controller.user_girdp,100,100)
+        # controller.user_girdp.to_csv(controller.user_dir_basic+'user_girdp.csv')
 
-    def search_default_electricity_cf(self,controller):
-        controller.user_electricity_cf = misc.search_default(controller.user_electricity_cf,controller.user_locations,controller.default_electricity_cf,controller.user_t_s,100,'g')
-        # tree.treeview_show(self.FGEF_tree,controller.user_electricity_cf,100,100)
-        # controller.user_electricity_cf.to_csv(controller.user_dir_basic+'user_electricity_cf.csv')
+    def search_default_gridef(self,controller):
+        controller.user_girdef = misc.search_default(controller.user_girdef,controller.user_locations,controller.default_gridef,controller.user_t_s,100,'g')
+        # tree.treeview_show(self.FGEF_tree,controller.user_girdef,100,100)
+        # controller.user_girdef.to_csv(controller.user_dir_basic+'user_girdef.csv')
 
     def search_default_ct(self,controller):
         controller.user_ct = misc.search_default(controller.user_ct,controller.user_locations,controller.default_ct,controller.user_t_s,200,'g')        
@@ -1015,14 +1030,20 @@ class Basic_Information(ttk.Frame):
         # controller.user_co2ds.to_csv(controller.user_dir_basic+'user_co2ds.csv')
 
     def search_default_fps(self,controller):
-        controller.user_fps = misc.search_default(controller.user_fps,controller.user_locations,controller.default_fps,controller.user_t_s,0.037,'g') 
+        controller.user_fps = misc.search_default(controller.user_fps,controller.user_locations,controller.default_fps,controller.user_t_s,450,'g') 
         # tree.treeview_show(self.FFPS_tree,controller.user_fps,100,100)
         # controller.user_fps.to_csv(controller.user_dir_basic+'user_fps.csv')
 
     def search_default_fpt(self,controller):
-        controller.user_fpt = misc.search_default(controller.user_fpt,controller.user_locations,controller.default_fpt,controller.user_t_s,0.115,'g') 
+        controller.user_fpt = misc.search_default(controller.user_fpt,controller.user_locations,controller.default_fpt,controller.user_t_s,1.15,'g') 
         # tree.treeview_show(self.FFPT_tree,controller.user_fpt,100,100)
         # controller.user_fpt.to_csv(controller.user_dir_basic+'user_fpt.csv')
+
+    def search_default_efsf(self,controller):
+        controller.user_efsf = misc.search_default(controller.user_efsf,controller.user_locations,controller.default_efsf,controller.user_t_s,3.2,'g') 
+
+    def search_default_eftf(self,controller):
+        controller.user_eftf = misc.search_default(controller.user_eftf,controller.user_locations,controller.default_eftf,controller.user_t_s,2.68,'g') 
 
     def import_file_lf(self,controller): 
         b,df = misc.import_file(controller.user_dir_basic,'user_lf.csv')
@@ -1030,14 +1051,14 @@ class Basic_Information(ttk.Frame):
         tree.treeview_show(self.FLF_tree,controller.user_lf,100,100)
 
     def import_file_electricity(self,controller): 
-        b,df = misc.import_file(controller.user_dir_basic,'user_electricity.csv')
-        controller.user_electricity = df if b == True else controller.user_electricity
-        tree.treeview_show(self.FEP_tree,controller.user_electricity,100,100)
+        b,df = misc.import_file(controller.user_dir_basic,'user_girdp.csv')
+        controller.user_girdp = df if b == True else controller.user_girdp
+        tree.treeview_show(self.FEP_tree,controller.user_girdp,100,100)
 
     def import_file_electricity_cf(self,controller): 
-        b,df = misc.import_file(controller.user_dir_basic,'user_electricity_cf.csv')
-        controller.user_electricity_cf = df if b == True else controller.user_electricity_cf
-        tree.treeview_show(self.FGEF_tree,controller.user_electricity_cf,100,100)
+        b,df = misc.import_file(controller.user_dir_basic,'user_girdef.csv')
+        controller.user_girdef = df if b == True else controller.user_girdef
+        tree.treeview_show(self.FGEF_tree,controller.user_girdef,100,100)
 
     def import_file_ct(self,controller): 
         b,df = misc.import_file(controller.user_dir_basic,'user_ct.csv')
@@ -1078,6 +1099,16 @@ class Basic_Information(ttk.Frame):
         b,df = misc.import_file(controller.user_dir_basic,'user_fpt.csv')
         controller.user_fpt = df if b == True else controller.user_fpt
         tree.treeview_show(self.FFPT_tree,controller.user_fpt,100,100)
+
+    def import_file_efsf(self,controller): 
+        b,df = misc.import_file(controller.user_dir_basic,'user_efsf.csv')
+        controller.user_efsf = df if b == True else controller.user_efsf
+        tree.treeview_show(self.FEFSF_tree,controller.user_efsf,100,100)
+
+    def import_file_eftf(self,controller): 
+        b,df = misc.import_file(controller.user_dir_basic,'user_eftf.csv')
+        controller.user_eftf = df if b == True else controller.user_eftf
+        tree.treeview_show(self.FEFTF_tree,controller.user_eftf,100,100)
         
     def update_selected_energy(self,controller):
         self.selected_energy = []
@@ -1105,73 +1136,6 @@ class Basic_Information(ttk.Frame):
         controller.user_energyp_all = controller.user_energyp_all.append(controller.user_energyp_lcoe,ignore_index=False)
         controller.user_energyp_all.to_csv(controller.user_dir_basic+'user_energyp_all.csv') 
 
-    # def create_frame_cb(self,item,controller):
-    #     i = len(self.selected_locations_f)                    
-    #     f= ttk.Frame(self.frame1_1,style='SgEC.TFrame')
-    #     v = tk.IntVar()
-    #     c = ttk.Checkbutton(f, text=item, variable=v,style='SgEC.TCheckbutton')
-    #     c.pack(side='left')  
-    #     v.set(1)
-    #     f.grid(column=i%6, row=i//6, sticky=tk.W)      
-    #     b = ttk.Button(f, text='✕', style='SgEC2.TButton',width=1.5, command=lambda: self.selected_locations_destroy(i,controller))
-    #     b.pack(side='left') 
-    #     self.selected_locations_f[item] = f  # add frame, which includes checkbox and button. For clear action.
-    #     self.selected_locations_cb_v[item] = v    
-
-    # def selected_locations_add(self,event,item,controller):   
-    #     self.F1_cbb1.delete(0, 'end') 
-    #     if item in controller.user_locations and item in self.selected_locations_f:
-    #         messagebox.showinfo('Warning','Exists! Please select another one')
-    #         return 
-    #     if item not in controller.default_c:
-    #         messagebox.showinfo('Warning',item + ' is not in Databank! Default data is adopted. Please check and revise!')
-
-    #     self.create_frame_cb(item,controller)
-
-    #     if not (item in controller.user_locations):
-    #         controller.user_locations.append(item)       
-    #     #update
-    #     self.update_selected_energy(controller)
-    #     #update tables
-    #     self.update_tables(controller)
-    #     self.update_energyp_all(controller)
-    #     #update page
-    #     self.update_user_locations_pages(controller)
-
-    # def selected_locations_destroy(self,ind,controller):    
-    #     controller.user_locations.pop(ind)
-         
-    #     for key in self.selected_locations_f:
-    #         if self.selected_locations_f[key].winfo_exists():    # Checks if the widget exists or not
-    #             self.selected_locations_f[key].destroy()        # use destroy if you dont need those checkbuttons in future    
-                             
-    #     self.selected_locations_f = {}   
-    #     self.selected_locations_cb_v = {}
-    #     for item in controller.user_locations:   
-    #         self.create_frame_cb(item,controller)
-    #     #update
-    #     self.update_selected_energy(controller)
-    #     #update tables
-    #     self.update_tables(controller)
-    #     self.update_energyp_all(controller)
-    #     #update page
-    #     self.update_user_locations_pages(controller)
-
-    # def selected_locations_clear(self,controller):  
-    #     for i in self.selected_locations_f:
-    #         if self.selected_locations_f[i].winfo_exists():    # Checks if the widget exists or not
-    #             self.selected_locations_f[i].destroy()        # use destroy if you dont need those checkbuttons in future        
-    #     controller.user_locations = []
-    #     self.selected_locations_f = {}          
-    #     self.selected_locations_cb_v = {}
-    #     #update
-    #     self.update_selected_energy(controller)
-    #     #update tables
-    #     self.update_tables(controller)
-    #     self.update_energyp_all(controller)
-    #     #update page
-    #     self.update_user_locations_pages(controller)
-
     def user_locations_add(self,event,location,country,controller):
         if location == '' or country == '':
             messagebox.showinfo('Warning','Not completed!')
@@ -1181,7 +1145,7 @@ class Basic_Information(ttk.Frame):
             return
         if location not in controller.default_g:
             messagebox.showinfo('Warning',location + ' is not in Databank! Default data is adopted. Please check and revise!')
-        self.FM_cbb_location.delete(0, 'end') 
+        self.FM_cbb_location.delete(0, "end") 
         controller.user_locations.append(location)
         controller.user_gcountry.loc[location] = country
         tree.treeview_show(self.FM_tree_gc,controller.user_gcountry,200,200)
@@ -1257,8 +1221,8 @@ class Basic_Information(ttk.Frame):
         to_add = list(set(controller.user_t_s).difference(set(old_user_t_s)))
 
         if to_add == [] and to_drop != []:
-            controller.user_electricity = controller.user_electricity.loc[:,controller.user_t_s]
-            controller.user_electricity_cf = controller.user_electricity_cf.loc[:,controller.user_t_s]
+            controller.user_girdp = controller.user_girdp.loc[:,controller.user_t_s]
+            controller.user_girdef = controller.user_girdef.loc[:,controller.user_t_s]
             controller.user_ct = controller.user_ct.loc[:,controller.user_t_s]
             controller.user_energyp_ng = controller.user_energyp_ng.loc[:,controller.user_t_s]
             controller.user_energyp_coal = controller.user_energyp_coal.loc[:,controller.user_t_s]
@@ -1267,10 +1231,12 @@ class Basic_Information(ttk.Frame):
             controller.user_co2ds = controller.user_co2ds.loc[:,controller.user_t_s]
             controller.user_fps = controller.user_fps.loc[:,controller.user_t_s]
             controller.user_fpt = controller.user_fpt.loc[:,controller.user_t_s]
+            controller.user_efsf = controller.user_efsf.loc[:,controller.user_t_s]
+            controller.user_eftf = controller.user_eftf.loc[:,controller.user_t_s]
 
         if to_add != []:
-            controller.user_electricity = controller.user_electricity.drop(to_drop,axis=1)
-            controller.user_electricity_cf = controller.user_electricity_cf.drop(to_drop,axis=1)
+            controller.user_girdp = controller.user_girdp.drop(to_drop,axis=1)
+            controller.user_girdef = controller.user_girdef.drop(to_drop,axis=1)
             controller.user_ct = controller.user_ct.drop(to_drop,axis=1)
             controller.user_energyp_ng = controller.user_energyp_ng.drop(to_drop,axis=1)     
             controller.user_energyp_coal = controller.user_energyp_coal.drop(to_drop,axis=1)    
@@ -1279,25 +1245,29 @@ class Basic_Information(ttk.Frame):
             controller.user_co2ds = controller.user_co2ds.drop(to_drop,axis=1)   
             controller.user_fps = controller.user_fps.drop(to_drop,axis=1)   
             controller.user_fpt = controller.user_fpt.drop(to_drop,axis=1)     
+            controller.user_efsf = controller.user_efsf.drop(to_drop,axis=1)   
+            controller.user_eftf = controller.user_eftf.drop(to_drop,axis=1)   
 
-            controller.user_electricity = misc.update_by_columns(controller.user_electricity,to_add,controller.default_electricity,100)
-            controller.user_electricity_cf = misc.update_by_columns(controller.user_electricity_cf,to_add,controller.default_electricity_cf,100)
+            controller.user_girdp = misc.update_by_columns(controller.user_girdp,to_add,controller.default_gridp,100)
+            controller.user_girdef = misc.update_by_columns(controller.user_girdef,to_add,controller.default_gridef,100)
             controller.user_ct = misc.update_by_columns(controller.user_ct,to_add,controller.default_ct,200)
             controller.user_energyp_ng = misc.update_by_columns(controller.user_energyp_ng,to_add,controller.default_energyp_ng,40)
             controller.user_energyp_coal = misc.update_by_columns(controller.user_energyp_coal,to_add,controller.default_energyp_coal,20)
             controller.user_energyp_biomass = misc.update_by_columns(controller.user_energyp_biomass,to_add,controller.default_energyp_biomass,40)
             controller.user_energyp_lcoe = misc.update_by_columns(controller.user_energyp_lcoe,to_add,controller.default_energyp_lcoe,100)
             controller.user_co2ds = misc.update_by_columns(controller.user_fps,to_add,controller.default_fps,20)            
-            controller.user_fps = misc.update_by_columns(controller.user_fps,to_add,controller.default_fps,0.031)
-            controller.user_fpt = misc.update_by_columns(controller.user_fpt,to_add,controller.default_fpt,0.115)
+            controller.user_fps = misc.update_by_columns(controller.user_fps,to_add,controller.default_fps,450)
+            controller.user_fpt = misc.update_by_columns(controller.user_fpt,to_add,controller.default_fpt,1.15)
+            controller.user_efsf = misc.update_by_columns(controller.user_efsf,to_add,controller.default_efsf,3.2)
+            controller.user_eftf = misc.update_by_columns(controller.user_eftf,to_add,controller.default_eftf,2.68)
 
         self.save_to_csv(controller)
         self.refresh_tables(controller)
 
     def save_to_csv(self,controller):
         controller.user_lf.to_csv(controller.user_dir_basic+'user_lf.csv')
-        controller.user_electricity.to_csv(controller.user_dir_basic+'user_electricity.csv') 
-        controller.user_electricity_cf.to_csv(controller.user_dir_basic+'user_electricity_cf.csv')                 
+        controller.user_girdp.to_csv(controller.user_dir_basic+'user_girdp.csv') 
+        controller.user_girdef.to_csv(controller.user_dir_basic+'user_girdef.csv')                 
         controller.user_ct.to_csv(controller.user_dir_basic+'user_ct.csv')
         controller.user_energyp_ng.to_csv(controller.user_dir_basic+'user_energyp_ng.csv')
         controller.user_energyp_coal.to_csv(controller.user_dir_basic+'user_energyp_coal.csv')
@@ -1306,11 +1276,13 @@ class Basic_Information(ttk.Frame):
         controller.user_co2ds.to_csv(controller.user_dir_basic+'user_co2ds.csv')
         controller.user_fps.to_csv(controller.user_dir_basic+'user_fps.csv')
         controller.user_fpt.to_csv(controller.user_dir_basic+'user_fpt.csv')
+        controller.user_efsf.to_csv(controller.user_dir_basic+'user_efsf.csv')
+        controller.user_eftf.to_csv(controller.user_dir_basic+'user_eftf.csv')
 
     def refresh_tables(self,controller,selected=None):
         tree.treeview_show(self.FLF_tree,controller.user_lf,100,100,selected)
-        tree.treeview_show(self.FEP_tree,controller.user_electricity,100,100,selected)
-        tree.treeview_show(self.FGEF_tree,controller.user_electricity_cf,100,100,selected)
+        tree.treeview_show(self.FEP_tree,controller.user_girdp,100,100,selected)
+        tree.treeview_show(self.FGEF_tree,controller.user_girdef,100,100,selected)
         tree.treeview_show(self.FCT_tree,controller.user_ct,100,100,selected)
         tree.treeview_show(self.FNG_tree,controller.user_energyp_ng,200,100,selected)
         tree.treeview_show(self.FCoal_tree,controller.user_energyp_coal,200,100,selected)
@@ -1319,11 +1291,13 @@ class Basic_Information(ttk.Frame):
         tree.treeview_show(self.FCO2DS_tree,controller.user_co2ds,100,100,selected)
         tree.treeview_show(self.FFPS_tree,controller.user_fps,100,100,selected)
         tree.treeview_show(self.FFPT_tree,controller.user_fpt,100,100,selected)
-    
+        tree.treeview_show(self.FEFSF_tree,controller.user_efsf,100,100,selected)
+        tree.treeview_show(self.FEFTF_tree,controller.user_eftf,100,100,selected)
+        
     #### Need to update data in other pages
     def update_user_locations_pages(self,controller):
         try:
-            controller.tabs['H2_Production'].F1_cbb1["values"]= controller.user_locations
+            controller.tabs['H2_Production'].FM_cbb_location["values"]= controller.user_locations
         except KeyError:
             pass
         try:
@@ -1331,7 +1305,6 @@ class Basic_Information(ttk.Frame):
         except KeyError:
             pass
         controller.update_steps_done()
-
 
 """
 H2_Production frame as Class
@@ -1343,139 +1316,292 @@ class H2_Production(ttk.Frame):
         self.c_style.ttk_style()
         ttk.Frame.__init__(self,parent,style='SgEC.TFrame')
       
-        self.scrollable_frame = misc.ScrollableFrame(self,1280, 2000, 750)
+        self.scrollable_frame = misc.ScrollableFrame(self,1280, 3000, 750)
 
-        #frame1   
-        self.frame1 = ttk.LabelFrame(self.scrollable_frame, text='H2 Production',style='SgEC.TLabelframe')
-        self.frame1.place(x=20,y=10,anchor="nw",width=500,height =340)
-        self.F1_lable1 = ttk.Label(self.frame1,text='Country',style='SgEC2.TLabel')    
-        self.F1_lable1.place(x=10,y=5,anchor="nw")    
-        self.F1_cbb1 = ttk.Combobox(self.frame1,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
-        self.F1_cbb1.place(x=10,y=35,anchor="nw",width=100)                         
-        self.F1_cbb1["values"]= controller.user_locations                
-        self.F1_button1 = ttk.Button(self.frame1,text='Add',style='SgEC3.TButton',command=lambda:self.selected_production_add('',item1=self.F1_cbb1.get(),controller=controller))   
-        self.F1_button1.place(x=120,y=35,anchor="nw",width=60)     
+        #main frame
+        self.frame_main = ttk.LabelFrame(self.scrollable_frame, text='Main',style='SgEC.TLabelframe')
+        self.frame_main.place(x=20,y=10,anchor="nw",width=1220,height=340)
+        self.FM_lable_location = ttk.Label(self.frame_main ,text='Location',style='SgEC2.TLabel')    
+        self.FM_lable_location.place(x=10,y=5,anchor="nw")    
+        self.FM_cbb_location = ttk.Combobox(self.frame_main ,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
+        self.FM_cbb_location.place(x=10,y=35,anchor="nw",width=100)          
+        self.FM_cbb_location["values"]= controller.user_locations       
+       
+        self.FM_lable_technology = ttk.Label(self.frame_main ,text='Technology',style='SgEC2.TLabel')    
+        self.FM_lable_technology .place(x=120,y=5,anchor="nw")    
+        self.FM_cbb_technology = ttk.Combobox(self.frame_main ,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
+        self.FM_cbb_technology.place(x=120,y=35,anchor="nw",width=100)          
+        self.FM_cbb_technology["values"]= controller.default_p     
+        self.FM_cbb_technology.bind("<<ComboboxSelected>>",lambda event:self.refresh_cbb_energy(item=self.FM_cbb_technology.get(),controller=controller))
+        # Cannot have two function for same operation
 
-        self.selected_production_cb = {}
-        self.selected_production_cb_b = {}
-        self.selected_production_cb_v = {}
-        self.selected_production_f = {}
+        self.FM_lable_energy = ttk.Label(self.frame_main ,text='Energy',style='SgEC2.TLabel')    
+        self.FM_lable_energy.place(x=230,y=5,anchor="nw")    
+        self.FM_cbb_energy  = ttk.Combobox(self.frame_main ,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
+        self.FM_cbb_energy.place(x=230,y=35,anchor="nw",width=100)          
+           
+        self.FM_lable_form = ttk.Label(self.frame_main ,text='H2 state',style='SgEC2.TLabel')    
+        self.FM_lable_form.place(x=340,y=5,anchor="nw")    
+        self.FM_cbb_form  = ttk.Combobox(self.frame_main ,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
+        self.FM_cbb_form.place(x=340,y=35,anchor="nw",width=100)          
+        self.FM_cbb_form["values"]= ['CH20P'] 
+        # self.FM_cbb_form.bind("<<ComboboxSelected>>",lambda event:self.refresh_ted_current(location=self.FM_cbb_location.get(),
+        # technology=self.FM_cbb_technology.get(),energy = self.FM_cbb_energy.get(),form=self.FM_cbb_form.get(),controller=controller))
+        
+        self.FM_button_add = ttk.Button(self.frame_main ,text='Add',style='SgEC3.TButton',command=lambda:self.user_production_add(self.FM_cbb_location.get(),self.FM_cbb_technology.get(),self.FM_cbb_energy.get(),self.FM_cbb_form.get(),controller=controller))   
+        self.FM_button_add.place(x=470,y=35,anchor="nw",width=80)     
+        self.FM_button_delete = ttk.Button(self.frame_main ,text='Delete',style='SgEC3.TButton',command=lambda:self.user_production_delete(controller=controller))   
+        self.FM_button_delete.place(x=570,y=35,anchor="nw",width=80)     
+        self.FM_button_clear = ttk.Button(self.frame_main ,text='Delete All',style='SgEC3.TButton',command=lambda:self.user_production_clear(controller=controller))   
+        self.FM_button_clear.place(x=670,y=35,anchor="nw",width=100)     
 
-        #frame1_2 
-        self.frame1_2 = ttk.LabelFrame(self.frame1, text='Green/Blue/Gray H2',style='SgEC.TLabelframe')
-        self.frame1_2.place(x=290,y=5,anchor="nw",width=200, height =65)    
-        self.F1_2_check1_b = tk.IntVar()
-        self.F1_2_check1_b.set(0)
-        self.F1_2_check1 = ttk.Checkbutton(self.frame1_2, text="Green", variable=self.F1_2_check1_b, command=lambda: self.green_h2(controller),style='SgEC.TCheckbutton')        
-        self.F1_2_check1.grid(column=0, row=0, sticky=tk.W)                 
-        self.F1_2_check2_b = tk.IntVar()        
-        self.F1_2_check2 = ttk.Checkbutton(self.frame1_2, text="Blue", variable=self.F1_2_check2_b, command=lambda: self.blue_h2(controller),style='SgEC.TCheckbutton') 
-        self.F1_2_check2_b.set(0)
-        self.F1_2_check2.grid(column=1, row=0, sticky=tk.W)                   
-        self.F1_2_check3_b = tk.IntVar()
-        self.F1_2_check3 = ttk.Checkbutton(self.frame1_2, text="Gray", variable=self.F1_2_check3_b, command=lambda: self.gray_h2(controller),style='SgEC.TCheckbutton')
-        self.F1_2_check3_b.set(0)
-        self.F1_2_check3.grid(column=2, row=0, sticky=tk.W) 
+        self.FM_frame_gpei = misc.FrameTreeButton(self.frame_main,width=400,height=310,text='Selected Production') 
+        self.FM_frame_gpei.place(x=800,y=0,anchor="nw") 
+        self.FM_tree_gpei = self.FM_frame_gpei.tree
+        self.FM_tree_gpei.bind('<<TreeviewSelect>>',lambda event:self.FM_tree_gpei_selected(controller))    
 
-        #frame1_3     
-        self.frame1_3 = ttk.LabelFrame(self.frame1, text='Resource Options',style='SgEC.TLabelframe')
-        self.frame1_3.place(x=10,y=210,anchor="nw",width=480, height =90)
-        self.F1_3_check_b = []
-        self.F1_3_check = []
-        for i in range(len(controller.default_e)):    
-            v = tk.IntVar()
-            c = ttk.Checkbutton(self.frame1_3, text=controller.default_e[i], variable=v,style='SgEC.TCheckbutton')            
-            c.grid(column=i%5, row=i//5, sticky=tk.W)   
-            self.F1_3_check_b.append(v)
-            self.F1_3_check.append(c)               
+        # self.display_option = tk.IntVar()
+        # self.display_option.set(3)
+        # self.FM_rb_1 = ttk.Radiobutton(self.frame_main, text='Single', variable=self.display_option,value=1,style='SgEC.TCheckbutton')
+        # self.FM_rb_1.place(x=800,y=270,anchor="nw") 
+        # self.FM_rb_2 = ttk.Radiobutton(self.frame_main, text='Multiple', variable=self.display_option,value=2,style='SgEC.TCheckbutton')
+        # self.FM_rb_2.place(x=920,y=270,anchor="nw") 
+        # self.FM_rb_3 = ttk.Radiobutton(self.frame_main, text='Dispaly All', variable=self.display_option,value=3,style='SgEC.TCheckbutton')
+        # self.FM_rb_3.place(x=1050,y=270,anchor="nw") 
+        # self.FM_rb_3.bind('<Button-1>', lambda event:self.refresh_tables(controller,selected=None))   
 
-        #frame1_4             
-        self.frame1_4 = ttk.LabelFrame(self.frame1, text='Technology Options',style='SgEC.TLabelframe')
-        self.frame1_4.place(x=10,y=70,anchor="nw",width=480, height =130)
-        self.F1_4_check_b = []
-        self.F1_4_check = []
-        for i in range(len(controller.default_p)):
-            v = tk.IntVar()
-            c = ttk.Checkbutton(self.frame1_4, text=controller.default_p[i], variable=v,style='SgEC.TCheckbutton')            
-            c.grid(column=i%5, row=i//5, sticky=tk.W)  
-            self.F1_4_check_b.append(v)
-            self.F1_4_check.append(c)             
+        self.FM_frame_ted = ttk.LabelFrame(self.frame_main, text='Data for current selection',style='SgEC.TLabelframe')
+        self.FM_frame_ted.place(x=10,y=70,anchor="nw",width=780, height =230)
+        self.FM_FTEDP_canvas = tk.Canvas(self.FM_frame_ted)
+        self.FM_FTEDP_scrollbar = ttk.Scrollbar(self.FM_frame_ted, orient="vertical", command=self.FM_FTEDP_canvas.yview)
+        self.FM_FTEDP_scrollable_frame = ttk.Frame(self.FM_FTEDP_canvas,width=780,height=600,style='SgEC.TFrame')#
+        self.FM_FTEDP_scrollable_frame.bind(
+            "<Configure>",
+            lambda e: self.FM_FTEDP_canvas.configure(
+                scrollregion=self.FM_FTEDP_canvas.bbox("all")
+            )
+        )
+        self.FM_FTEDP_canvas.create_window((0, 0), window=self.FM_FTEDP_scrollable_frame, anchor="nw")
+        self.FM_FTEDP_canvas.configure(yscrollcommand=self.FM_FTEDP_scrollbar.set)
+        self.FM_FTEDP_canvas.place(x=0,y=0,width=780,height=200)#
+        self.FM_FTEDP_scrollbar.pack(side="right", fill="y")
+        self.FM_FTEDP_frame = ttk.Frame(self.FM_FTEDP_scrollable_frame,style='SgEC.TFrame')
+        self.FM_FTEDP_frame.place(x=0,y=0,anchor="nw",width=780, height =600) 
 
-        #frame2
-        self.frame2 = ttk.LabelFrame(self.scrollable_frame,text='Selected Production',style='SgEC.TLabelframe')
-        self.frame2.place(x=540,y=10,anchor="nw",width=700, height =340)
-        self.F2_scrollable_frame = misc.ScrollableFrame(self.frame2,700, 10000, 310)
-        self.frame2_1 = ttk.Frame(self.F2_scrollable_frame, style='SgEC.TFrame')
-        self.frame2_1.place(x=0,y=0,anchor="nw",width=700, height =900) 
-        self.F2_button1 = ttk.Button(self.frame2,text='Clear all',style='SgEC3.TButton',command = lambda: self.selected_production_clear(controller))   
-        self.F2_button1.place(x=690,y=5,anchor="se",width=100)   
 
-        self.green_h2(controller)
-        self.blue_h2(controller)
-        self.gray_h2(controller)
+        self.labels = {}
+        self.entry = {}
+        self.entry_var = {}
+        self.terms= {'ref':'Reference capacity, TPD',
+        'capex':'Captial cost for reference capacity, Million $',
+        'sf':'Scalling factor of capital cost',
+        'fxopex':'Fixed operating cost factor (of capital cost)',
+        'feed':'Feedstock consumption, kWh/kg H2',
+        'power':'Power consumption, kWh/kg H2',
+        'eco2':'Emitted CO2, kg CO2/kg H2',
+        'cco2':'Capttured CO2, kg CO2/kg H2',
+        'lt':'Plant lifetime, year',
+        'minc':'Minimum capacity, TPD',
+        'maxc':'Maximum capacity, TPD',
+        'mincf':'Minimum operating capacity factor',
+        'maxcf':'Minimum operating capacity factor'
+        }
 
-        #frame3
-        self.frame3 = misc.FrameTreeButton(self.scrollable_frame, text='Techno-economic data of H2 production',width=600, height =300,search_c=lambda:self.search_default_h2p(controller),import_c=lambda:self.import_file_h2p(controller))
-        self.frame3.place(x=20,y=360,anchor="nw") 
-        self.F3_tree1=self.frame3.tree   
-        self.F3_tree1.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.F3_tree1,200,100,self.revise_h2p,controller))                        
+        i = 0
+        for term in self.terms:
+            name = self.terms[term] + ' (' +  term  +')'
+            label = ttk.Label(self.FM_FTEDP_frame,text=name,style='SgEC2.TLabel')  
+            label.place(x=10,y=5 + i*30,anchor="nw")    
 
-        #frame4
-        self.frame4 = misc.FrameTreeButton(self.scrollable_frame,width=600, height =300, text='H2 Cost')
-        self.frame4.place(x=640,y=360,anchor="nw") 
-        self.F4_tree1=self.frame4.tree                  
+            var = tk.StringVar()
+            entry = ttk.Entry(self.FM_FTEDP_frame,textvariable=var,font=self.c_style.f3, width=10)      
+            entry.place(x=600,y=5 + i*30,anchor="nw") 
+            i = i + 1
+            entry.bind('<Return>', lambda event,term=term:self.revise_h2p_tedp_current(controller,term))    
+            self.labels[term] = label
+            self.entry[term] = entry 
+            self.entry_var[term] = var
+        
+        #frame TEDP
+        self.frame_TEDP = misc.FrameTreeButton(self.scrollable_frame, text='Techno-economic data of H2 production',width=1220,height =300,import_c=lambda:self.import_file_h2p(controller))
+        self.frame_TEDP.place(x=20,y=360,anchor="nw") 
+        self.FTEDP_tree=self.frame_TEDP.tree   
+        self.FTEDP_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.FTEDP_tree,300,100,self.revise_h2p_tedp,controller))                        
 
-        self.F4_label1 = ttk.Label(self.frame4,text='Year1',style='SgEC2.TLabel')    
-        self.F4_label1.place(x=150,y=5,anchor="se")                     
+        #frame CRFP cost reducation factor of prodcution
+        self.frame_CRFP = misc.FrameTreeButton(self.scrollable_frame,width=600,height =150, text='Capital cost reduction factor of H2 production technologies',import_c=lambda:self.import_file_h2pcr(controller))
+        self.frame_CRFP.place(x=20,y=680,anchor="nw") 
+        self.FCRFP_tree=self.frame_CRFP.tree    
+        self.FCRFP_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.frame_CRFP.tree,200,100,self.revise_h2p_crfp,controller))                        
+
+        #frame EFP efficiency factor of production
+        self.frame_EFP = misc.FrameTreeButton(self.scrollable_frame,width=600,height=150,text='Efficiency factor of H2 production technologies',import_c=lambda:self.import_file_h2pei(controller))
+        self.frame_EFP.place(x=640,y=680,anchor="nw") 
+        self.FEFP_tree=self.frame_EFP.tree      
+        self.FEFP_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.FEFP_tree,200,100,self.revise_h2p_efp,controller))                        
+
+        #frame Cost
+        self.frame_cost = misc.FrameTreeButton(self.scrollable_frame,width=600, height =300, text='H2 Cost')
+        self.frame_cost.place(x=20,y=850,anchor="nw") 
+        self.FC_tree=self.frame_cost.tree                  
+
+        self.FC_label_year_1 = ttk.Label(self.frame_cost,text='Year1',style='SgEC2.TLabel')    
+        self.FC_label_year_1.place(x=150,y=5,anchor="se")                     
         self.year_1= tk.IntVar()
         self.year_1.set(2021)
-        self.F4_entry1 = ttk.Entry(self.frame4,textvariable=self.year_1,font=self.c_style.f3)    
-        self.F4_entry1.place(x=200,y=5,anchor="se",width=50)    
-        self.F4_label3 = ttk.Label(self.frame4,text='Year2',style='SgEC2.TLabel')    
-        self.F4_label3.place(x=300,y=5,anchor="se")                     
+        self.FC_entry_year_1 = ttk.Entry(self.frame_cost,textvariable=self.year_1,font=self.c_style.f3)    
+        self.FC_entry_year_1.place(x=200,y=5,anchor="se",width=50)    
+        self.FC_label_year_2 = ttk.Label(self.frame_cost,text='Year2',style='SgEC2.TLabel')    
+        self.FC_label_year_2.place(x=300,y=5,anchor="se")                     
         self.year_2= tk.IntVar()
         self.year_2.set(2040)
-        self.F4_entry3 = ttk.Entry(self.frame4,textvariable=self.year_2,font=self.c_style.f3)    
-        self.F4_entry3.place(x=350,y=5,anchor="se",width=50)    
-        self.F4_label2 = ttk.Label(self.frame4,text='Capacity',style='SgEC2.TLabel')    
-        self.F4_label2.place(x=450,y=5,anchor="se")                     
+        self.FC_entry_year_2 = ttk.Entry(self.frame_cost,textvariable=self.year_2,font=self.c_style.f3)    
+        self.FC_entry_year_2.place(x=350,y=5,anchor="se",width=50)    
+        self.FC_label_capacity = ttk.Label(self.frame_cost,text='Capacity',style='SgEC2.TLabel')    
+        self.FC_label_capacity.place(x=450,y=5,anchor="se")                     
         self.capacity= tk.IntVar()
         self.capacity.set(1000)
-        self.F4_entry2 = ttk.Entry(self.frame4,textvariable=self.capacity,font=self.c_style.f3)    
-        self.F4_entry2.place(x=500,y=5,anchor="se",width=50)  
-        self.F4_button1 = ttk.Button(self.frame4,text='Calculate',style='SgEC3.TButton',command=lambda:self.h2_production_cost_cal(controller,recal_all=True))    
-        self.F4_button1.place(x=595,y=5,anchor="se",width=80) 
+        self.FC_entry_capacity = ttk.Entry(self.frame_cost,textvariable=self.capacity,font=self.c_style.f3)    
+        self.FC_entry_capacity.place(x=500,y=5,anchor="se",width=50)  
+        self.FC_button = ttk.Button(self.frame_cost,text='Calculate',style='SgEC3.TButton',command=lambda:self.h2_production_cost_cal(controller,recal_all=True))    
+        self.FC_button.place(x=595,y=5,anchor="se",width=80) 
 
+        # Canvas for display
         self.canvas_h2cost = tk.Canvas(self.scrollable_frame,bg='white')
-        self.canvas_h2cost.place(x=20,y=680,anchor="nw",width=1200, height =800)
+        self.canvas_h2cost.place(x=20,y=1170,anchor="nw",width=1220, height =800)
 
-        #frame5
-        self.frame5 = misc.FrameTreeButton(self.scrollable_frame,width=600, height =300, text='Capital cost reduction of H2 production technologies'
-        ,search_c=lambda:self.search_default_h2pcr(controller),import_c=lambda:self.import_file_h2pcr(controller))
-        self.frame5.place(x=20,y=1500,anchor="nw") 
-        self.F5_tree1=self.frame5.tree    
-        self.F5_tree1.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.F5_tree1,200,100,self.revise_h2pcr,controller))                        
-
-        #frame6
-        self.frame6 = misc.FrameTreeButton(self.scrollable_frame,width=600, height =300, text='Feedstock consumption reduction of H2 production technologies'
-        ,search_c=lambda:self.search_default_h2pei(controller),import_c=lambda:self.import_file_h2pei(controller))
-        self.frame6.place(x=640,y=1500,anchor="nw") 
-        self.F6_tree1=self.frame6.tree      
-        self.F6_tree1.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.F6_tree1,200,100,self.revise_h2pei,controller))                        
-      
         self.loading_from_project(controller)
 
     def loading_from_project(self,controller):
-        for item in controller.user_production:
-            self.create_frame_cb(item,controller)
+        tree.treeview_show(self.FM_tree_gpei,controller.user_gpei,400,100)
         #update
-        self.search_default_h2p(controller)                            
-        self.update_production_country(controller)
-        self.update_selected_production_pe(controller)
+        # self.search_default_h2p_tedp(controller)                            
+        self.update_production_location(controller)
+        self.update_selected_production_pei(controller)
+        # self.search_default_h2p_crfp(controller)
+        # self.search_default_h2p_efp(controller)
+        self.refresh_tables(controller)
+        # self.save_to_csv(controller)
         #calculate
-        self.h2_production_cost_cal(controller)       
+        self.h2_production_cost_cal(controller)
         #update page
-        self.update_production_country_pages(controller) 
+        self.update_production_location_pages(controller)
+
+    def refresh_cbb_energy(self,item,controller):
+        temp = list(set(controller.ptoe.loc[item].tolist()))
+        if np.nan in temp:
+            temp.remove(np.nan) # remove NaN
+        self.FM_cbb_energy['values']= temp    
+        self.FM_cbb_energy.current(0)   
+        
+    def FM_tree_gpei_selected(self,controller):
+        selected = tree.treeview_current_selection(self.FM_tree_gpei)
+        if len(selected)==1:
+            (g,p,e,i)=tuple(controller.user_production[selected[0]].split('_'))
+            self.refresh_ted_current(location=g,technology=p,energy=e,form=i,controller=controller)
+        
+    def refresh_ted_current(self,location,technology,energy,form,controller):
+        if location == '' or technology == '' or energy =='' or form =='':
+            for term in self.terms:
+                self.entry_var[term].set('')             
+            return         
+        self.current_gpei = location + '_' + technology + '_' + energy + '_' + form
+        if self.current_gpei in controller.user_production:
+            self.current_ted = controller.user_h2p_tedp.loc[self.current_gpei]
+        else:
+            (g,p,e,i)=tuple(self.current_gpei.split('_'))
+            lf = controller.user_lf.loc[g,'lf']  # country c must be in the user data bank after user select countries
+            lfnp = misc.get_lf_ndarray(controller.default_h2p_tedp.columns.tolist(),lf)
+            try:
+                teda = controller.default_h2p_tedp.loc[p+ '_'+ e + '_' + i]
+                self.current_ted = pd.Series(teda*lfnp,name=self.current_gpei)  
+            except KeyError:
+                text =  self.current_gpei + ' is not in "H2 Production" data bank. Please provide"'
+                messagebox.showinfo('Warning',text)                        
+
+        for term in self.terms:
+            self.entry_var[term].set(str(self.current_ted[term])) 
+
+    def user_production_add(self,location,technology,energy,form,controller):
+        if location == '' or technology == '' or energy =='' or form =='':
+            messagebox.showinfo('Warning','Not completed!')
+            return 
+        self.current_gpei = location + '_' + technology + '_' + energy + '_' + form
+        if self.current_gpei in controller.user_production:
+            messagebox.showinfo('Warning','Exists! Please select another one')
+            return
+        # self.FM_cbb_location.delete(0, "end") 
+        # self.FM_cbb_technology.delete(0, "end") 
+        # self.FM_cbb_energy.delete(0, "end") 
+        # self.FM_cbb_form.delete(0, "end") 
+        ## readonly cannot be deleted
+        controller.user_production.append(self.current_gpei)          
+        new = {'gpei':[self.current_gpei]}
+        newpd = pd.DataFrame(new)
+        newpd.set_index('gpei',inplace=True)   
+        controller.user_gpei = controller.user_gpei.append(newpd)
+        tree.treeview_show(self.FM_tree_gpei,controller.user_gpei,400,100)
+        #update
+        self.search_default_h2p_tedp(controller)                            
+        self.update_production_location(controller)
+        self.update_selected_production_pei(controller)
+        self.search_default_h2p_crfp(controller)
+        self.search_default_h2p_efp(controller)
+        self.refresh_tables(controller)
+        self.save_to_csv(controller)
+        #calculate
+        self.h2_production_cost_cal(controller)
+        #update page
+        self.update_production_location_pages(controller)
+        #update current ted display
+        self.refresh_ted_current(location,technology,energy,form,controller=controller)
+
+    def user_production_delete(self,controller):
+        selected = tree.treeview_current_selection(self.FM_tree_gpei)
+        selected.reverse()
+        for i in selected:
+            controller.user_production.pop(i)
+        to_drop =list(set(controller.user_gpei.index.tolist()).difference(set(controller.user_production)))
+        controller.user_gpei= controller.user_gpei.drop(index=to_drop)
+        tree.treeview_show(self.FM_tree_gpei,controller.user_gpei,400,100)
+        #update
+        self.search_default_h2p_tedp(controller)                            
+        self.update_production_location(controller)
+        self.update_selected_production_pei(controller)
+        self.search_default_h2p_crfp(controller)
+        self.search_default_h2p_efp(controller)
+        self.refresh_tables(controller)
+        self.save_to_csv(controller)
+        #calculate
+        self.h2_production_cost_cal(controller)
+        #update page
+        self.update_production_location_pages(controller)
+        #update current ted display
+        self.refresh_ted_current('','','','',controller=controller)
+    
+    def user_production_clear(self,controller):
+        controller.user_production = []
+        controller.user_gpei= controller.user_gpei.drop(index=controller.user_gpei.index)
+        tree.treeview_show(self.FM_tree_gpei,controller.user_gpei,400,100)
+        #update
+        self.search_default_h2p_tedp(controller)                            
+        self.update_production_location(controller)
+        self.update_selected_production_pei(controller)
+        self.search_default_h2p_crfp(controller)
+        self.search_default_h2p_efp(controller)
+        self.refresh_tables(controller)
+        self.save_to_csv(controller)
+        #calculate
+        self.h2_production_cost_cal(controller)
+        #update page
+        self.update_production_location_pages(controller)
+        #update current ted display
+        self.refresh_ted_current('','','','',controller=controller)
+    
+        try: 
+            self.figure_h2cost.get_tk_widget().pack_forget()
+        except AttributeError: 
+            pass  
 
     def h2_production_cost_cal(self,controller,recal_all=False):       
         if recal_all == False:
@@ -1491,19 +1617,19 @@ class H2_Production(ttk.Frame):
 
         tpd,year_1,year_2 = int(self.capacity.get()),str(self.year_1.get()),str(self.year_2.get())
         # col_c, col_f, col_v, col_ct, col_cd, col_h2 = [],[],[],[],[],[]
-        for cpe in new_index:
-            (break_c,break_f,break_v,break_ct,break_cd,h2_cost), _ = self.h2_production_cost(controller,cpe,tpd,year_1)
-            pd_series = pd.Series({'CAPEX':break_c,'FXOPEX':break_f,'VAOPEX':break_v,'CARBONT':break_ct,'CARBOND':break_cd,'H2COST':h2_cost},name =cpe)
+        for gpei in new_index:
+            (break_c,break_f,break_v,break_ct,break_cd,h2_cost), _ = self.h2_production_cost(controller,gpei,tpd,year_1)
+            pd_series = pd.Series({'CAPEX':break_c,'FXOPEX':break_f,'VAOPEX':break_v,'CARBONT':break_ct,'CARBOND':break_cd,'H2COST':h2_cost},name = gpei)
             controller.user_production_cost = controller.user_production_cost.append(pd_series,ignore_index=False)
         # (col_c,col_f,col_v,col_ct,col_cd,col_h2), _ = self.h2_production_cost(controller,controller.user_production,tpd,year_1)
 
         controller.user_production_cost = controller.user_production_cost.round(2)
-        tree.treeview_show(self.F4_tree1,controller.user_production_cost,200,100)
+        tree.treeview_show(self.FC_tree,controller.user_production_cost,200,100)
         controller.user_production_cost.to_csv(controller.user_dir_production+'user_h2pcost.csv')
 
-        for cpe in new_index:
-            (break_c,break_f,break_v,break_ct,break_cd,h2_cost), _ = self.h2_production_cost(controller,cpe,tpd,year_2)
-            pd_series = pd.Series({'CAPEX':break_c,'FXOPEX':break_f,'VAOPEX':break_v,'CARBONT':break_ct,'CARBOND':break_cd,'H2COST':h2_cost},name =cpe)
+        for gpei in new_index:
+            (break_c,break_f,break_v,break_ct,break_cd,h2_cost), _ = self.h2_production_cost(controller,gpei,tpd,year_2)
+            pd_series = pd.Series({'CAPEX':break_c,'FXOPEX':break_f,'VAOPEX':break_v,'CARBONT':break_ct,'CARBOND':break_cd,'H2COST':h2_cost},name = gpei)
             controller.user_production_cost_2 = controller.user_production_cost_2.append(pd_series,ignore_index=False)
         
         controller.user_production_cost_2 = controller.user_production_cost_2.round(2)
@@ -1526,256 +1652,113 @@ class H2_Production(ttk.Frame):
             self.figure_h2cost.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH,expand=1)
             self.figure_h2cost.get_tk_widget().bind('<Button-3>', lambda event:misc.save_fig(event,self.fig_h2cost,'Breakdown'))
 
-    def h2_production_cost(self,controller,cpe,tpd,year):      
-        c_p_e = cpe.split('_')
-        (c,p,e) = tuple(c_p_e)
-        pe = p + '_' + e
-        ce= c + '_' + e
+    def h2_production_cost(self,controller,gpei,tpd,year):      
+        (g,p,e,i) =tuple(gpei.split('_'))
+        pei = p + '_' + e + '_' + i
+        ge= g + '_' + e
         # c,p,e,pe,ce = misc.split_cpe(cpe)
         # print(c,pe,ce)
-        coef = controller.user_h2p.loc[cpe,['capexp','fxopexp','feedp','powerp','eco2p','cco2p','MinC','MaxC','lt','sf','MinCF','MaxCF']]
+        coef = controller.user_h2p_tedp.loc[gpei,['capex','fxopex','feed','power','eco2','cco2','minc','maxc','lt','sf','mincf','maxcf']]
 
-        energyp = controller.user_energyp_all.loc[ce,year]
-        electricity = controller.user_electricity.loc[c,year]
-        ct = controller.user_ct.loc[c,year]
-        co2ds = controller.user_co2ds.loc[c,year]
-        cr = controller.user_h2pcr.loc[pe,year]
-        ei = controller.user_h2pei.loc[pe,year]
-        rate = controller.user_lf.loc[c,'rate']
+        energyp = controller.user_energyp_all.loc[ge,year]
+        electricity = controller.user_girdp.loc[g,year]
+        ct = controller.user_ct.loc[g,year]
+        co2ds = controller.user_co2ds.loc[g,year]
+        cr = controller.user_h2p_crfp.loc[pei,year]
+        ei = controller.user_h2p_efp.loc[pei,year]
+        rate = controller.user_lf.loc[g,'rate']
         return production.production_cost(energyp,electricity,ct,co2ds,cr,ei,rate,tpd,coef)
 
-    def revise_h2p(self,controller,row,column,new_value):
-        controller.user_h2p.loc[row,column] = float(new_value)
-        controller.user_h2p.to_csv(controller.user_dir_production+'user_h2p.csv')
+    def revise_h2p_tedp_current(self,controller,term):
+        controller.user_h2p_tedp.loc[self.current_gpei,term] = float(self.entry_var[term].get())
+        controller.user_h2p_tedp.to_csv(controller.user_dir_production+'user_h2p_tedp.csv')
+        self.refresh_tables(controller)
 
-    def revise_h2pcr(self,controller,row,column,new_value):
-        controller.user_h2pcr.loc[row,column] = float(new_value)
-        controller.user_h2pcr.to_csv(controller.user_dir_production+'user_h2pcr.csv')
+    def revise_h2p_tedp(self,controller,row,column,new_value):
+        controller.user_h2p_tedp.loc[row,column] = float(new_value)
+        controller.user_h2p_tedp.to_csv(controller.user_dir_production+'user_h2p_tedp.csv')
+
+    def revise_h2p_crfp(self,controller,row,column,new_value):
+        controller.user_h2p_crfp.loc[row,column] = float(new_value)
+        controller.user_h2p_crfp.to_csv(controller.user_dir_production+'user_h2p_crfp.csv')
     
-    def revise_h2pei(self,controller,row,column,new_value):
-        controller.user_h2pei.loc[row,column] = float(new_value)
-        controller.user_h2pei.to_csv(controller.user_dir_production+'user_h2pei.csv')
+    def revise_h2p_efp(self,controller,row,column,new_value):
+        controller.user_h2p_efp.loc[row,column] = float(new_value)
+        controller.user_h2p_efp.to_csv(controller.user_dir_production+'user_h2p_efp.csv')
 
-    def search_default_h2p(self,controller):
-        if controller.user_h2p.values != []:
-            diff = list(set(controller.user_h2p.index.tolist()).difference(set(controller.user_production)))
-            controller.user_h2p = controller.user_h2p.drop(diff,axis=0)    
+    def search_default_h2p_tedp(self,controller):
+        if controller.user_h2p_tedp.values != []:
+            diff = list(set(controller.user_h2p_tedp.index.tolist()).difference(set(controller.user_production)))
+            controller.user_h2p_tedp = controller.user_h2p_tedp.drop(diff,axis=0)    
 
-        new_index = list(set(controller.user_production).difference(set(controller.user_h2p.index.tolist())))
-        for i in new_index:
-            (c,p,e)=tuple(i.split('_'))
-            lf = controller.user_lf.loc[c,'lf']  # country c must be in the user data bank after user select countries
-            lfnp = misc.get_lf_ndarray(controller.default_h2p.columns.tolist(),lf)
+        new_index = list(set(controller.user_production).difference(set(controller.user_h2p_tedp.index.tolist())))
+        for item in new_index:
+            (g,p,e,i)=tuple(item.split('_'))
+            lf = controller.user_lf.loc[g,'lf']  # country c must be in the user data bank after user select countries
+            lfnp = misc.get_lf_ndarray(controller.default_h2p_tedp.columns.tolist(),lf)
             try:
-                teda = controller.default_h2p.loc[p+ '_'+ e]
-                controller.user_h2p = controller.user_h2p.append(pd.Series(teda*lfnp,name=i),ignore_index=False)   
+                teda = controller.default_h2p_tedp.loc[p+ '_'+ e + '_' + i]
+                controller.user_h2p_tedp = controller.user_h2p_tedp.append(pd.Series(teda*lfnp,name=item),ignore_index=False)   
             except KeyError:
-                controller.user_h2p = controller.user_h2p.append(pd.Series(name=i),ignore_index=False)   
-                text =  i + ' is not in "H2 Production" data bank. Please provide"'
+                controller.user_h2p_tedp = controller.user_h2p_tedp.append(pd.Series(name=item),ignore_index=False)   
+                text =  item + ' is not in "H2 Production" data bank. Please provide"'
                 messagebox.showinfo('Warning',text)    
 
-        controller.user_h2p = misc.round_df(controller.user_h2p,2)
-        tree.treeview_show(self.F3_tree1,controller.user_h2p,200,100)
-        controller.user_h2p.to_csv(controller.user_dir_production+'user_h2p.csv')
+        controller.user_h2p_tedp = misc.round_df(controller.user_h2p_tedp,2)
 
-    def search_default_h2pcr(self,controller):
-        controller.user_h2pcr = misc.search_default(controller.user_h2pcr,controller.user_production_pe,controller.default_h2pcr,controller.user_t_s,1,'pe')
-        controller.user_h2pcr = misc.round_df(controller.user_h2pcr,2)
-        tree.treeview_show(self.F5_tree1,controller.user_h2pcr,200,100)
-        controller.user_h2pcr.to_csv(controller.user_dir_production+'user_h2pcr.csv')
-
-    def search_default_h2pei(self,controller):
-        controller.user_h2pei = misc.search_default(controller.user_h2pei,controller.user_production_pe,controller.default_h2pei,controller.user_t_s,1,'pe')
-        controller.user_h2pei = misc.round_df(controller.user_h2pei,2)
-        tree.treeview_show(self.F6_tree1,controller.user_h2pei,200,100)
-        controller.user_h2pei.to_csv(controller.user_dir_production+'user_h2pei.csv')
-
+    def search_default_h2p_crfp(self,controller):
+        controller.user_h2p_crfp = misc.search_default(controller.user_h2p_crfp,controller.user_production_pei,controller.default_h2p_crfp,controller.user_t_s,1,'pei')
+        controller.user_h2p_crfp = misc.round_df(controller.user_h2p_crfp,2)
+        
+    def search_default_h2p_efp(self,controller):
+        controller.user_h2p_efp = misc.search_default(controller.user_h2p_efp,controller.user_production_pei,controller.default_h2p_efp,controller.user_t_s,1,'pei')
+        controller.user_h2p_efp = misc.round_df(controller.user_h2p_efp,2)
+        
     def import_file_h2p(self,controller): 
-        b,df = misc.import_file(controller.user_dir_production,'user_h2p.csv')
-        controller.user_h2p = df if b == True else controller.user_h2p
-        tree.treeview_show(self.F3_tree1,controller.user_h2p,200,100)
+        b,df = misc.import_file(controller.user_dir_production,'user_h2p_tedp.csv')
+        controller.user_h2p_tedp = df if b == True else controller.user_h2p_tedp
+        tree.treeview_show(self.FTEDP_tree,controller.user_h2p_tedp,300,100)
 
     def import_file_h2pcr(self,controller): 
-        b,df = misc.import_file(controller.user_dir_production,'user_h2pcr.csv')
-        controller.user_h2pcr = df if b == True else controller.user_h2pcr        
-        tree.treeview_show(self.F3_tree1,controller.user_h2pcr,200,100)
+        b,df = misc.import_file(controller.user_dir_production,'user_h2p_crfp.csv')
+        controller.user_h2p_crfp = df if b == True else controller.user_h2p_crfp        
+        tree.treeview_show(self.FCRFP_tree,controller.user_h2p_crfp,200,100)
 
     def import_file_h2pei(self,controller): 
-        b,df = misc.import_file(controller.user_dir_production,'user_h2pei.csv')
-        controller.user_h2pei = df if b == True else controller.user_h2pei
-        tree.treeview_show(self.F3_tree1,controller.user_h2pei,200,100)
-
-    def green_h2(self,controller):       
-        if self.F1_2_check1_b.get():           
-            for i in controller.greene:
-                self.F1_3_check[i].state(['!disabled'])
-                self.F1_3_check_b[i].set(1)  #self.F1_3_check[i].state(['selected'])
+        b,df = misc.import_file(controller.user_dir_production,'user_h2p_efp.csv')
+        controller.user_h2p_efp = df if b == True else controller.user_h2p_efp
+        tree.treeview_show(self.FEFP_tree,controller.user_h2p_efp,200,100)
+  
+    def update_selected_production_pei(self,controller):
+        controller.user_production_pei = []
+        for (_,val) in enumerate(controller.user_production):
+            (_,p,e,i) = val.split('_')
+            p_e_i = p + '_' + e + '_' + i 
+            if p_e_i not in controller.user_production_pei:
+                controller.user_production_pei.append(p_e_i)
                 
-            for i in controller.greenp:
-                self.F1_4_check[i].state(['!disabled'])
-                self.F1_4_check_b[i].set(1) #self.F1_4_check[i].state(['selected'])                                
-        else:
-            for i in controller.greene:
-                self.F1_3_check[i].state(['!selected'])
-                self.F1_3_check_b[i].set(0)  #self.F1_3_check[i].state(['disabled'])
-            for i in controller.greenp:
-                self.F1_4_check[i].state(['!selected'])
-                self.F1_4_check_b[i].set(0) #self.F1_4_check[i].state(['disabled'])                  
-        self.green_blue_gray_h2()                
-                
-    def blue_h2(self,controller):        
-        if self.F1_2_check2_b.get():
-            for i in controller.bluee:
-                self.F1_3_check[i].state(['!disabled'])
-                self.F1_3_check_b[i].set(1)  #self.F1_3_check[i].state(['selected']) 
-            for i in controller.bluep:
-                self.F1_4_check[i].state(['!disabled'])
-                self.F1_4_check_b[i].set(1) #self.F1_4_check[i].state(['selected'])                       
-        else:
-            for i in controller.bluee:
-                self.F1_3_check[i].state(['!selected'])
-                self.F1_3_check_b[i].set(0)  #self.F1_3_check[i].state(['disabled'])
-            for i in controller.bluep:
-                self.F1_4_check[i].state(['!selected'])
-                self.F1_4_check_b[i].set(0) #self.F1_4_check[i].state(['disabled'])                    
-        self.green_blue_gray_h2()
-                
-    def gray_h2(self,controller):  
-        if self.F1_2_check3_b.get(): 
-            for i in controller.graye:
-                self.F1_3_check[i].state(['!disabled'])
-                self.F1_3_check_b[i].set(1)  #self.F1_3_check[i].state(['selected']) 
-            for i in controller.grayp:
-                self.F1_4_check[i].state(['!disabled'])
-                self.F1_4_check_b[i].set(1) #self.F1_4_check[i].state(['selected'])                             
-        else:
-            for i in controller.graye:
-                self.F1_3_check[i].state(['!selected'])
-                self.F1_3_check_b[i].set(0)  #self.F1_3_check[i].state(['disabled'])
-            for i in controller.grayp:
-                self.F1_4_check[i].state(['!selected'])
-                self.F1_4_check_b[i].set(0) #self.F1_4_check[i].state(['disabled'])                                        
-        self.green_blue_gray_h2()
-        
-    def green_blue_gray_h2(self):    
-        if not self.F1_2_check1_b.get() and not self.F1_2_check2_b.get() and not self.F1_2_check3_b.get():
-            pass
-            # messagebox.showinfo('Warning','Select at least one! Green, Blue, Gray')
+    def update_production_location(self,controller):
+        controller.user_production_locations = []
+        for (_,val) in enumerate(controller.user_production):
+            (g,_,_,_) = val.split('_')
+            if g not in controller.user_production_locations:
+                controller.user_production_locations.append(g)
 
-    def create_frame_cb(self,item,controller):
-        i = len(self.selected_production_f)  
-        f= ttk.Frame(self.frame2_1,style='SgEC.TFrame')
-        v = tk.IntVar()
-        c = ttk.Checkbutton(f, text=item, variable=v,style='SgEC.TCheckbutton')
-        c.pack(side='left')  
-        v.set(1)
-        f.grid(column=i%2, row=i//2, sticky=tk.W)      
-        b = ttk.Button(f, text='✕', style='SgEC2.TButton',width=1.5, command=lambda: self.selected_production_destroy(i,controller))#
-        b.pack(side='left')     
+    def refresh_tables(self,controller,selected=None):
+        tree.treeview_show(self.FCRFP_tree,controller.user_h2p_crfp,200,100,selected)
+        tree.treeview_show(self.FEFP_tree,controller.user_h2p_efp,200,100,selected)
+        tree.treeview_show(self.FTEDP_tree,controller.user_h2p_tedp,300,100,selected)
+        tree.treeview_show(self.FC_tree,controller.user_production_cost,200,100)
 
-        self.selected_production_f[item] = f  
-        self.selected_production_cb_v[item] = v
-                       
-    def selected_production_add(self,event,item1,controller):
-        p = 0
-        e = 0
-        for (index,val) in enumerate(self.F1_4_check_b):
-            if val.get() == 1:
-                p = 1
-                break          
-        for (index,val) in enumerate(self.F1_3_check_b):
-            if val.get() == 1:
-                e = 1
-                break  
-        if item1 is '' or p == 0 or e == 0:
-            messagebox.showinfo('Warning','Please select at least one combination!')
-            return
-        ind = 0 
-        fixitem = item1                    
-        for (index,val) in enumerate(self.F1_4_check_b):
-            if val.get() == 1:               
-                fixitem2 = fixitem + '_' + controller.default_p[index]
-                for (index2,val2) in enumerate(self.F1_3_check_b):
-                    if val2.get() == 1 and controller.default_e[index2] in controller.ptoe.loc[controller.default_p[index]].tolist():
-                        item = fixitem2 + '_' + controller.default_e[index2]
-                        if item in controller.user_production:
-                            continue     
-                        ind = 1
-                        self.create_frame_cb(item,controller)           
-                        controller.user_production.append(item)
-        if ind == 1:
-            #update
-            self.search_default_h2p(controller)                            
-            self.update_production_country(controller)
-            self.update_selected_production_pe(controller)
-            #calculate
-            self.h2_production_cost_cal(controller)
-            #update page
-            self.update_production_country_pages(controller)
-        else: 
-            messagebox.showinfo('Warning','All Exists! Please select new ones')
+    def save_to_csv(self,controller):
+        controller.user_h2p_efp.to_csv(controller.user_dir_production+'user_h2p_efp.csv')
+        controller.user_h2p_crfp.to_csv(controller.user_dir_production+'user_h2p_crfp.csv')
+        controller.user_gpei.to_csv(controller.user_dir_production+'user_gpei.csv')
+        controller.user_h2p_tedp.to_csv(controller.user_dir_production+'user_h2p_tedp.csv')
 
-    def selected_production_destroy(self,ind,controller):    
-        #update
-        controller.user_production.pop(ind)    
-        self.search_default_h2p(controller)    
-        self.update_production_country(controller) 
-        self.update_selected_production_pe(controller)
-        #calculate
-        self.h2_production_cost_cal(controller)
-        #update page
-        self.update_production_country_pages(controller)
-        
-        for key in self.selected_production_f:
-            if self.selected_production_f[key].winfo_exists():    
-                self.selected_production_f[key].destroy()                                         
-        self.selected_production_f = {}   
-        self.selected_production_cb_v = {}
-        for item in controller.user_production:  
-            self.create_frame_cb(item,controller)     
-
-    def selected_production_clear(self,controller):  
-        for key in self.selected_production_f:
-            if self.selected_production_f[key].winfo_exists():    
-                self.selected_production_f[key].destroy()             
-        controller.user_production = []
-        self.selected_production_f = {}   
-        #update
-        self.search_default_h2p(controller)    
-        self.update_production_country(controller)
-        self.update_selected_production_pe(controller)
-        #calculate
-        self.h2_production_cost_cal(controller)
-        #update page
-        self.update_production_country_pages(controller)
-
-        try: 
-            self.figure_h2cost.get_tk_widget().pack_forget()
-        except AttributeError: 
-            pass  
-
-    def update_selected_production_pe(self,controller):
-        controller.user_production_pe = []
-        selected = controller.user_production
-        for (_,val) in enumerate(selected):
-            (_,p,e) = val.split('_')
-            p_e = p + '_' + e
-            if p_e not in controller.user_production_pe:
-                controller.user_production_pe.append(p_e)
-        self.search_default_h2pcr(controller)
-        self.search_default_h2pei(controller)
-                
-    def update_production_country(self,controller):
-        controller.user_production_countries = []
-        selected = controller.user_production
-        for (_,val) in enumerate(selected):
-            (c,_,_) = val.split('_')
-            if c not in controller.user_production_countries:
-                controller.user_production_countries.append(c)
-    
-    def update_production_country_pages(self,controller): #update information to other pages
+    def update_production_location_pages(self,controller): #update information to other pages
         try:
-            controller.tabs['H2_Transport'].F1_cbb1['values']=controller.user_production_countries 
+            controller.tabs['H2_Transport'].FM_cbb_pg['values']=controller.user_production_locations 
         except KeyError:
             pass
         controller.update_steps_done()
@@ -2127,12 +2110,12 @@ class H2_Transport(ttk.Frame):
         #frame1   
         self.frame1 = ttk.LabelFrame(self.scrollable_frame, text='H2 Transport',style='SgEC.TLabelframe')
         self.frame1.place(x=20,y=10,anchor="nw",width=900,height =300)
-        self.F1_lable1 = ttk.Label(self.frame1,text='Production Country',style='SgEC2.TLabel')    
+        self.F1_lable1 = ttk.Label(self.frame1,text='Production Location',style='SgEC2.TLabel')    
         self.F1_lable1.place(x=10,y=5,anchor="nw")    
-        self.F1_cbb1 = ttk.Combobox(self.frame1,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
-        self.F1_cbb1.place(x=10,y=35,anchor="nw",width=100)             
-        self.F1_cbb1.bind("<<ComboboxSelected>>",lambda event:self.update_available_p_e(event,controller))    
-        self.F1_cbb1["values"]= controller.user_production_countries        
+        self.FM_cbb_pg = ttk.Combobox(self.frame1,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
+        self.FM_cbb_pg.place(x=10,y=35,anchor="nw",width=100)             
+        self.FM_cbb_pg.bind("<<ComboboxSelected>>",lambda event:self.update_available_p_e(event,controller))    
+        self.FM_cbb_pg["values"]= controller.user_production_locations        
         self.F1_button1 = ttk.Button(self.frame1,text='Add',style='SgEC3.TButton',command=lambda:self.selected_transport_add(controller))   
         self.F1_button1.place(x=110,y=35,anchor="nw",width=50)     
         
@@ -2327,7 +2310,7 @@ class H2_Transport(ttk.Frame):
 
     def update_available_p_e(self,event,controller):
         self.available_p_e = []
-        p_country = self.F1_cbb1.get()
+        p_country = self.FM_cbb_pg.get()
         for item in controller.user_production:
             if p_country in item:
                 item = item.split('_')
@@ -2350,8 +2333,8 @@ class H2_Transport(ttk.Frame):
             c_p_e_i_ii_iii_cc = ccc.split('_')
             (c,p,e,i,ii,iii,cc) = tuple(c_p_e_i_ii_iii_cc)
             
-            c_ep = controller.user_electricity.loc[c,year_1]
-            cc_ep = controller.user_electricity.loc[cc,year_1]
+            c_ep = controller.user_girdp.loc[c,year_1]
+            cc_ep = controller.user_girdp.loc[cc,year_1]
             c_ct = controller.user_ct.loc[c,year_1]
             cc_ct = controller.user_ct.loc[cc,year_1]
             c_lf = controller.user_lf.loc[c][0]
@@ -2417,7 +2400,7 @@ class H2_Transport(ttk.Frame):
         self.selected_transport_cb_v[item] = v      
 
     def selected_transport_add(self,controller,event=None):
-        production_c =self.F1_cbb1.get()
+        production_c =self.FM_cbb_pg.get()
         tech_e = self.F1_cbb3.get()
         demand_c =self.F1_cbb2.get()  
         t = 0
@@ -2571,7 +2554,7 @@ class H2_Transport(ttk.Frame):
 
     def search_default_dd(self,controller):
         self.cc_list = []
-        for production in controller.user_production_countries:
+        for production in controller.user_production_locations:
             for demand in controller.user_demand_countries:
                 cc = production + '_' + demand
                 self.cc_list.append(cc)

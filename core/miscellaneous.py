@@ -145,6 +145,7 @@ def read_csv(filename,method=1,default=None):
     Read data from filename. 
     method = 1, no extra processing
     method = 2, combine first two columns
+    method = 3, combine first three columns
 
     When file does not exist, return default.
     Default as None because no default data is required when loading default data.
@@ -154,16 +155,26 @@ def read_csv(filename,method=1,default=None):
         default_blank = default.drop(default.index,axis=0)
         return default_blank
     pd_data =pd.read_csv(filename) 
+
     f_col = pd_data.columns.tolist()[0] 
-    s_col = pd_data.columns.tolist()[1] 
-    f_s = f_col+s_col
     if method == 1:
         pd_data = pd_data.set_index(f_col,drop=True)  
     elif method ==2:
+        s_col = pd_data.columns.tolist()[1] 
+        f_s = f_col+s_col
         pd_data.iloc[:,0] = pd_data.iloc[:,0] + '_'+ pd_data.iloc[:,1]
         pd_data = pd_data.drop(columns= s_col )
         pd_data = pd_data.rename(columns={f_col:f_s})
-        pd_data = pd_data.set_index(f_s,drop=True)         
+        pd_data = pd_data.set_index(f_s,drop=True)   
+    elif method ==3:
+        s_col = pd_data.columns.tolist()[1] 
+        t_col = pd_data.columns.tolist()[2]
+        f_s_t = f_col+s_col+t_col
+        pd_data.iloc[:,0] = pd_data.iloc[:,0] + '_'+ pd_data.iloc[:,1] + '_'+ pd_data.iloc[:,2]
+        pd_data = pd_data.drop(columns= s_col )
+        pd_data = pd_data.drop(columns= t_col )
+        pd_data = pd_data.rename(columns={f_col:f_s_t})
+        pd_data = pd_data.set_index(f_s_t,drop=True)          
     return pd_data 
 
 def get_lf_ndarray(columns,lf):
