@@ -618,7 +618,9 @@ class AppGUI(tk.Tk):
         # country set
         self.user_locations = self.user_lf.index.tolist() 
         self.user_gcountry = misc.read_csv(self.user_dir_basic + 'user_gcountry.csv',default = self.default_gcountry)
-        self.user_clocation = misc.read_csv(self.user_dir_basic + 'user_clocation.csv',default = self.default_clocation)
+        self.user_countries = list(set(self.user_gcountry.loc[:,'c']))
+        self.user_clocation = {}
+        # self.user_clocation = misc.read_csv(self.user_dir_basic + 'user_clocation.csv',default = self.default_clocation)
         # self.user_locations = self.default_c if self.user_locations == [] else self.user_locations
 
     def h2_production_data(self):
@@ -899,6 +901,8 @@ class Basic_Information(ttk.Frame):
     def loading_from_project(self,controller):
         tree.treeview_show(self.FM_tree_gc,controller.user_gcountry,200,200)
         self.refresh_tables(controller)
+        # update clocation
+        self.update_clocation(controller)
         #update
         self.update_selected_energy(controller)
         #update tables
@@ -1150,11 +1154,15 @@ class Basic_Information(ttk.Frame):
         controller.user_gcountry.loc[location] = country
         tree.treeview_show(self.FM_tree_gc,controller.user_gcountry,200,200)
         controller.user_gcountry.to_csv(controller.user_dir_basic+'user_gcountry.csv')
+        controller.user_countries = list(set(controller.user_gcountry.loc[:,'c']))
 
-        if country in controller.clocation.index.tolist():
-            controller.clocation.loc[country,'g'] = controller.clocation.loc[country,'g'].append
-
-
+        if country not in controller.user_clocation:
+            controller.user_clocation[country] = [location]
+        else:
+            temp = controller.user_clocation[country]
+            temp.append(location)
+            controller.user_clocation[country] = temp
+        
         #update
         self.update_selected_energy(controller)
         #update tables
@@ -1164,7 +1172,6 @@ class Basic_Information(ttk.Frame):
         self.update_user_locations_pages(controller)        
 
     def user_locations_delete(self,controller):
-        
         selected = tree.treeview_current_selection(self.FM_tree_gc)
         selected.reverse()
         for i in selected:
@@ -1173,7 +1180,9 @@ class Basic_Information(ttk.Frame):
         controller.user_gcountry= controller.user_gcountry.drop(index=to_drop)
         tree.treeview_show(self.FM_tree_gc,controller.user_gcountry,200,200)
         controller.user_gcountry.to_csv(controller.user_dir_basic+'user_gcountry.csv')
-
+        controller.user_countries = list(set(controller.user_gcountry.loc[:,'c']))
+        # update clocation
+        self.update_clocation(controller)
         #update
         self.update_selected_energy(controller)
         #update tables
@@ -1187,6 +1196,8 @@ class Basic_Information(ttk.Frame):
         controller.user_gcountry= controller.user_gcountry.drop(index=controller.user_gcountry.index)
         tree.treeview_show(self.FM_tree_gc,controller.user_gcountry,200,200)
         controller.user_gcountry.to_csv(controller.user_dir_basic+'user_gcountry.csv')
+        controller.user_countries = list(set(controller.user_gcountry.loc[:,'c']))
+        controller.user_clocation = {}
         #update
         self.update_selected_energy(controller)
         #update tables
@@ -1201,9 +1212,18 @@ class Basic_Information(ttk.Frame):
         else:
             self.refresh_tables(controller,selected=tree.treeview_current_selection(self.FM_tree_gc))
 
-    def update_clocation(self,location,country,controller):
-        if country not in controller.user_clocation.index.tolist():
-            
+    def update_clocation(self,controller):
+        controller.user_clocation={}
+        for country in controller.user_countries:
+            for location in controller.user_locations:
+                if controller.user_gcountry.loc[location,'c'] == country:
+                    if country not in controller.user_clocation:
+                        controller.user_clocation[country] = [location]
+                    else:
+                        temp = controller.user_clocation[country]
+                        temp.append(location)
+                        controller.user_clocation[country] = temp
+        print(controller.user_clocation)
 
     def update_t(self,event,controller):
         old_user_t_s = controller.user_t_s
