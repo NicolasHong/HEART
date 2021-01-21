@@ -496,8 +496,8 @@ class AppGUI(tk.Tk):
         self.default_c,self.default_g,self.default_p,self.default_e,self.default_i,self.default_t,self.default_d,self.default_e_ng,self.default_e_coal,self.default_e_biomass,self.default_e_lcoe = misc.read_set(docs_dir_default + 'DefaultSets.csv')                           
         self.grayp,self.bluep,self.greenp,self.graye,self.bluee,self.greene = misc.read_green_gray_blue(docs_dir_default + 'GrayBlueGreen.csv')
         self.ptoe = misc.read_csv(docs_dir_default + 'PtoE.csv')  
-        self.ctog = misc.read_csv(docs_dir_default + 'CtoG.csv')  
-        self.default_gcountry=misc.read_csv(docs_dir_default + 'GCountry.csv')
+        self.default_clocation = misc.read_csv(docs_dir_default + 'DefaultCLocation.csv')  
+        self.default_gcountry=misc.read_csv(docs_dir_default + 'DefaultGCountry.csv')
         self.default_b_y=int(self.default_t[0])
         self.default_e_y=int(self.default_t[-1])
         self.default_t=np.arange(self.default_b_y,self.default_e_y+1,1)
@@ -607,8 +607,8 @@ class AppGUI(tk.Tk):
         self.user_energyp_biomass = misc.read_csv(self.user_dir_basic + 'user_energyp_biomass.csv',default = self.default_energyp_biomass)
         self.user_energyp_lcoe = misc.read_csv(self.user_dir_basic + 'user_energyp_lcoe.csv',default = self.default_energyp_lcoe)
         
-        self.user_girdp = misc.read_csv(self.user_dir_basic + 'user_girdp.csv',default = self.default_gridp)
-        self.user_girdef = misc.read_csv(self.user_dir_basic + 'user_girdef.csv',default = self.default_gridef)
+        self.user_gridp = misc.read_csv(self.user_dir_basic + 'user_gridp.csv',default = self.default_gridp)
+        self.user_gridef = misc.read_csv(self.user_dir_basic + 'user_gridef.csv',default = self.default_gridef)
         self.user_ct = misc.read_csv(self.user_dir_basic + 'user_ct.csv',default = self.default_ct)
         self.user_co2ds = misc.read_csv(self.user_dir_basic + 'user_co2ds.csv',default = self.default_co2ds)
         self.user_fps = misc.read_csv(self.user_dir_basic + 'user_fps.csv',default = self.default_fps)
@@ -618,6 +618,7 @@ class AppGUI(tk.Tk):
         # country set
         self.user_locations = self.user_lf.index.tolist() 
         self.user_gcountry = misc.read_csv(self.user_dir_basic + 'user_gcountry.csv',default = self.default_gcountry)
+        self.user_clocation = misc.read_csv(self.user_dir_basic + 'user_clocation.csv',default = self.default_clocation)
         # self.user_locations = self.default_c if self.user_locations == [] else self.user_locations
 
     def h2_production_data(self):
@@ -896,7 +897,6 @@ class Basic_Information(ttk.Frame):
         self.loading_from_project(controller)
 
     def loading_from_project(self,controller):
-
         tree.treeview_show(self.FM_tree_gc,controller.user_gcountry,200,200)
         self.refresh_tables(controller)
         #update
@@ -909,7 +909,7 @@ class Basic_Information(ttk.Frame):
 
     def refresh_cbb_location(self,event,item,controller):
         self.FM_cbb_location.delete(0, "end")
-        temp = list(set(controller.ctog.loc[item].tolist()))
+        temp = list(set(controller.default_clocation.loc[item].tolist()))
         if np.nan in temp:
             temp.remove(np.nan) # remove NaN
         self.FM_cbb_location['values']= temp
@@ -919,12 +919,12 @@ class Basic_Information(ttk.Frame):
         controller.user_lf.to_csv(controller.user_dir_basic+'user_lf.csv')
         
     def revise_electricity(self,controller,row,column,new_value):
-        controller.user_girdp.loc[row,column] = float(new_value)
-        controller.user_girdp.to_csv(controller.user_dir_basic+'user_girdp.csv')
+        controller.user_gridp.loc[row,column] = float(new_value)
+        controller.user_gridp.to_csv(controller.user_dir_basic+'user_gridp.csv')
 
     def revise_electricity_cf(self,controller,row,column,new_value):
-        controller.user_girdef.loc[row,column] = float(new_value)
-        controller.user_girdef.to_csv(controller.user_dir_basic+'user_girdef.csv')
+        controller.user_gridef.loc[row,column] = float(new_value)
+        controller.user_gridef.to_csv(controller.user_dir_basic+'user_gridef.csv')
 
     def revise_ct(self,controller,row,column,new_value):
         controller.user_ct.loc[row,column] = float(new_value)
@@ -990,14 +990,14 @@ class Basic_Information(ttk.Frame):
         # controller.user_lf.to_csv(controller.user_dir_basic+'user_lf.csv')
 
     def search_default_gridp(self,controller):
-        controller.user_girdp = misc.search_default(controller.user_girdp,controller.user_locations,controller.default_gridp,controller.user_t_s,100,'g')
-        # tree.treeview_show(self.FEP_tree,controller.user_girdp,100,100)
-        # controller.user_girdp.to_csv(controller.user_dir_basic+'user_girdp.csv')
+        controller.user_gridp = misc.search_default(controller.user_gridp,controller.user_locations,controller.default_gridp,controller.user_t_s,100,'g')
+        # tree.treeview_show(self.FEP_tree,controller.user_gridp,100,100)
+        # controller.user_gridp.to_csv(controller.user_dir_basic+'user_gridp.csv')
 
     def search_default_gridef(self,controller):
-        controller.user_girdef = misc.search_default(controller.user_girdef,controller.user_locations,controller.default_gridef,controller.user_t_s,100,'g')
-        # tree.treeview_show(self.FGEF_tree,controller.user_girdef,100,100)
-        # controller.user_girdef.to_csv(controller.user_dir_basic+'user_girdef.csv')
+        controller.user_gridef = misc.search_default(controller.user_gridef,controller.user_locations,controller.default_gridef,controller.user_t_s,100,'g')
+        # tree.treeview_show(self.FGEF_tree,controller.user_gridef,100,100)
+        # controller.user_gridef.to_csv(controller.user_dir_basic+'user_gridef.csv')
 
     def search_default_ct(self,controller):
         controller.user_ct = misc.search_default(controller.user_ct,controller.user_locations,controller.default_ct,controller.user_t_s,200,'g')        
@@ -1051,14 +1051,14 @@ class Basic_Information(ttk.Frame):
         tree.treeview_show(self.FLF_tree,controller.user_lf,100,100)
 
     def import_file_electricity(self,controller): 
-        b,df = misc.import_file(controller.user_dir_basic,'user_girdp.csv')
-        controller.user_girdp = df if b == True else controller.user_girdp
-        tree.treeview_show(self.FEP_tree,controller.user_girdp,100,100)
+        b,df = misc.import_file(controller.user_dir_basic,'user_gridp.csv')
+        controller.user_gridp = df if b == True else controller.user_gridp
+        tree.treeview_show(self.FEP_tree,controller.user_gridp,100,100)
 
     def import_file_electricity_cf(self,controller): 
-        b,df = misc.import_file(controller.user_dir_basic,'user_girdef.csv')
-        controller.user_girdef = df if b == True else controller.user_girdef
-        tree.treeview_show(self.FGEF_tree,controller.user_girdef,100,100)
+        b,df = misc.import_file(controller.user_dir_basic,'user_gridef.csv')
+        controller.user_gridef = df if b == True else controller.user_gridef
+        tree.treeview_show(self.FGEF_tree,controller.user_gridef,100,100)
 
     def import_file_ct(self,controller): 
         b,df = misc.import_file(controller.user_dir_basic,'user_ct.csv')
@@ -1150,6 +1150,11 @@ class Basic_Information(ttk.Frame):
         controller.user_gcountry.loc[location] = country
         tree.treeview_show(self.FM_tree_gc,controller.user_gcountry,200,200)
         controller.user_gcountry.to_csv(controller.user_dir_basic+'user_gcountry.csv')
+
+        if country in controller.clocation.index.tolist():
+            controller.clocation.loc[country,'g'] = controller.clocation.loc[country,'g'].append
+
+
         #update
         self.update_selected_energy(controller)
         #update tables
@@ -1195,7 +1200,11 @@ class Basic_Information(ttk.Frame):
             pass
         else:
             self.refresh_tables(controller,selected=tree.treeview_current_selection(self.FM_tree_gc))
-        
+
+    def update_clocation(self,location,country,controller):
+        if country not in controller.user_clocation.index.tolist():
+            
+
     def update_t(self,event,controller):
         old_user_t_s = controller.user_t_s
         old_user_b_y = controller.user_b_y
@@ -1221,8 +1230,8 @@ class Basic_Information(ttk.Frame):
         to_add = list(set(controller.user_t_s).difference(set(old_user_t_s)))
 
         if to_add == [] and to_drop != []:
-            controller.user_girdp = controller.user_girdp.loc[:,controller.user_t_s]
-            controller.user_girdef = controller.user_girdef.loc[:,controller.user_t_s]
+            controller.user_gridp = controller.user_gridp.loc[:,controller.user_t_s]
+            controller.user_gridef = controller.user_gridef.loc[:,controller.user_t_s]
             controller.user_ct = controller.user_ct.loc[:,controller.user_t_s]
             controller.user_energyp_ng = controller.user_energyp_ng.loc[:,controller.user_t_s]
             controller.user_energyp_coal = controller.user_energyp_coal.loc[:,controller.user_t_s]
@@ -1235,8 +1244,8 @@ class Basic_Information(ttk.Frame):
             controller.user_eftf = controller.user_eftf.loc[:,controller.user_t_s]
 
         if to_add != []:
-            controller.user_girdp = controller.user_girdp.drop(to_drop,axis=1)
-            controller.user_girdef = controller.user_girdef.drop(to_drop,axis=1)
+            controller.user_gridp = controller.user_gridp.drop(to_drop,axis=1)
+            controller.user_gridef = controller.user_gridef.drop(to_drop,axis=1)
             controller.user_ct = controller.user_ct.drop(to_drop,axis=1)
             controller.user_energyp_ng = controller.user_energyp_ng.drop(to_drop,axis=1)     
             controller.user_energyp_coal = controller.user_energyp_coal.drop(to_drop,axis=1)    
@@ -1248,8 +1257,8 @@ class Basic_Information(ttk.Frame):
             controller.user_efsf = controller.user_efsf.drop(to_drop,axis=1)   
             controller.user_eftf = controller.user_eftf.drop(to_drop,axis=1)   
 
-            controller.user_girdp = misc.update_by_columns(controller.user_girdp,to_add,controller.default_gridp,100)
-            controller.user_girdef = misc.update_by_columns(controller.user_girdef,to_add,controller.default_gridef,100)
+            controller.user_gridp = misc.update_by_columns(controller.user_gridp,to_add,controller.default_gridp,100)
+            controller.user_gridef = misc.update_by_columns(controller.user_gridef,to_add,controller.default_gridef,100)
             controller.user_ct = misc.update_by_columns(controller.user_ct,to_add,controller.default_ct,200)
             controller.user_energyp_ng = misc.update_by_columns(controller.user_energyp_ng,to_add,controller.default_energyp_ng,40)
             controller.user_energyp_coal = misc.update_by_columns(controller.user_energyp_coal,to_add,controller.default_energyp_coal,20)
@@ -1266,8 +1275,8 @@ class Basic_Information(ttk.Frame):
 
     def save_to_csv(self,controller):
         controller.user_lf.to_csv(controller.user_dir_basic+'user_lf.csv')
-        controller.user_girdp.to_csv(controller.user_dir_basic+'user_girdp.csv') 
-        controller.user_girdef.to_csv(controller.user_dir_basic+'user_girdef.csv')                 
+        controller.user_gridp.to_csv(controller.user_dir_basic+'user_gridp.csv') 
+        controller.user_gridef.to_csv(controller.user_dir_basic+'user_gridef.csv')                 
         controller.user_ct.to_csv(controller.user_dir_basic+'user_ct.csv')
         controller.user_energyp_ng.to_csv(controller.user_dir_basic+'user_energyp_ng.csv')
         controller.user_energyp_coal.to_csv(controller.user_dir_basic+'user_energyp_coal.csv')
@@ -1281,8 +1290,8 @@ class Basic_Information(ttk.Frame):
 
     def refresh_tables(self,controller,selected=None):
         tree.treeview_show(self.FLF_tree,controller.user_lf,100,100,selected)
-        tree.treeview_show(self.FEP_tree,controller.user_girdp,100,100,selected)
-        tree.treeview_show(self.FGEF_tree,controller.user_girdef,100,100,selected)
+        tree.treeview_show(self.FEP_tree,controller.user_gridp,100,100,selected)
+        tree.treeview_show(self.FGEF_tree,controller.user_gridef,100,100,selected)
         tree.treeview_show(self.FCT_tree,controller.user_ct,100,100,selected)
         tree.treeview_show(self.FNG_tree,controller.user_energyp_ng,200,100,selected)
         tree.treeview_show(self.FCoal_tree,controller.user_energyp_coal,200,100,selected)
@@ -1661,7 +1670,7 @@ class H2_Production(ttk.Frame):
         coef = controller.user_h2p_tedp.loc[gpei,['capex','fxopex','feed','power','eco2','cco2','minc','maxc','lt','sf','mincf','maxcf']]
 
         energyp = controller.user_energyp_all.loc[ge,year]
-        electricity = controller.user_girdp.loc[g,year]
+        electricity = controller.user_gridp.loc[g,year]
         ct = controller.user_ct.loc[g,year]
         co2ds = controller.user_co2ds.loc[g,year]
         cr = controller.user_h2p_crfp.loc[pei,year]
@@ -2333,8 +2342,8 @@ class H2_Transport(ttk.Frame):
             c_p_e_i_ii_iii_cc = ccc.split('_')
             (c,p,e,i,ii,iii,cc) = tuple(c_p_e_i_ii_iii_cc)
             
-            c_ep = controller.user_girdp.loc[c,year_1]
-            cc_ep = controller.user_girdp.loc[cc,year_1]
+            c_ep = controller.user_gridp.loc[c,year_1]
+            cc_ep = controller.user_gridp.loc[cc,year_1]
             c_ct = controller.user_ct.loc[c,year_1]
             cc_ct = controller.user_ct.loc[cc,year_1]
             c_lf = controller.user_lf.loc[c][0]
@@ -2700,6 +2709,7 @@ class Optimization(ttk.Frame):
         # self.create_tab2(controller)
         # self.create_tab3(controller)
 
+        
 
     def create_tab1(self, controller):
         self.scrollable_frame = misc.ScrollableFrame(self,1280, 2000, 750)
@@ -2713,8 +2723,10 @@ class Optimization(ttk.Frame):
         self.F1_button.place(x=10,y=80,anchor="nw",width=140)
 
     def run_(self,controller):
-        TAC = gamspy.run_gams("H2SC.gms")
-        self.F1_tac.set(TAC)
+        gamspy.run_gams("H2SC.gms",controller)
+
+        # TAC = gamspy.run_gams("H2SC.gms")
+        # self.F1_tac.set(TAC)
 
     # def create_tab1(self, controller):
     #     #tab1
