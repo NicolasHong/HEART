@@ -1223,7 +1223,6 @@ class Basic_Information(ttk.Frame):
                         temp = controller.user_clocation[country]
                         temp.append(location)
                         controller.user_clocation[country] = temp
-        print(controller.user_clocation)
 
     def update_t(self,event,controller):
         old_user_t_s = controller.user_t_s
@@ -1293,6 +1292,8 @@ class Basic_Information(ttk.Frame):
         self.save_to_csv(controller)
         self.refresh_tables(controller)
 
+        self.update_user_locations_pages(controller)
+
     def save_to_csv(self,controller):
         controller.user_lf.to_csv(controller.user_dir_basic+'user_lf.csv')
         controller.user_gridp.to_csv(controller.user_dir_basic+'user_gridp.csv') 
@@ -1334,6 +1335,9 @@ class Basic_Information(ttk.Frame):
         except KeyError:
             pass
         controller.update_steps_done()
+
+        gamspy.export_gdx(controller)
+        gamspy.export_gdx(controller,category='Basic')
 
 """
 H2_Production frame as Class
@@ -1792,6 +1796,8 @@ class H2_Production(ttk.Frame):
             pass
         controller.update_steps_done()
 
+        gamspy.export_gdx(controller,category='H2P')
+
 """
 H2_Demand frame as Class
 """
@@ -1812,9 +1818,95 @@ class H2_Demand(ttk.Frame):
         self.h2_proj = {}
         self.coef = {}
 
+        #Frame Main
+        self.frame_main = ttk.LabelFrame(self.scrollable_frame, text='Main',style='SgEC.TLabelframe')
+        self.frame_main.place(x=20,y=10,anchor="nw",width=1220, height =500)
+
+        self.FM_lable = ttk.Label(self.frame_main,text='Country',style='SgEC2.TLabel')    
+        self.FM_lable.place(x=10,y=0,anchor="nw")
+        self.FM_cbb = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
+        self.FM_cbb.place(x=80,y=0,anchor="nw",width=120)         
+        self.FM_cbb.bind("<<ComboboxSelected>>",lambda event:self.update_plot(event,controller))
+        self.FM_cbb["values"]= controller.user_locations   
+        self.selected_country = self.FM_cbb.get()
+
+        self.FM_button_plot = ttk.Button(self.frame_main,text='Plot',style='SgEC3.TButton',command = lambda :self.plot(controller))   
+        self.FM_button_plot.place(x=220,y=0,anchor="nw", width = 80) 
+        self.FM_button_add = ttk.Button(self.frame_main,text='Add',style='SgEC3.TButton',command = lambda :self.selected_demand_add(controller))   
+        self.FM_button_add.place(x=320,y=0,anchor="nw", width = 80) 
+        self.FM_button_delete = ttk.Button(self.frame_main,text='Delete',style='SgEC3.TButton',command = lambda :self.selected_demand_add(controller))   
+        self.FM_button_delete.place(x=420,y=0,anchor="nw", width = 80) 
+                
+        self.FM_button_import = ttk.Button(self.frame_main,text='Import H2',style='SgEC3.TButton',command = lambda :self.import_file_h2de(controller))   
+        self.FM_button_import.place(x=520,y=0,anchor="nw", width = 80) 
+        
+        self.FM_frame_gd = misc.FrameTreeButton(self.frame_main,width=200,height=450,text='Selected Demand') 
+        self.FM_frame_gd.place(x=1000,y=0,anchor="nw") 
+        self.FM_tree_gd = self.FM_frame_gd.tree
+
+        self.FM_frame_current = ttk.LabelFrame(self.frame_main, text='Projection Setting for Current Selection',style='SgEC.TLabelframe')
+        self.FM_frame_current.place(x=20,y=40,anchor="nw",width=960, height =160)
+        
+        self.labels = {}
+        self.entry = {}
+        self.entry_var = {}
+        self.terms= {'method':'Projection method',
+        'year':'Reference Year',
+        'base':'Reference Demand',
+        'rate':'Increasing rate',
+        'dt':'Time to reach 50% target',
+        'tm':'Time from 10% to 90% target',
+        'K':'Target penetration',
+        'ratio':'H2 to end use'
+        }
+
+        i = 0
+        for term in self.terms:
+            name = self.terms[term] + ' (' +  term  +')'
+            label = ttk.Label(self.FM_frame_current,text=name,style='SgEC2.TLabel')  
+            label.place(x=10+i%2*480,y=5 + i//2*30,anchor="nw")    
+
+            var = tk.StringVar()
+            entry = ttk.Entry(self.FM_frame_current,textvariable=var,font=self.c_style.f3, width=10)      
+            entry.place(x=10+350+i%2*480,y=5 + i//2*30,anchor="nw") 
+            i = i + 1
+            # entry.bind('<Return>', lambda event,term=term:self.revise_h2p_tedp_current(controller,term))    
+            self.labels[term] = label
+            self.entry[term] = entry 
+            self.entry_var[term] = var
+        
+        self.FM_frame_settting = ttk.LabelFrame(self.frame_main, text='Projection Settings',style='SgEC.TLabelframe')
+        self.FM_frame_settting.place(x=20,y=210,anchor="nw",width=530, height =240)
+        
+        self.FMFS_checkbutton = {}      
+        self.FMFS_checkbutton_v = {}           
+        for index,val in enumerate(controller.default_d):
+            variab = tk.IntVar()
+            label = ttk.Checkbutton(self.FM_frame_settting, text='', variable=variab,command = lambda :self.update_setting(controller,val) ,style='SgEC.TCheckbutton')  
+            label.place(x=10, y=22+index*25,anchor="nw")              
+            self.FMFS_checkbutton[val] =label
+            self.FMFS_checkbutton_v[val] =variab
+        self.FMFS_tree = misc.Custom_Tree(self.FM_frame_settting,style='SgEC.Treeview') 
+        self.FMFS_tree.place(x=30,y=0,anchor="nw",width=500,height = 210)     
+        self.FMFS_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.FMFS_tree,100,60,self.revise_setting,controller))  
+        
+        self.FM_frame_percentage = ttk.LabelFrame(self.frame_main, text='Percentage',style='SgEC.TLabelframe')
+        self.FM_frame_percentage.place(x=560,y=210,anchor="nw",width=200, height =240)
+        
+        self.FMFP_tree = misc.Custom_Tree(self.FM_frame_percentage,style='SgEC.Treeview') 
+        self.FMFP_tree.place(x=0,y=0,anchor="nw",width=200,height = 210)     
+        self.FMFP_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.FMFP_tree,100,100,self.revise_setting,controller))  
+        
+        self.FM_frame_distance = ttk.LabelFrame(self.frame_main, text='Distance',style='SgEC.TLabelframe')
+        self.FM_frame_distance.place(x=780,y=210,anchor="nw",width=200, height =240)
+        
+        self.FMFD_tree = misc.Custom_Tree(self.FM_frame_distance,style='SgEC.Treeview') 
+        self.FMFD_tree.place(x=0,y=0,anchor="nw",width=200,height = 210)     
+        self.FMFD_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.FMFD_tree,100,100,self.revise_setting,controller))  
+        
         #frame1
         self.frame1 = ttk.LabelFrame(self.scrollable_frame, text='Main',style='SgEC.TLabelframe')
-        self.frame1.place(x=20,y=10,anchor="nw",width=600, height =65)
+        self.frame1.place(x=20,y=510,anchor="nw",width=600, height =65)
 
         self.F1_lable1 = ttk.Label(self.frame1,text='Country',style='SgEC2.TLabel')    
         self.F1_lable1.place(x=10,y=0,anchor="nw")
@@ -1833,7 +1925,7 @@ class H2_Demand(ttk.Frame):
         
         #frame2 
         self.frame2 = ttk.LabelFrame(self.scrollable_frame, text='Projection Settings',style='SgEC.TLabelframe')
-        self.frame2.place(x=20,y=85,anchor="nw",width=600, height =255)
+        self.frame2.place(x=20,y=585,anchor="nw",width=600, height =255)
 
         self.F2_checkbutton = {}      
         self.F2_checkbutton_v = {}           
@@ -1849,26 +1941,26 @@ class H2_Demand(ttk.Frame):
         self.F2_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.F2_tree,100,60,self.revise_setting,controller))  
         
         self.canvas_h2 = tk.Canvas(self.scrollable_frame,bg='white')
-        self.canvas_h2.place(x=20,y=350,anchor="nw",width=600, height =400)
+        self.canvas_h2.place(x=20,y=850,anchor="nw",width=600, height =400)
         self.canvas_h2_selected = tk.Canvas(self.scrollable_frame,bg='white')
-        self.canvas_h2_selected.place(x=640,y=350,anchor="nw",width=600, height =400)
+        self.canvas_h2_selected.place(x=640,y=850,anchor="nw",width=600, height =400)
 
         self.canvas_sector['Power'] = tk.Canvas(self.scrollable_frame,bg='white')
-        self.canvas_sector['Power'].place(x=20,y=770,anchor="nw",width=600, height =400)        
+        self.canvas_sector['Power'].place(x=20,y=1270,anchor="nw",width=600, height =400)        
         self.canvas_sector['Industry'] = tk.Canvas(self.scrollable_frame,bg='white')
-        self.canvas_sector['Industry'].place(x=640,y=770,anchor="nw",width=600, height =400)         
+        self.canvas_sector['Industry'].place(x=640,y=1270,anchor="nw",width=600, height =400)         
         self.canvas_sector['Transport'] = tk.Canvas(self.scrollable_frame,bg='white')
-        self.canvas_sector['Transport'].place(x=20,y=1190,anchor="nw",width=600, height =400)         
+        self.canvas_sector['Transport'].place(x=20,y=1690,anchor="nw",width=600, height =400)         
         self.canvas_sector['Domestic'] = tk.Canvas(self.scrollable_frame,bg='white')
-        self.canvas_sector['Domestic'].place(x=640,y=1190,anchor="nw",width=600, height =400)
+        self.canvas_sector['Domestic'].place(x=640,y=1690,anchor="nw",width=600, height =400)
         self.canvas_sector['Marine'] = tk.Canvas(self.scrollable_frame,bg='white')
-        self.canvas_sector['Marine'].place(x=20,y=1610,anchor="nw",width=600, height =400)        
+        self.canvas_sector['Marine'].place(x=20,y=2110,anchor="nw",width=600, height =400)        
         self.canvas_sector['Others'] = tk.Canvas(self.scrollable_frame,bg='white')
-        self.canvas_sector['Others'].place(x=640,y=1610,anchor="nw",width=600, height =400)
+        self.canvas_sector['Others'].place(x=640,y=2110,anchor="nw",width=600, height =400)
 
         #frame3
         self.frame3 = ttk.LabelFrame(self.scrollable_frame, text='Selected Demand',style='SgEC.TLabelframe')
-        self.frame3.place(x=640,y=10,anchor="nw",width=600, height =330)
+        self.frame3.place(x=640,y=510,anchor="nw",width=600, height =330)
         self.F3_canvas = tk.Canvas(self.frame3)
         self.F3_scrollbar = ttk.Scrollbar(self.frame3, orient="vertical", command=self.F3_canvas.yview)
         self.F3_scrollable_frame = ttk.Frame(self.F3_canvas,width=600,height=600,style='SgEC.TFrame')#
@@ -1894,7 +1986,7 @@ class H2_Demand(ttk.Frame):
 
         #frame4
         self.frame4 = misc.FrameTreeButton(self.scrollable_frame,width=1220, height =400, text='Selected H2 demand')
-        self.frame4.place(x=20,y=2100,anchor="nw") 
+        self.frame4.place(x=20,y=2600,anchor="nw") 
         self.tree1=self.frame4.tree          
 
         self.loading_from_project(controller)
@@ -2123,6 +2215,8 @@ class H2_Demand(ttk.Frame):
         except KeyError:
             pass
         controller.update_steps_done()
+
+        gamspy.export_gdx(controller,category='H2DE')
 
 """
 H2_Transport frame as Class
@@ -2704,6 +2798,8 @@ class H2_Transport(ttk.Frame):
         b,df = misc.import_file(controller.user_dir_transport,'user_endu.csv')
         controller.user_endu = df if b == True else controller.user_endu
         tree.treeview_show(self.F9_tree1,controller.user_endu,100,100)
+
+
 
 """
 Optimization frame as Class
