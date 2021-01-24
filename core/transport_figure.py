@@ -315,7 +315,7 @@ def sensitivity(data,xlabel=None,ylabel=None,title=None,xlim=None,ylim=None,ylim
 
 c_number = {'Malaysia':0.1,'Indonesia':1.1,'Australia':2.1,'Australia(G)':3.1,'Saudi Arabia':4.1,
 'Singapore':0.1,'Thailand':1.1,'China':2.1,'Japan':3.1}
-country_name = {'Malaysia':'M','Indonesia':'I','Australia':'A','Australia(G)':'A2'}
+country_name = {'Malaysia':'M','Indonesia':'I','Australia':'A','Australia(G)':r'$\alpha$'}
 def scatter_cost(cost_dict,figsize=(5,4),filename=None):
 
     fig, ax = plt.subplots(figsize=figsize)    
@@ -376,7 +376,6 @@ def scatter_broken(carbon_a_dict,carbon_ac_dict,xlabel=None,ylabel=None,xlim=Non
             bax = brokenaxes(xlims=xlims,ylims=ylims,despine=False,hspace=.05,wspace=0.05)         
         ax = bax
 
-
     ax.set_xlabel(label_replace(xlabel),**font2)#
     ax.set_ylabel(label_replace(ylabel),**font2)
     # ax.vlines(0, 0, 1, colors = "black", linestyles = "--")
@@ -386,16 +385,16 @@ def scatter_broken(carbon_a_dict,carbon_ac_dict,xlabel=None,ylabel=None,xlim=Non
         str_list = k.split('-')
         c = str_list[0]
         sc = str_list[1]
-        if label_name[sc] in sc_s1:
+        ax.text(carbon_a_dict[k],carbon_ac_dict[k],country_name[c],va="center",ha="center",color=col[label_short_name[sc]],**font3)#
+        # if label_name[sc] in sc_s1:
             # if carbon_a_dict[k]>0:
-            ax.scatter(carbon_a_dict[k],carbon_ac_dict[k],color=col[label_short_name[sc]],s=30,marker=marker[c])
-        elif label_name[sc] in sc_s2:
+            # ax.scatter(carbon_a_dict[k],carbon_ac_dict[k],color=col[label_short_name[sc]],s=0.5)#,marker=marker[c]
+        # elif label_name[sc] in sc_s2:
             # pass
             # if carbon_a_dict[k]>0:
-            ax.scatter(carbon_a_dict[k],carbon_ac_dict[k],color='',edgecolors=col[label_short_name[sc]],s=30,marker=marker[c])
+            # ax.scatter(carbon_a_dict[k],carbon_ac_dict[k],color='',edgecolors=col[label_short_name[sc]],s=0.5)#,marker=marker[c]
         # print(carbon_a_dict[k],carbon_ac_dict[k])
-        # ax.text(carbon_a_dict[k],carbon_ac_dict[k],country_name[c],va="center",ha="center",color=col[label_short_name[sc]],**font5)#
-
+        
     if ylims !=None or xlims!=None:
         for ax_ in ax.axs:
             for label in ax_.get_xticklabels():
