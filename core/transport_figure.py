@@ -85,7 +85,7 @@ col ={'LH2':'C0','MCH':'C1','CH70':'C2','LNH3':'C3','LNH3(DU)':'C4','None':'C20'
 cm_col = {'LH2':cm.Blues,'MCH':cm.Blues,'CH70':cm.Blues,'LNH3':cm.Blues,'LNH3(DU)':cm.Blues,'CH3OH':cm.Blues,'None':cm.Blues,
 'BLH2':cm.Blues,'BMCH':cm.Blues,'BCH70':cm.Blues,'BLNH3':cm.Blues,'BLNH3(DU)':cm.Blues,'BCH3OH':cm.Blues
 }#:
-marker ={'Malaysia':'o','Indonesia':'v','Australia':'^','Saudi Arabia':'>',
+marker ={'Malaysia':'o','Indonesia':'*','Australia':'^','Australia(G)':'v','Saudi Arabia':'>',
 'Singapore':'o','Thailand':'v','China':'^','Japan':'>'}
 
 sc_s1 =['SC20-LH2S','SC20-MCHS','SC20-CH70P','SC20-LNH3S','SCNH3-LNH3S']
@@ -313,15 +313,16 @@ def sensitivity(data,xlabel=None,ylabel=None,title=None,xlim=None,ylim=None,ylim
 
     return fig
 
-c_number = {'Malaysia':0.1,'Indonesia':1.1,'Australia':2.1,'Saudi Arabia':3.1,
+c_number = {'Malaysia':0.1,'Indonesia':1.1,'Australia':2.1,'Australia(G)':3.1,'Saudi Arabia':4.1,
 'Singapore':0.1,'Thailand':1.1,'China':2.1,'Japan':3.1}
+country_name = {'Malaysia':'M','Indonesia':'I','Australia':'A','Australia(G)':'A2'}
 def scatter_cost(cost_dict,figsize=(5,4),filename=None):
 
     fig, ax = plt.subplots(figsize=figsize)    
     # ax.set(ylim=ylim)
     ax.set_xlabel('Country',**font2)
     ax.set_ylabel(label_replace('Landed Cost, $/kg H2'),**font2)
-    ax.set(xlim=[-0.5,3])
+    ax.set(xlim=[-0.5,4])
     # ax.set_xticks(range(5)) 
 
     for k in cost_dict:
@@ -392,6 +393,8 @@ def scatter_broken(carbon_a_dict,carbon_ac_dict,xlabel=None,ylabel=None,xlim=Non
             # pass
             # if carbon_a_dict[k]>0:
             ax.scatter(carbon_a_dict[k],carbon_ac_dict[k],color='',edgecolors=col[label_short_name[sc]],s=30,marker=marker[c])
+        # print(carbon_a_dict[k],carbon_ac_dict[k])
+        # ax.text(carbon_a_dict[k],carbon_ac_dict[k],country_name[c],va="center",ha="center",color=col[label_short_name[sc]],**font5)#
 
     if ylims !=None or xlims!=None:
         for ax_ in ax.axs:
