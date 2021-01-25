@@ -380,12 +380,26 @@ def scatter_broken(carbon_a_dict,carbon_ac_dict,xlabel=None,ylabel=None,xlim=Non
     ax.set_ylabel(label_replace(ylabel),**font2)
     # ax.vlines(0, 0, 1, colors = "black", linestyles = "--")
     # ax.hlines(0, 0, 100, colors = "black", linestyles = "--")
-
+ 
+    
+    
     for k in carbon_a_dict:
         str_list = k.split('-')
         c = str_list[0]
         sc = str_list[1]
-        ax.text(carbon_a_dict[k],carbon_ac_dict[k],country_name[c],va="center",ha="center",color=col[label_short_name[sc]],**font3)#
+        if ylims !=None and xlims==None:
+            j = 1
+            for section in ylims:
+                if carbon_ac_dict[k]<=section[1] and carbon_ac_dict[k] >=section[0]:
+                    ax.axs[-j].text(carbon_a_dict[k],carbon_ac_dict[k],country_name[c],va="center",ha="center",color=col[label_short_name[sc]],**font3)#
+                j= j + 1
+
+        if xlims !=None and ylims==None:
+            j = 0
+            for section in xlims:
+                if carbon_a_dict[k]<=section[1] and carbon_a_dict[k] >=section[0]:
+                    ax.axs[j].text(carbon_a_dict[k],carbon_ac_dict[k],country_name[c],va="center",ha="center",color=col[label_short_name[sc]],**font3)#
+                j= j + 1
         # if label_name[sc] in sc_s1:
             # if carbon_a_dict[k]>0:
             # ax.scatter(carbon_a_dict[k],carbon_ac_dict[k],color=col[label_short_name[sc]],s=0.5)#,marker=marker[c]
