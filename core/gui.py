@@ -529,8 +529,8 @@ class AppGUI(tk.Tk):
         self.default_we = misc.read_csv(docs_dir_default_production + 'DefaultWE.csv')       
         self.default_h2p_tedp = misc.read_csv(docs_dir_default_production + 'DefaultH2P_TEDP.csv',method=3)
         self.default_h2p_g= self.default_h2p_tedp.reset_index(drop=False)  
-        self.default_h2p_g= self.default_h2p_g.rename(columns={'pei':'gpei'})
-        self.default_h2p_g= self.default_h2p_g.set_index('gpei',drop=True)  # for loading
+        self.default_h2p_g= self.default_h2p_g.rename(columns={'production_energy_form':'location_production_energy_form'})
+        self.default_h2p_g= self.default_h2p_g.set_index('location_production_energy_form',drop=True)  # for loading
         self.default_h2p_crfp= misc.read_csv(docs_dir_default_production + 'DefaultH2P_CRFP.csv',method=3)
         self.default_h2p_efp= misc.read_csv(docs_dir_default_production + 'DefaultH2P_EFP.csv',method=3)
         #default demand, historical energy data, projection setting
@@ -539,8 +539,8 @@ class AppGUI(tk.Tk):
         self.default_his_energy = misc.read_csv(docs_dir_default_demand + 'DefaultHISEnergy.csv')  
         self.default_proj_set = misc.read_csv(docs_dir_default_demand + 'DefaultProjectSetting.csv')
         self.default_proj_set_c = self.default_proj_set.reset_index(drop=False)  
-        self.default_proj_set_c = self.default_proj_set_c.rename(columns={'d':'cd'})
-        self.default_proj_set_c = self.default_proj_set_c.set_index('cd',drop=True)  # for loading
+        self.default_proj_set_c = self.default_proj_set_c.rename(columns={'demand':'country_demand'})
+        self.default_proj_set_c = self.default_proj_set_c.set_index('country_demand',drop=True)  # for loading
 
         #default transport related data
         self.default_dd = misc.read_csv(docs_dir_default_transport + 'DefaultDD.csv',method=2)    
@@ -623,7 +623,7 @@ class AppGUI(tk.Tk):
         # country set
         self.user_locations = self.user_lf.index.tolist() 
         self.user_gcountry = misc.read_csv(self.user_dir_basic + 'user_gcountry.csv',default = self.default_gcountry)
-        self.user_countries = list(set(self.user_gcountry.loc[:,'c']))
+        self.user_countries = list(set(self.user_gcountry.loc[:,'country']))
         self.user_clocation = {}
         # self.user_clocation = misc.read_csv(self.user_dir_basic + 'user_clocation.csv',default = self.default_clocation)
         # self.user_locations = self.default_c if self.user_locations == [] else self.user_locations
@@ -639,12 +639,12 @@ class AppGUI(tk.Tk):
         self.user_production_pei = []        
         self.user_production_locations = []  
 
-        self.user_production_cost = pd.DataFrame(columns=['gpei','CAPEX','FXOPEX','VAOPEX','CARBONT','CARBOND','H2COST'])
-        self.user_production_cost.set_index('gpei',inplace=True)
-        self.user_production_cost_2 = pd.DataFrame(columns=['gpei','CAPEX','FXOPEX','VAOPEX','CARBONT','CARBOND','H2COST'])
-        self.user_production_cost_2.set_index('gpei',inplace=True)   
-        gpei = pd.DataFrame(columns=['gpei'])
-        gpei.set_index('gpei',inplace=True)   
+        self.user_production_cost = pd.DataFrame(columns=['location_production_energy_form','CAPEX','FXOPEX','VAOPEX','CARBONT','CARBOND','H2COST'])
+        self.user_production_cost.set_index('location_production_energy_form',inplace=True)
+        self.user_production_cost_2 = pd.DataFrame(columns=['location_production_energy_form','CAPEX','FXOPEX','VAOPEX','CARBONT','CARBOND','H2COST'])
+        self.user_production_cost_2.set_index('location_production_energy_form',inplace=True)   
+        gpei = pd.DataFrame(columns=['location_production_energy_form'])
+        gpei.set_index('location_production_energy_form',inplace=True)   
         self.user_gpei = misc.read_csv(self.user_dir_production + 'user_gpei.csv',default = gpei)
 
     def h2_demand_data(self):    
@@ -658,8 +658,8 @@ class AppGUI(tk.Tk):
         self.user_demand_c = self.user_h2de_c.index.tolist()
         self.user_demand_locations = []
 
-        gd = pd.DataFrame(columns=['gd'])
-        gd.set_index('gd',inplace=True)   
+        gd = pd.DataFrame(columns=['location_demand'])
+        gd.set_index('location_demand',inplace=True)   
         self.user_gd = misc.read_csv(self.user_dir_demand + 'user_gd.csv',default = gd)
 
     def h2_transport_data(self):   
@@ -1000,65 +1000,65 @@ class Basic_Information(ttk.Frame):
         self.refresh_tables(controller)
 
     def search_default_lf(self,controller):
-        controller.user_lf = misc.search_default(controller.user_lf,controller.user_locations,controller.default_lf,['lf','rate'],[1,0.08],'g')
+        controller.user_lf = misc.search_default(controller.user_lf,controller.user_locations,controller.default_lf,['lf','rate'],[1,0.08],'location')
         # tree.treeview_show(self.FLF_tree,controller.user_lf,100,100)#
         # controller.user_lf.to_csv(controller.user_dir_basic+'user_lf.csv')
 
     def search_default_gridp(self,controller):
-        controller.user_gridp = misc.search_default(controller.user_gridp,controller.user_locations,controller.default_gridp,controller.user_t_s,100,'g')
+        controller.user_gridp = misc.search_default(controller.user_gridp,controller.user_locations,controller.default_gridp,controller.user_t_s,100,'location')
         # tree.treeview_show(self.FEP_tree,controller.user_gridp,100,100)
         # controller.user_gridp.to_csv(controller.user_dir_basic+'user_gridp.csv')
 
     def search_default_gridef(self,controller):
-        controller.user_gridef = misc.search_default(controller.user_gridef,controller.user_locations,controller.default_gridef,controller.user_t_s,100,'g')
+        controller.user_gridef = misc.search_default(controller.user_gridef,controller.user_locations,controller.default_gridef,controller.user_t_s,100,'location')
         # tree.treeview_show(self.FGEF_tree,controller.user_gridef,100,100)
         # controller.user_gridef.to_csv(controller.user_dir_basic+'user_gridef.csv')
 
     def search_default_ct(self,controller):
-        controller.user_ct = misc.search_default(controller.user_ct,controller.user_locations,controller.default_ct,controller.user_t_s,200,'g')        
+        controller.user_ct = misc.search_default(controller.user_ct,controller.user_locations,controller.default_ct,controller.user_t_s,200,'location')        
         # tree.treeview_show(self.FCT_tree,controller.user_ct,100,100)
         # controller.user_ct.to_csv(controller.user_dir_basic+'user_ct.csv')
 
     def search_default_energyp_ng(self,controller):
-        controller.user_energyp_ng = misc.search_default(controller.user_energyp_ng,self.selected_energy_ng,controller.default_energyp_ng,controller.user_t_s,40,'ge') 
+        controller.user_energyp_ng = misc.search_default(controller.user_energyp_ng,self.selected_energy_ng,controller.default_energyp_ng,controller.user_t_s,40,'location_energy') 
         # tree.treeview_show(self.FNG_tree,controller.user_energyp_ng,200,100)
         # controller.user_energyp_ng.to_csv(controller.user_dir_basic+'user_energyp_ng.csv')
 
     def search_default_energyp_coal(self,controller):
-        controller.user_energyp_coal = misc.search_default(controller.user_energyp_coal,self.selected_energy_coal,controller.default_energyp_coal,controller.user_t_s,40,'ge') 
+        controller.user_energyp_coal = misc.search_default(controller.user_energyp_coal,self.selected_energy_coal,controller.default_energyp_coal,controller.user_t_s,40,'location_energy') 
         # tree.treeview_show(self.FCoal_tree,controller.user_energyp_coal,200,100)
         # controller.user_energyp_coal.to_csv(controller.user_dir_basic+'user_energyp_coal.csv')
 
     def search_default_energyp_biomass(self,controller):
-        controller.user_energyp_biomass = misc.search_default(controller.user_energyp_biomass,self.selected_energy_biomass,controller.default_energyp_biomass,controller.user_t_s,40,'ge') 
+        controller.user_energyp_biomass = misc.search_default(controller.user_energyp_biomass,self.selected_energy_biomass,controller.default_energyp_biomass,controller.user_t_s,40,'location_energy') 
         # tree.treeview_show(self.FBiomass_tree,controller.user_energyp_biomass,200,100)
         # controller.user_energyp_biomass.to_csv(controller.user_dir_basic+'user_energyp_biomass.csv')
 
     def search_default_energyp_lcoe(self,controller):
-        controller.user_energyp_lcoe = misc.search_default(controller.user_energyp_lcoe,self.selected_energy_lcoe,controller.default_energyp_lcoe,controller.user_t_s,40,'ge') 
+        controller.user_energyp_lcoe = misc.search_default(controller.user_energyp_lcoe,self.selected_energy_lcoe,controller.default_energyp_lcoe,controller.user_t_s,40,'location_energy') 
         # tree.treeview_show(self.FLCOE_tree,controller.user_energyp_lcoe,200,100)
         # controller.user_energyp_lcoe.to_csv(controller.user_dir_basic+'user_energyp_lcoe.csv')
 
     def search_default_co2ds(self,controller):
-        controller.user_co2ds = misc.search_default(controller.user_co2ds,controller.user_locations,controller.default_co2ds,controller.user_t_s,20,'g') 
+        controller.user_co2ds = misc.search_default(controller.user_co2ds,controller.user_locations,controller.default_co2ds,controller.user_t_s,20,'location') 
         # tree.treeview_show(self.FCO2DS_tree,controller.user_co2ds,100,100)
         # controller.user_co2ds.to_csv(controller.user_dir_basic+'user_co2ds.csv')
 
     def search_default_fps(self,controller):
-        controller.user_fps = misc.search_default(controller.user_fps,controller.user_locations,controller.default_fps,controller.user_t_s,450,'g') 
+        controller.user_fps = misc.search_default(controller.user_fps,controller.user_locations,controller.default_fps,controller.user_t_s,450,'location') 
         # tree.treeview_show(self.FFPS_tree,controller.user_fps,100,100)
         # controller.user_fps.to_csv(controller.user_dir_basic+'user_fps.csv')
 
     def search_default_fpt(self,controller):
-        controller.user_fpt = misc.search_default(controller.user_fpt,controller.user_locations,controller.default_fpt,controller.user_t_s,1.15,'g') 
+        controller.user_fpt = misc.search_default(controller.user_fpt,controller.user_locations,controller.default_fpt,controller.user_t_s,1.15,'location') 
         # tree.treeview_show(self.FFPT_tree,controller.user_fpt,100,100)
         # controller.user_fpt.to_csv(controller.user_dir_basic+'user_fpt.csv')
 
     def search_default_efsf(self,controller):
-        controller.user_efsf = misc.search_default(controller.user_efsf,controller.user_locations,controller.default_efsf,controller.user_t_s,3.2,'g') 
+        controller.user_efsf = misc.search_default(controller.user_efsf,controller.user_locations,controller.default_efsf,controller.user_t_s,3.2,'location') 
 
     def search_default_eftf(self,controller):
-        controller.user_eftf = misc.search_default(controller.user_eftf,controller.user_locations,controller.default_eftf,controller.user_t_s,2.68,'g') 
+        controller.user_eftf = misc.search_default(controller.user_eftf,controller.user_locations,controller.default_eftf,controller.user_t_s,2.68,'location') 
 
     def import_file_lf(self,controller): 
         b,df = misc.import_file(controller.user_dir_basic,'user_lf.csv')
@@ -1165,7 +1165,7 @@ class Basic_Information(ttk.Frame):
         controller.user_gcountry.loc[location] = country
         tree.treeview_show(self.FM_tree_gc,controller.user_gcountry,200,200)
         controller.user_gcountry.to_csv(controller.user_dir_basic+'user_gcountry.csv')
-        controller.user_countries = list(set(controller.user_gcountry.loc[:,'c']))
+        controller.user_countries = list(set(controller.user_gcountry.loc[:,'country']))
 
         if country not in controller.user_clocation:
             controller.user_clocation[country] = [location]
@@ -1191,7 +1191,7 @@ class Basic_Information(ttk.Frame):
         controller.user_gcountry= controller.user_gcountry.drop(index=to_drop)
         tree.treeview_show(self.FM_tree_gc,controller.user_gcountry,200,200)
         controller.user_gcountry.to_csv(controller.user_dir_basic+'user_gcountry.csv')
-        controller.user_countries = list(set(controller.user_gcountry.loc[:,'c']))
+        controller.user_countries = list(set(controller.user_gcountry.loc[:,'country']))
         # update clocation
         self.update_clocation(controller)
         #update
@@ -1207,7 +1207,7 @@ class Basic_Information(ttk.Frame):
         controller.user_gcountry= controller.user_gcountry.drop(index=controller.user_gcountry.index)
         tree.treeview_show(self.FM_tree_gc,controller.user_gcountry,200,200)
         controller.user_gcountry.to_csv(controller.user_dir_basic+'user_gcountry.csv')
-        controller.user_countries = list(set(controller.user_gcountry.loc[:,'c']))
+        controller.user_countries = list(set(controller.user_gcountry.loc[:,'country']))
         controller.user_clocation = {}
         #update
         self.update_selected_energy(controller)
@@ -1227,7 +1227,7 @@ class Basic_Information(ttk.Frame):
         controller.user_clocation={}
         for country in controller.user_countries:
             for location in controller.user_locations:
-                if controller.user_gcountry.loc[location,'c'] == country:
+                if controller.user_gcountry.loc[location,'country'] == country:
                     if country not in controller.user_clocation:
                         controller.user_clocation[country] = [location]
                     else:
@@ -1342,7 +1342,7 @@ class Basic_Information(ttk.Frame):
         except KeyError:
             pass
         try:
-            controller.tabs['H2_Demand'].FM_cbb["values"]= controller.user_locations    
+            controller.tabs['H2_Demand'].FM_cbb["values"]= controller.user_countries   
         except KeyError:
             pass
         controller.update_steps_done()
@@ -1384,7 +1384,7 @@ class H2_Production(ttk.Frame):
         self.FM_cbb_energy  = ttk.Combobox(self.frame_main ,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
         self.FM_cbb_energy.place(x=230,y=35,anchor="nw",width=100)          
            
-        self.FM_lable_form = ttk.Label(self.frame_main ,text='H2 state',style='SgEC2.TLabel')    
+        self.FM_lable_form = ttk.Label(self.frame_main ,text='H2 form',style='SgEC2.TLabel')    
         self.FM_lable_form.place(x=340,y=5,anchor="nw")    
         self.FM_cbb_form  = ttk.Combobox(self.frame_main ,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
         self.FM_cbb_form.place(x=340,y=35,anchor="nw",width=100)          
@@ -1579,9 +1579,9 @@ class H2_Production(ttk.Frame):
         # self.FM_cbb_form.delete(0, "end") 
         ## readonly cannot be deleted
         controller.user_production.append(self.current_gpei)          
-        new = {'gpei':[self.current_gpei]}
+        new = {'location_production_energy_form':[self.current_gpei]}
         newpd = pd.DataFrame(new)
-        newpd.set_index('gpei',inplace=True)   
+        newpd.set_index('location_production_energy_form',inplace=True)   
         controller.user_gpei = controller.user_gpei.append(newpd)
         tree.treeview_show(self.FM_tree_gpei,controller.user_gpei,400,100)
         #update
@@ -1750,11 +1750,11 @@ class H2_Production(ttk.Frame):
         controller.user_h2p_tedp = misc.round_df(controller.user_h2p_tedp,2)
 
     def search_default_h2p_crfp(self,controller):
-        controller.user_h2p_crfp = misc.search_default(controller.user_h2p_crfp,controller.user_production_pei,controller.default_h2p_crfp,controller.user_t_s,1,'pei')
+        controller.user_h2p_crfp = misc.search_default(controller.user_h2p_crfp,controller.user_production_pei,controller.default_h2p_crfp,controller.user_t_s,1,'production_energy_form')
         controller.user_h2p_crfp = misc.round_df(controller.user_h2p_crfp,2)
         
     def search_default_h2p_efp(self,controller):
-        controller.user_h2p_efp = misc.search_default(controller.user_h2p_efp,controller.user_production_pei,controller.default_h2p_efp,controller.user_t_s,1,'pei')
+        controller.user_h2p_efp = misc.search_default(controller.user_h2p_efp,controller.user_production_pei,controller.default_h2p_efp,controller.user_t_s,1,'production_energy_form')
         controller.user_h2p_efp = misc.round_df(controller.user_h2p_efp,2)
         
     def import_file_h2p(self,controller): 
@@ -1828,11 +1828,6 @@ class H2_Demand(ttk.Frame):
         self.h2_proj = {}
         self.coef = {}
 
-
-
-
-
-
         #Frame Main
         self.frame_main = ttk.LabelFrame(self.scrollable_frame, text='Main',style='SgEC.TLabelframe')
         self.frame_main.place(x=20,y=10,anchor="nw",width=1220, height =500)
@@ -1857,7 +1852,7 @@ class H2_Demand(ttk.Frame):
         self.FM_button_import = ttk.Button(self.frame_main,text='Import',style='SgEC3.TButton',command = lambda :self.import_file_h2de(controller))   
         self.FM_button_import.place(x=640,y=0,anchor="nw", width = 80) 
         
-        self.FM_frame_gd = misc.FrameTreeButton(self.frame_main,width=200,height=450,text='Selected Demand') 
+        self.FM_frame_gd = misc.FrameTreeButton(self.frame_main,width=200,height=200,text='Selected Demand') 
         self.FM_frame_gd.place(x=1000,y=0,anchor="nw") 
         self.FM_tree_gd = self.FM_frame_gd.tree
 
@@ -1869,7 +1864,7 @@ class H2_Demand(ttk.Frame):
         self.entry_var = {}
         self.terms= {'method':'Projection method',
         'year':'Reference Year',
-        'base':'Reference Demand',
+        'base':'Reference demand',
         'rate':'Increasing rate',
         'dt':'Time to reach 50% target',
         'tm':'Time from 10% to 90% target',
@@ -1908,19 +1903,20 @@ class H2_Demand(ttk.Frame):
         self.FMFS_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.FMFS_tree,150,60,self.revise_setting,controller))  
         self.FMFS_tree.bind('<<TreeviewSelect>>',lambda event:self.FMFS_tree_selected(controller))    
 
-        self.FM_frame_percentage = ttk.LabelFrame(self.frame_main, text='Percentage',style='SgEC.TLabelframe')
-        self.FM_frame_percentage.place(x=560,y=210,anchor="nw",width=200, height =240)
-        
-        self.FMFP_tree = misc.Custom_Tree(self.FM_frame_percentage,style='SgEC.Treeview') 
-        self.FMFP_tree.place(x=0,y=0,anchor="nw",width=200,height = 210)     
+        self.FM_frame_percentage = misc.FrameTreeButton(self.frame_main,width=200,height=240,text='Percentage') 
+        self.FM_frame_percentage.place(x=560,y=210,anchor="nw") 
+        self.FMFP_tree = self.FM_frame_percentage.tree
         self.FMFP_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.FMFP_tree,100,100,self.revise_setting,controller))  
         
-        self.FM_frame_distance = ttk.LabelFrame(self.frame_main, text='Distance',style='SgEC.TLabelframe')
-        self.FM_frame_distance.place(x=780,y=210,anchor="nw",width=200, height =240)
-        
-        self.FMFD_tree = misc.Custom_Tree(self.FM_frame_distance,style='SgEC.Treeview') 
-        self.FMFD_tree.place(x=0,y=0,anchor="nw",width=200,height = 210)     
+        self.FM_frame_distance = misc.FrameTreeButton(self.frame_main,width=200,height=240,text='Distance') 
+        self.FM_frame_distance.place(x=780,y=210,anchor="nw") 
+        self.FMFD_tree = self.FM_frame_distance.tree
         self.FMFD_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.FMFD_tree,100,100,self.revise_setting,controller))  
+        
+        self.FM_frame_form = misc.FrameTreeButton(self.frame_main,width=200,height=240,text='H2 Form') 
+        self.FM_frame_form.place(x=1000,y=210,anchor="nw") 
+        self.FMFF_tree = self.FM_frame_form.tree
+        self.FMFF_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.FMFF_tree,100,100,self.revise_setting,controller))  
         
         self.frame_demand = ttk.LabelFrame(self.scrollable_frame, text='H2 Demand Projections for Country-Sectors',style='SgEC.TLabelframe')
         self.frame_demand.place(x=20,y=510,anchor="nw",width=600, height =450)
@@ -2019,9 +2015,9 @@ class H2_Demand(ttk.Frame):
             else:
                 controller.user_demand.append(item)    
                 controller.user_h2de = controller.user_h2de.append(controller.user_h2de_all.loc[item],ignore_index=False)
-                new = {'gd':[item]}
+                new = {'location_demand':[item]}
                 newpd = pd.DataFrame(new)
-                newpd.set_index('gd',inplace=True)   
+                newpd.set_index('location_demand',inplace=True)   
                 controller.user_gd = controller.user_gd.append(newpd)
                 tree.treeview_show(self.FM_tree_gd,controller.user_gd,200,100)        
                 controller.user_gd.to_csv(controller.user_dir_demand+'user_gd.csv')

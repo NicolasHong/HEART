@@ -45,13 +45,13 @@ def read_set(filename):
 
     default_sets=pd.read_csv(filename)
 
-    default_sets_c=default_sets['c']
-    default_sets_g=default_sets['g']
-    default_sets_p=default_sets['p']
-    default_sets_e=default_sets['e']
-    default_sets_i=default_sets['i']
-    default_sets_t=default_sets['t']
-    default_sets_d=default_sets['d']
+    default_sets_c=default_sets['country']
+    default_sets_g=default_sets['location']
+    default_sets_p=default_sets['production']
+    default_sets_e=default_sets['energy']
+    default_sets_i=default_sets['form']
+    default_sets_t=default_sets['year']
+    default_sets_d=default_sets['demand']
     default_sets_ng=default_sets['ng']
     default_sets_coal=default_sets['coal']
     default_sets_biomass=default_sets['biomass']
@@ -162,7 +162,7 @@ def read_csv(filename,method=1,default=None):
         pd_data = pd_data.set_index(f_col,drop=True)  
     elif method ==2:
         s_col = pd_data.columns.tolist()[1] 
-        f_s = f_col+s_col
+        f_s = f_col+ '_'+ s_col
         pd_data.iloc[:,0] = pd_data.iloc[:,0] + '_'+ pd_data.iloc[:,1]
         pd_data = pd_data.drop(columns= s_col )
         pd_data = pd_data.rename(columns={f_col:f_s})
@@ -170,7 +170,7 @@ def read_csv(filename,method=1,default=None):
     elif method ==3:
         s_col = pd_data.columns.tolist()[1] 
         t_col = pd_data.columns.tolist()[2]
-        f_s_t = f_col+s_col+t_col
+        f_s_t = f_col+ '_'+ s_col+ '_'+ t_col
         pd_data.iloc[:,0] = pd_data.iloc[:,0] + '_'+ pd_data.iloc[:,1] + '_'+ pd_data.iloc[:,2]
         pd_data = pd_data.drop(columns= s_col )
         pd_data = pd_data.drop(columns= t_col )

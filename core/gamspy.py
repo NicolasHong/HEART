@@ -174,7 +174,7 @@ def export_gdx(controller,category=''):
 
         gcountry = db.add_parameter_dc("gcountry", [g,c], "Location country")
         for location in controller.user_gcountry.index.tolist():
-            country = controller.user_gcountry.loc[location,'c']
+            country = controller.user_gcountry.loc[location,'country']
             gcountry.add_record([location,country]).value = 1
         lfrate = db.add_parameter_dc("lfrate", [g,indexlf], "Location factor, lf and rate")
         for location in controller.user_lf.index.tolist():
