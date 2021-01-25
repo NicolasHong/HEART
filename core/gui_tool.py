@@ -40,6 +40,8 @@ docs_dir = os.path.join(BASE_DIR,'docs\\')
 docs_dir_figure = os.path.join(docs_dir,'figure\\')
 docs_dir_user = os.path.join(BASE_DIR,'docs_user\\')
 docs_dir_default = os.path.join(docs_dir,'default\\')  
+docs_dir_default_production = os.path.join(docs_dir_default,'h2_production\\')  
+docs_dir_default_transport = os.path.join(docs_dir_default,'h2_transport\\')   
 
 class AppGUI_tool(tk.Tk,tk.Toplevel):
         
@@ -84,7 +86,7 @@ class AppGUI_tool(tk.Tk,tk.Toplevel):
             if controller ==  None:
                 controller = self
                 
-                self.default_we = misc.read_csv(docs_dir_default + 'DefaultWE.csv') 
+                self.default_we = misc.read_csv(docs_dir_default_production + 'DefaultWE.csv') 
                 self.user_we = self.default_we.drop(self.default_we.index,axis=0)
                 self.user_b_y = 2021
                 self.user_e_y = 2050
@@ -96,13 +98,13 @@ class AppGUI_tool(tk.Tk,tk.Toplevel):
                     pass
                 self.user_dir_tool = os.path.join(self.user_dir,'tool\\')    
 
-                self.default_pathway = misc.read_csv(docs_dir_default + 'DefaultPathway.csv') 
-                self.default_path = misc.read_csv(docs_dir_default + 'DefaultPath.csv') 
-                self.default_endu = misc.read_csv(docs_dir_default + 'DefaultEndU.csv') 
-                self.default_dist = misc.read_csv(docs_dir_default + 'DefaultDistribution.csv') 
-                self.default_trans =  misc.read_csv(docs_dir_default + 'DefaultTransmission.csv') 
-                self.default_terminal = misc.read_csv(docs_dir_default + 'DefaultTerminal.csv') 
-                self.default_storage = misc.read_csv(docs_dir_default + 'DefaultStorage.csv') 
+                self.default_pathway = misc.read_csv(docs_dir_default_transport + 'DefaultPathway.csv') 
+                self.default_path = misc.read_csv(docs_dir_default_transport + 'DefaultPath.csv') 
+                self.default_endu = misc.read_csv(docs_dir_default_transport + 'DefaultEndU.csv') 
+                self.default_dist = misc.read_csv(docs_dir_default_transport + 'DefaultDistribution.csv') 
+                self.default_trans =  misc.read_csv(docs_dir_default_transport + 'DefaultTransmission.csv') 
+                self.default_terminal = misc.read_csv(docs_dir_default_transport + 'DefaultTerminal.csv') 
+                self.default_storage = misc.read_csv(docs_dir_default_transport + 'DefaultStorage.csv') 
 
             tab = F(self.tabControl,controller)
             self.tabControl.add(tab, text=F.__name__.replace('_',' '))

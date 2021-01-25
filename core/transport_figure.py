@@ -312,17 +312,24 @@ def sensitivity(data,xlabel=None,ylabel=None,title=None,xlim=None,ylim=None,ylim
         fig.savefig(filename,dpi=300,bbox_inches='tight')
 
     return fig
-
 c_number = {'Malaysia':0.1,'Indonesia':1.1,'Australia':2.1,'Australia(G)':3.1,'Saudi Arabia':4.1,
 'Singapore':0.1,'Thailand':1.1,'China':2.1,'Japan':3.1}
 country_name = {'Malaysia':'M','Indonesia':'I','Australia':'A','Australia(G)':r'$\alpha$'}
-def scatter_cost(cost_dict,figsize=(5,4),filename=None):
+def scatter_cost(cost_dict,xlim=None,ylim_b_t=[0.1,0.1],ylim=None,figsize=(5,4),filename=None):
 
     fig, ax = plt.subplots(figsize=figsize)    
     # ax.set(ylim=ylim)
     ax.set_xlabel('Country',**font2)
     ax.set_ylabel(label_replace('Landed Cost, $/kg H2'),**font2)
-    ax.set(xlim=[-0.5,4])
+       
+    ax.set(xlim=xlim)
+    if ylim ==None:
+        ymin = min(cost_dict.values())
+        ymax = max(cost_dict.values())
+        ymin = math.floor(ymin-ylim_b_t[0]*(ymax-ymin)) if math.ceil(ymin-ylim_b_t[0]*(ymax-ymin)) > ymin else math.ceil(ymin-ylim_b_t[0]*(ymax-ymin))
+        ymax = ymax+ ylim_b_t[1]*(ymax-ymin)
+        ylim = [ymin,ymax]     
+    ax.set(ylim=ylim)
     # ax.set_xticks(range(5)) 
 
     for k in cost_dict:
@@ -330,10 +337,12 @@ def scatter_cost(cost_dict,figsize=(5,4),filename=None):
         c = str_list[0]
         sc = str_list[1]
         if label_name[sc] in sc_s1:
-            ax.scatter(c,cost_dict[k],color=col[label_short_name[sc]],s=30,marker=marker[c])
+            ax.scatter(c,cost_dict[k],color=col[label_short_name[sc]],s=0.01,marker=marker[c])
+            ax.text(c_number[c]-0.1,cost_dict[k],country_name[c],va="center",ha="center",color=col[label_short_name[sc]],**font3)
             ax.text(c_number[c],cost_dict[k],label_name[sc],va="center",ha="left",color=col[label_short_name[sc]],**font5)#
         elif label_name[sc] in sc_s2:
-            ax.scatter(c,cost_dict[k],color='',edgecolors=col[label_short_name[sc]],s=30,marker=marker[c])
+            ax.scatter(c,cost_dict[k],color='',edgecolors=col[label_short_name[sc]],s=0.01,marker=marker[c])
+            ax.text(c_number[c]-0.1,cost_dict[k],country_name[c],va="center",ha="center",color=col[label_short_name[sc]],**font3)
             ax.text(c_number[c],cost_dict[k],label_name[sc],va="center",ha="left",color=col[label_short_name[sc]],**font5)#
     
     for label in ax.get_xticklabels():
@@ -381,8 +390,6 @@ def scatter_broken(carbon_a_dict,carbon_ac_dict,xlabel=None,ylabel=None,xlim=Non
     # ax.vlines(0, 0, 1, colors = "black", linestyles = "--")
     # ax.hlines(0, 0, 100, colors = "black", linestyles = "--")
  
-    
-    
     for k in carbon_a_dict:
         str_list = k.split('-')
         c = str_list[0]

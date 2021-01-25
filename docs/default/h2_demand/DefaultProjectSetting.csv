@@ -1,0 +1,7 @@
+d,select,method,year,base,rate,dt,tm,K,ratio
+Power,1,1,0,0,0,15,15,0.5,0.4
+Industry,1,1,0,0,0,15,15,0.5,1
+Transport,1,1,0,0,0,15,15,0.5,1.5
+Domestic,1,1,0,0,0,15,15,0.5,1
+Marine,1,1,0,0,0,15,15,0.5,1
+Others,0,1,0,0,0,15,15,0.5,1

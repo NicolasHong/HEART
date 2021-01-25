@@ -1,7 +1,0 @@
-,Select,i,Method,Year,Base,Rate,dt,tm,K,Ratio
-Singapore_Power,1,20H2,1,0,0,0,15,15,0.5,0.4
-Singapore_Industry,1,20H2,1,0,0,0,15,15,0.5,1.0
-Singapore_Transport,1,700H2,1,0,0,0,15,15,0.5,1.5
-Singapore_Domestic,1,20H2,1,0,0,0,15,15,0.5,1.0
-Singapore_Marine,1,NH3,1,0,0,0,15,15,0.5,1.0
-Singapore_Others,0,20H2,1,0,0,0,15,15,0.5,1.0

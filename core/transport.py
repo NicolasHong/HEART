@@ -40,32 +40,33 @@ ticks_font = font_manager.FontProperties(family='Cambria', style='normal',size=1
 
 docs_dir = os.path.join(BASE_DIR,'docs\\')
 docs_dir_default = os.path.join(docs_dir,'default\\')  
+docs_dir_default_transport = os.path.join(docs_dir_default,'h2_transport\\')   
  
 def af(lt,rate=0.08):
     af = (rate*(1+rate)**lt)/((1+rate)**lt-1)
     return af
 def read_default_path():
-    default_path=pd.read_csv(docs_dir_default + 'DefaultPath.csv') 
+    default_path=pd.read_csv(docs_dir_default_transport + 'DefaultPath.csv') 
     default_path = default_path.set_index('i_ii_iii',drop=True)
     return default_path
 def read_default_endu():
-    default_endu=pd.read_csv(docs_dir_default + 'DefaultEndU.csv')    
+    default_endu=pd.read_csv(docs_dir_default_transport + 'DefaultEndU.csv')    
     default_endu = default_endu.set_index('i_ii',drop=True)
     return default_endu
 def read_default_dist():
-    default_dist=pd.read_csv(docs_dir_default + 'DefaultDistribution.csv')    
+    default_dist=pd.read_csv(docs_dir_default_transport + 'DefaultDistribution.csv')    
     default_dist = default_dist.set_index('i',drop=True)
     return default_dist
 def read_default_trans():
-    default_trans=pd.read_csv(docs_dir_default + 'DefaultTransmission.csv')    
+    default_trans=pd.read_csv(docs_dir_default_transport + 'DefaultTransmission.csv')    
     default_trans = default_trans.set_index('i',drop=True)
     return default_trans
 def read_default_terminal():
-    default_terminal=pd.read_csv(docs_dir_default + 'DefaultTerminal.csv')    
+    default_terminal=pd.read_csv(docs_dir_default_transport + 'DefaultTerminal.csv')    
     default_terminal = default_terminal.set_index('i_ii',drop=True)
     return default_terminal
 def read_default_storage():
-    default_storage=pd.read_csv(docs_dir_default + 'DefaultStorage.csv')    
+    default_storage=pd.read_csv(docs_dir_default_transport + 'DefaultStorage.csv')    
     default_storage = default_storage.set_index('i',drop=True)
     return default_storage
 
@@ -112,12 +113,12 @@ def mass_flow(i_t_d_u,demand,dt,dd,sps,spd,user_data=None):
 def main_fun(i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gefs,gefd,effps,effpd,h2p,hef,cts,ctd,
     cfdiesel=0.32,cfhfo=0.33,fpt=0.115,fps=0.0368,user_data=None,rand = None,localcarbon=False):
     if user_data == None:
-        trans = misc.read_csv(docs_dir_default + 'DefaultTransmission.csv')
-        dist = misc.read_csv(docs_dir_default + 'DefaultDistribution.csv')
-        path = misc.read_csv(docs_dir_default + 'DefaultPath.csv')
-        endu=misc.read_csv(docs_dir_default + 'DefaultEndU.csv') 
-        terminal=misc.read_csv(docs_dir_default + 'DefaultTerminal.csv')
-        storage=misc.read_csv(docs_dir_default + 'DefaultStorage.csv')
+        trans = misc.read_csv(docs_dir_default_transport + 'DefaultTransmission.csv')
+        dist = misc.read_csv(docs_dir_default_transport + 'DefaultDistribution.csv')
+        path = misc.read_csv(docs_dir_default_transport + 'DefaultPath.csv')
+        endu=misc.read_csv(docs_dir_default_transport + 'DefaultEndU.csv') 
+        terminal=misc.read_csv(docs_dir_default_transport + 'DefaultTerminal.csv')
+        storage=misc.read_csv(docs_dir_default_transport + 'DefaultStorage.csv')
         user_data = (path,endu,dist,trans,terminal,storage)
     
     if rand ==None:

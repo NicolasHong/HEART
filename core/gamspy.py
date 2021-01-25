@@ -248,7 +248,12 @@ def export_gdx(controller,category=''):
 
     if category == 'H2DE':
 
-
+        h2de = db.add_parameter_dc("h2de", [g,d,t], "H2 demand")
+        for item in controller.user_h2de.index.tolist():
+            for time in controller.user_h2de.columns.tolist():
+                (location,sector) = tuple(item.split('_'))
+                h2de.add_record([location,sector,time]).value = float(controller.user_h2de.loc[item,time])
+        
         db.export("H2SCDataH2DE.gdx")
 
     if category == 'H2TH2S':

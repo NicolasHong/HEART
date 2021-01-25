@@ -50,9 +50,13 @@ import gamspy
 
 docs_dir = os.path.join(BASE_DIR,'docs\\')
 docs_dir_figure = os.path.join(docs_dir,'figure\\')
-docs_dir_user = os.path.join(BASE_DIR,'docs_user\\')
 docs_dir_default = os.path.join(docs_dir,'default\\')  
-   
+docs_dir_default_basic = os.path.join(docs_dir_default,'basic_information\\')  
+docs_dir_default_production = os.path.join(docs_dir_default,'h2_production\\')  
+docs_dir_default_demand = os.path.join(docs_dir_default,'h2_demand\\')   
+docs_dir_default_transport = os.path.join(docs_dir_default,'h2_transport\\')   
+docs_dir_user = os.path.join(BASE_DIR,'docs_user\\')
+  
 class AppGUI(tk.Tk):
     """
     Root, containter for frames
@@ -493,67 +497,68 @@ class AppGUI(tk.Tk):
 
     def load_default(self): #loading default data from Default File, named as default_X. 
         #default set
-        self.default_c,self.default_g,self.default_p,self.default_e,self.default_i,self.default_t,self.default_d,self.default_e_ng,self.default_e_coal,self.default_e_biomass,self.default_e_lcoe = misc.read_set(docs_dir_default + 'DefaultSets.csv')                           
-        self.grayp,self.bluep,self.greenp,self.graye,self.bluee,self.greene = misc.read_green_gray_blue(docs_dir_default + 'GrayBlueGreen.csv')
-        self.ptoe = misc.read_csv(docs_dir_default + 'PtoE.csv')  
-        self.default_clocation = misc.read_csv(docs_dir_default + 'DefaultCLocation.csv')  
-        self.default_gcountry=misc.read_csv(docs_dir_default + 'DefaultGCountry.csv')
+        self.default_c,self.default_g,self.default_p,self.default_e,self.default_i,self.default_t,self.default_d,self.default_e_ng,self.default_e_coal,self.default_e_biomass,self.default_e_lcoe = misc.read_set(docs_dir_default_basic + 'DefaultSets.csv')                           
+        self.grayp,self.bluep,self.greenp,self.graye,self.bluee,self.greene = misc.read_green_gray_blue(docs_dir_default_basic + 'GrayBlueGreen.csv')
+        self.ptoe = misc.read_csv(docs_dir_default_basic + 'PtoE.csv')  
+        self.default_clocation = misc.read_csv(docs_dir_default_basic + 'DefaultCLocation.csv')  
+        self.default_gcountry=misc.read_csv(docs_dir_default_basic + 'DefaultGCountry.csv')
         self.default_b_y=int(self.default_t[0])
         self.default_e_y=int(self.default_t[-1])
         self.default_t=np.arange(self.default_b_y,self.default_e_y+1,1)
         self.default_t_s = [str(i) for i in self.default_t]
         # default electricity, energy, co2ds, lf, dd, etc
-        self.default_lf = misc.read_csv(docs_dir_default + 'DefaultLF.csv')         
-        self.default_energyp_all = misc.read_csv(docs_dir_default + 'DefaultEnergyp_All.csv',method=2)  
-        self.default_energyp_ng = misc.read_csv(docs_dir_default + 'Defaultenergyp_NG.csv',method=2)  
-        self.default_energyp_coal = misc.read_csv(docs_dir_default + 'Defaultenergyp_Coal.csv',method=2)  
-        self.default_energyp_biomass = misc.read_csv(docs_dir_default + 'Defaultenergyp_Biomass.csv',method=2)  
-        self.default_energyp_lcoe = misc.read_csv(docs_dir_default + 'Defaultenergyp_LCOE.csv',method=2)  
+        self.default_lf = misc.read_csv(docs_dir_default_basic + 'DefaultLF.csv')         
+        self.default_energyp_all = misc.read_csv(docs_dir_default_basic + 'DefaultEnergyp_All.csv',method=2)  
+        self.default_energyp_ng = misc.read_csv(docs_dir_default_basic + 'Defaultenergyp_NG.csv',method=2)  
+        self.default_energyp_coal = misc.read_csv(docs_dir_default_basic + 'Defaultenergyp_Coal.csv',method=2)  
+        self.default_energyp_biomass = misc.read_csv(docs_dir_default_basic + 'Defaultenergyp_Biomass.csv',method=2)  
+        self.default_energyp_lcoe = misc.read_csv(docs_dir_default_basic + 'Defaultenergyp_LCOE.csv',method=2)  
 
-        self.default_gridp = misc.read_csv(docs_dir_default + 'DefaultGridP.csv')  
-        self.default_gridef = misc.read_csv(docs_dir_default + 'DefaultGridEF.csv')         
-        self.default_ct = misc.read_csv(docs_dir_default + 'DefaultCT.csv')
-        self.default_co2ds = misc.read_csv(docs_dir_default + 'DefaultCO2DS.csv')
-        self.default_fps = misc.read_csv(docs_dir_default + 'DefaultFPS.csv')
-        self.default_fpt = misc.read_csv(docs_dir_default + 'DefaultFPT.csv')
-        self.default_efsf = misc.read_csv(docs_dir_default + 'DefaultEFSF.csv')
-        self.default_eftf = misc.read_csv(docs_dir_default + 'DefaultEFTF.csv')
+        self.default_gridp = misc.read_csv(docs_dir_default_basic + 'DefaultGridP.csv')  
+        self.default_gridef = misc.read_csv(docs_dir_default_basic + 'DefaultGridEF.csv')         
+        self.default_ct = misc.read_csv(docs_dir_default_basic + 'DefaultCT.csv')
+        self.default_co2ds = misc.read_csv(docs_dir_default_basic + 'DefaultCO2DS.csv')
+        self.default_fps = misc.read_csv(docs_dir_default_basic + 'DefaultFPS.csv')
+        self.default_fpt = misc.read_csv(docs_dir_default_basic + 'DefaultFPT.csv')
+        self.default_efsf = misc.read_csv(docs_dir_default_basic + 'DefaultEFSF.csv')
+        self.default_eftf = misc.read_csv(docs_dir_default_basic + 'DefaultEFTF.csv')
 
         self.alldata = {'default_lf':self.default_lf,'default_fps':self.default_fps}
   
         #default production technologies
-        self.default_we = misc.read_csv(docs_dir_default + 'DefaultWE.csv')       
-        self.default_h2p_tedp = misc.read_csv(docs_dir_default + 'DefaultH2P_TEDP.csv',method=3)
+        self.default_we = misc.read_csv(docs_dir_default_production + 'DefaultWE.csv')       
+        self.default_h2p_tedp = misc.read_csv(docs_dir_default_production + 'DefaultH2P_TEDP.csv',method=3)
         self.default_h2p_g= self.default_h2p_tedp.reset_index(drop=False)  
         self.default_h2p_g= self.default_h2p_g.rename(columns={'pei':'gpei'})
         self.default_h2p_g= self.default_h2p_g.set_index('gpei',drop=True)  # for loading
-        self.default_h2p_crfp= misc.read_csv(docs_dir_default + 'DefaultH2P_CRFP.csv',method=3)
-        self.default_h2p_efp= misc.read_csv(docs_dir_default + 'DefaultH2P_EFP.csv',method=3)
+        self.default_h2p_crfp= misc.read_csv(docs_dir_default_production + 'DefaultH2P_CRFP.csv',method=3)
+        self.default_h2p_efp= misc.read_csv(docs_dir_default_production + 'DefaultH2P_EFP.csv',method=3)
         #default demand, historical energy data, projection setting
-        self.default_h2de = misc.read_csv(docs_dir_default + 'DefaultH2DE.csv') 
-        self.default_his_energy = misc.read_csv(docs_dir_default + 'DefaultHISEnergy.csv')  
-        self.default_proj_set = misc.read_csv(docs_dir_default + 'DefaultProjectSetting.csv')
+        self.default_h2de = misc.read_csv(docs_dir_default_demand + 'DefaultH2DE.csv') 
+        self.default_h2de_c = misc.read_csv(docs_dir_default_demand + 'DefaultH2DE_C.csv') 
+        self.default_his_energy = misc.read_csv(docs_dir_default_demand + 'DefaultHISEnergy.csv')  
+        self.default_proj_set = misc.read_csv(docs_dir_default_demand + 'DefaultProjectSetting.csv')
         self.default_proj_set_c = self.default_proj_set.reset_index(drop=False)  
         self.default_proj_set_c = self.default_proj_set_c.rename(columns={'d':'cd'})
         self.default_proj_set_c = self.default_proj_set_c.set_index('cd',drop=True)  # for loading
 
         #default transport related data
-        self.default_dd = misc.read_csv(docs_dir_default + 'DefaultDD.csv',method=2)    
+        self.default_dd = misc.read_csv(docs_dir_default_transport + 'DefaultDD.csv',method=2)    
 
-        self.default_trans = misc.read_csv(docs_dir_default + 'DefaultTransmission.csv')
+        self.default_trans = misc.read_csv(docs_dir_default_transport + 'DefaultTransmission.csv')
         self.default_trans_i = self.default_trans.index.tolist()
-        self.default_dist = misc.read_csv(docs_dir_default + 'DefaultDistribution.csv')
+        self.default_dist = misc.read_csv(docs_dir_default_transport + 'DefaultDistribution.csv')
         self.default_dist_i = self.default_dist.index.tolist()
 
-        self.default_pathway = misc.read_csv(docs_dir_default + 'DefaultPathway.csv')
-        self.default_path = misc.read_csv(docs_dir_default + 'DefaultPath.csv')
-        self.default_endu=misc.read_csv(docs_dir_default + 'DefaultEndU.csv') 
-        self.default_terminal=misc.read_csv(docs_dir_default + 'DefaultTerminal.csv')
-        self.default_storage=misc.read_csv(docs_dir_default + 'DefaultStorage.csv')
+        self.default_pathway = misc.read_csv(docs_dir_default_transport + 'DefaultPathway.csv')
+        self.default_path = misc.read_csv(docs_dir_default_transport + 'DefaultPath.csv')
+        self.default_endu=misc.read_csv(docs_dir_default_transport + 'DefaultEndU.csv') 
+        self.default_terminal=misc.read_csv(docs_dir_default_transport + 'DefaultTerminal.csv')
+        self.default_storage=misc.read_csv(docs_dir_default_transport + 'DefaultStorage.csv')
         self.default_endu_i = np.unique(self.default_path.iloc[:,10].values)
         
-        self.default_et = misc.read_csv(docs_dir_default + 'DefaultET.csv')
-        self.default_it = misc.read_csv(docs_dir_default + 'DefaultIT.csv')
+        self.default_et = misc.read_csv(docs_dir_default_transport + 'DefaultET.csv')
+        self.default_it = misc.read_csv(docs_dir_default_transport + 'DefaultIT.csv')
 
         self.default_et_c= self.default_et.reset_index(drop=False)  
         self.default_et_c= self.default_et_c.rename(columns={'i':'ci'})
@@ -646,10 +651,16 @@ class AppGUI(tk.Tk):
         #user demand
         self.user_h2de = misc.read_csv(self.user_dir_demand + 'user_h2de.csv',default = self.default_h2de) # only selected 
         self.user_h2de_all = misc.read_csv(self.user_dir_demand + 'user_h2de_all.csv',default = self.default_h2de) # all 
+        self.user_h2de_c = misc.read_csv(self.user_dir_demand + 'user_h2de_c.csv',default = self.default_h2de_c) # only selected 
         self.user_proj_set = misc.read_csv(self.user_dir_demand + 'user_proj_set.csv',default = self.default_proj_set_c) #
 
         self.user_demand = self.user_h2de.index.tolist()
-        self.user_demand_countries = []
+        self.user_demand_c = self.user_h2de_c.index.tolist()
+        self.user_demand_locations = []
+
+        gd = pd.DataFrame(columns=['gd'])
+        gd.set_index('gd',inplace=True)   
+        self.user_gd = misc.read_csv(self.user_dir_demand + 'user_gd.csv',default = gd)
 
     def h2_transport_data(self):   
         #user transport 
@@ -1331,7 +1342,7 @@ class Basic_Information(ttk.Frame):
         except KeyError:
             pass
         try:
-            controller.tabs['H2_Demand'].F1_cbb1["values"]= controller.user_locations    
+            controller.tabs['H2_Demand'].FM_cbb["values"]= controller.user_locations    
         except KeyError:
             pass
         controller.update_steps_done()
@@ -1421,7 +1432,6 @@ class H2_Production(ttk.Frame):
         self.FM_FTEDP_frame = ttk.Frame(self.FM_FTEDP_scrollable_frame,style='SgEC.TFrame')
         self.FM_FTEDP_frame.place(x=0,y=0,anchor="nw",width=780, height =600) 
 
-
         self.labels = {}
         self.entry = {}
         self.entry_var = {}
@@ -1448,7 +1458,7 @@ class H2_Production(ttk.Frame):
 
             var = tk.StringVar()
             entry = ttk.Entry(self.FM_FTEDP_frame,textvariable=var,font=self.c_style.f3, width=10)      
-            entry.place(x=600,y=5 + i*30,anchor="nw") 
+            entry.place(x=650,y=5 + i*30,anchor="nw") 
             i = i + 1
             entry.bind('<Return>', lambda event,term=term:self.revise_h2p_tedp_current(controller,term))    
             self.labels[term] = label
@@ -1832,19 +1842,21 @@ class H2_Demand(ttk.Frame):
 
         self.FM_button_plot = ttk.Button(self.frame_main,text='Plot',style='SgEC3.TButton',command = lambda :self.plot(controller))   
         self.FM_button_plot.place(x=220,y=0,anchor="nw", width = 80) 
-        self.FM_button_add = ttk.Button(self.frame_main,text='Add',style='SgEC3.TButton',command = lambda :self.selected_demand_add(controller))   
+        self.FM_button_add = ttk.Button(self.frame_main,text='Add',style='SgEC3.TButton',command = lambda :self.user_demand_add(controller))   
         self.FM_button_add.place(x=320,y=0,anchor="nw", width = 80) 
-        self.FM_button_delete = ttk.Button(self.frame_main,text='Delete',style='SgEC3.TButton',command = lambda :self.selected_demand_add(controller))   
+        self.FM_button_delete = ttk.Button(self.frame_main,text='Delete',style='SgEC3.TButton',command = lambda :self.user_demand_delete(controller))   
         self.FM_button_delete.place(x=420,y=0,anchor="nw", width = 80) 
-                
-        self.FM_button_import = ttk.Button(self.frame_main,text='Import H2',style='SgEC3.TButton',command = lambda :self.import_file_h2de(controller))   
-        self.FM_button_import.place(x=520,y=0,anchor="nw", width = 80) 
+        self.FM_button_clear = ttk.Button(self.frame_main,text='Delete All',style='SgEC3.TButton',command = lambda :self.user_demand_clear(controller) )   
+        self.FM_button_clear.place(x=520,y=0,anchor="nw",width=100)    
+
+        self.FM_button_import = ttk.Button(self.frame_main,text='Import',style='SgEC3.TButton',command = lambda :self.import_file_h2de(controller))   
+        self.FM_button_import.place(x=640,y=0,anchor="nw", width = 80) 
         
         self.FM_frame_gd = misc.FrameTreeButton(self.frame_main,width=200,height=450,text='Selected Demand') 
         self.FM_frame_gd.place(x=1000,y=0,anchor="nw") 
         self.FM_tree_gd = self.FM_frame_gd.tree
 
-        self.FM_frame_current = ttk.LabelFrame(self.frame_main, text='Projection Setting for Current Selection',style='SgEC.TLabelframe')
+        self.FM_frame_current = ttk.LabelFrame(self.frame_main, text='Projection Setting for Current Country-Sector',style='SgEC.TLabelframe')
         self.FM_frame_current.place(x=20,y=40,anchor="nw",width=960, height =160)
         
         self.labels = {}
@@ -1870,12 +1882,12 @@ class H2_Demand(ttk.Frame):
             entry = ttk.Entry(self.FM_frame_current,textvariable=var,font=self.c_style.f3, width=10)      
             entry.place(x=10+350+i%2*480,y=5 + i//2*30,anchor="nw") 
             i = i + 1
-            # entry.bind('<Return>', lambda event,term=term:self.revise_h2p_tedp_current(controller,term))    
+            entry.bind('<Return>', lambda event,term=term:self.revise_setting_current(controller,term))    
             self.labels[term] = label
             self.entry[term] = entry 
             self.entry_var[term] = var
         
-        self.FM_frame_settting = ttk.LabelFrame(self.frame_main, text='Projection Settings',style='SgEC.TLabelframe')
+        self.FM_frame_settting = ttk.LabelFrame(self.frame_main, text='Projection Settings by Sectors',style='SgEC.TLabelframe')
         self.FM_frame_settting.place(x=20,y=210,anchor="nw",width=530, height =240)
         
         self.FMFS_checkbutton = {}      
@@ -1888,8 +1900,9 @@ class H2_Demand(ttk.Frame):
             self.FMFS_checkbutton_v[val] =variab
         self.FMFS_tree = misc.Custom_Tree(self.FM_frame_settting,style='SgEC.Treeview') 
         self.FMFS_tree.place(x=30,y=0,anchor="nw",width=500,height = 210)     
-        self.FMFS_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.FMFS_tree,100,60,self.revise_setting,controller))  
-        
+        self.FMFS_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.FMFS_tree,150,60,self.revise_setting,controller))  
+        self.FMFS_tree.bind('<<TreeviewSelect>>',lambda event:self.FMFS_tree_selected(controller))    
+
         self.FM_frame_percentage = ttk.LabelFrame(self.frame_main, text='Percentage',style='SgEC.TLabelframe')
         self.FM_frame_percentage.place(x=560,y=210,anchor="nw",width=200, height =240)
         
@@ -1904,121 +1917,91 @@ class H2_Demand(ttk.Frame):
         self.FMFD_tree.place(x=0,y=0,anchor="nw",width=200,height = 210)     
         self.FMFD_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.FMFD_tree,100,100,self.revise_setting,controller))  
         
-        #frame1
-        self.frame1 = ttk.LabelFrame(self.scrollable_frame, text='Main',style='SgEC.TLabelframe')
-        self.frame1.place(x=20,y=510,anchor="nw",width=600, height =65)
-
-        self.F1_lable1 = ttk.Label(self.frame1,text='Country',style='SgEC2.TLabel')    
-        self.F1_lable1.place(x=10,y=0,anchor="nw")
-        self.F1_cbb1 = ttk.Combobox(self.frame1,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
-        self.F1_cbb1.place(x=80,y=0,anchor="nw",width=120)         
-        self.F1_cbb1.bind("<<ComboboxSelected>>",lambda event:self.update_plot(event,controller))
-        self.F1_cbb1["values"]= controller.user_locations   
-        self.selected_country = self.F1_cbb1.get()
-
-        self.F1_button1 = ttk.Button(self.frame1,text='Plot',style='SgEC3.TButton',command = lambda :self.plot(controller))   
-        self.F1_button1.place(x=220,y=0,anchor="nw", width = 60) 
-        self.F1_button2 = ttk.Button(self.frame1,text='Add',style='SgEC3.TButton',command = lambda :self.selected_demand_add(controller))   
-        self.F1_button2.place(x=300,y=0,anchor="nw", width = 60) 
-        self.F1_button4 = ttk.Button(self.frame1,text='Import H2',style='SgEC3.TButton',command = lambda :self.import_file_h2de(controller))   
-        self.F1_button4.place(x=480,y=0,anchor="nw", width = 80) 
-        
-        #frame2 
-        self.frame2 = ttk.LabelFrame(self.scrollable_frame, text='Projection Settings',style='SgEC.TLabelframe')
-        self.frame2.place(x=20,y=585,anchor="nw",width=600, height =255)
-
-        self.F2_checkbutton = {}      
-        self.F2_checkbutton_v = {}           
-        for index,val in enumerate(controller.default_d):
-            variab = tk.IntVar()
-            label = ttk.Checkbutton(self.frame2, text='', variable=variab,command = lambda :self.update_setting(controller,val) ,style='SgEC.TCheckbutton')  
-            label.place(x=10, y=32+index*25,anchor="nw")              
-            self.F2_checkbutton[val] =label
-            self.F2_checkbutton_v[val] =variab
-
-        self.F2_tree = misc.Custom_Tree(self.frame2,style='SgEC.Treeview') 
-        self.F2_tree.place(x=30,y=10,anchor="nw",width=550,height = 210)     
-        self.F2_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.F2_tree,100,60,self.revise_setting,controller))  
-        
-        self.canvas_h2 = tk.Canvas(self.scrollable_frame,bg='white')
-        self.canvas_h2.place(x=20,y=850,anchor="nw",width=600, height =400)
-        self.canvas_h2_selected = tk.Canvas(self.scrollable_frame,bg='white')
-        self.canvas_h2_selected.place(x=640,y=850,anchor="nw",width=600, height =400)
-
-        self.canvas_sector['Power'] = tk.Canvas(self.scrollable_frame,bg='white')
-        self.canvas_sector['Power'].place(x=20,y=1270,anchor="nw",width=600, height =400)        
-        self.canvas_sector['Industry'] = tk.Canvas(self.scrollable_frame,bg='white')
-        self.canvas_sector['Industry'].place(x=640,y=1270,anchor="nw",width=600, height =400)         
-        self.canvas_sector['Transport'] = tk.Canvas(self.scrollable_frame,bg='white')
-        self.canvas_sector['Transport'].place(x=20,y=1690,anchor="nw",width=600, height =400)         
-        self.canvas_sector['Domestic'] = tk.Canvas(self.scrollable_frame,bg='white')
-        self.canvas_sector['Domestic'].place(x=640,y=1690,anchor="nw",width=600, height =400)
-        self.canvas_sector['Marine'] = tk.Canvas(self.scrollable_frame,bg='white')
-        self.canvas_sector['Marine'].place(x=20,y=2110,anchor="nw",width=600, height =400)        
-        self.canvas_sector['Others'] = tk.Canvas(self.scrollable_frame,bg='white')
-        self.canvas_sector['Others'].place(x=640,y=2110,anchor="nw",width=600, height =400)
-
-        #frame3
-        self.frame3 = ttk.LabelFrame(self.scrollable_frame, text='Selected Demand',style='SgEC.TLabelframe')
-        self.frame3.place(x=640,y=510,anchor="nw",width=600, height =330)
-        self.F3_canvas = tk.Canvas(self.frame3)
-        self.F3_scrollbar = ttk.Scrollbar(self.frame3, orient="vertical", command=self.F3_canvas.yview)
-        self.F3_scrollable_frame = ttk.Frame(self.F3_canvas,width=600,height=600,style='SgEC.TFrame')#
-        self.F3_scrollable_frame.bind(
+        self.frame_demand = ttk.LabelFrame(self.scrollable_frame, text='H2 Demand Projections for Country-Sectors',style='SgEC.TLabelframe')
+        self.frame_demand.place(x=20,y=510,anchor="nw",width=600, height =450)
+        self.FD_canvas = tk.Canvas(self.frame_demand)
+        self.FD_scrollbar = ttk.Scrollbar(self.frame_demand, orient="vertical", command=self.FD_canvas.yview)
+        self.FD_scrollable_frame = ttk.Frame(self.FD_canvas,width=600,height=4000,style='SgEC.TFrame')#
+        self.FD_scrollable_frame.bind(
             "<Configure>",
-            lambda e: self.F3_canvas.configure(
-                scrollregion=self.F3_canvas.bbox("all")
+            lambda e: self.FD_canvas.configure(
+                scrollregion=self.FD_canvas.bbox("all")
             )
         )
-        self.F3_canvas.create_window((0, 0), window=self.F3_scrollable_frame, anchor="nw")
-        self.F3_canvas.configure(yscrollcommand=self.F3_scrollbar.set)
-        self.F3_canvas.place(x=0,y=0,width=600,height=300)#
-        self.F3_scrollbar.pack(side="right", fill="y")
-        self.frame3_1 = ttk.Frame(self.F3_scrollable_frame,style='SgEC.TFrame')
-        self.frame3_1.place(x=0,y=0,anchor="nw",width=600, height =600) 
-        self.F3_button1 = ttk.Button(self.frame3,text='Clear all',style='SgEC3.TButton',command = lambda :self.selected_demand_clear(controller) )   
-        self.F3_button1.place(x=595,y=5,anchor="se",width=100)     
-               
-        self.selected_demand_cb = {}
-        self.selected_demand_cb_b = {}
-        self.selected_demand_cb_v = {}
-        self.selected_demand_f = {}    
+        self.FD_canvas.create_window((0, 0), window=self.FD_scrollable_frame, anchor="nw")
+        self.FD_canvas.configure(yscrollcommand=self.FD_scrollbar.set)
+        self.FD_canvas.place(x=0,y=0,width=600,height=450)#
+        self.FD_scrollbar.pack(side="right", fill="y")
+        self.FD_frame = ttk.Frame(self.FD_scrollable_frame,style='SgEC.TFrame')
+        self.FD_frame.place(x=0,y=0,anchor="nw",width=600, height =4000) 
 
-        #frame4
-        self.frame4 = misc.FrameTreeButton(self.scrollable_frame,width=1220, height =400, text='Selected H2 demand')
-        self.frame4.place(x=20,y=2600,anchor="nw") 
-        self.tree1=self.frame4.tree          
+        self.canvas_h2 = tk.Canvas(self.FD_frame,bg='white')
+        self.canvas_h2.place(x=0,y=0,anchor="nw",width=600, height =400)
+
+        self.canvas_sector['Power'] = tk.Canvas(self.FD_frame,bg='white')
+        self.canvas_sector['Power'].place(x=0,y=420,anchor="nw",width=600, height =400)        
+        self.canvas_sector['Industry'] = tk.Canvas(self.FD_frame,bg='white')
+        self.canvas_sector['Industry'].place(x=0,y=840,anchor="nw",width=600, height =400)         
+        self.canvas_sector['Transport'] = tk.Canvas(self.FD_frame,bg='white')
+        self.canvas_sector['Transport'].place(x=0,y=1260,anchor="nw",width=600, height =400)         
+        self.canvas_sector['Domestic'] = tk.Canvas(self.FD_frame,bg='white')
+        self.canvas_sector['Domestic'].place(x=0,y=1680,anchor="nw",width=600, height =400)
+        self.canvas_sector['Marine'] = tk.Canvas(self.FD_frame,bg='white')
+        self.canvas_sector['Marine'].place(x=0,y=2100,anchor="nw",width=600, height =400)        
+        self.canvas_sector['Others'] = tk.Canvas(self.FD_frame,bg='white')
+        self.canvas_sector['Others'].place(x=0,y=2520,anchor="nw",width=600, height =400)
+
+        self.frame_demand_selected = ttk.LabelFrame(self.scrollable_frame, text='Selected Demand',style='SgEC.TLabelframe')
+        self.frame_demand_selected.place(x=640,y=510,anchor="nw",width=600, height =450)
+        
+        self.FDS_canvas = tk.Canvas(self.frame_demand_selected)
+        self.FDS_scrollbar = ttk.Scrollbar(self.frame_demand_selected, orient="vertical", command=self.FDS_canvas.yview)
+        self.FDS_scrollable_frame = ttk.Frame(self.FDS_canvas,width=600,height=1000,style='SgEC.TFrame')#
+        self.FDS_scrollable_frame.bind(
+            "<Configure>",
+            lambda e: self.FDS_canvas.configure(
+                scrollregion=self.FDS_canvas.bbox("all")
+            )
+        )
+        self.FDS_canvas.create_window((0, 0), window=self.FDS_scrollable_frame, anchor="nw")
+        self.FDS_canvas.configure(yscrollcommand=self.FDS_scrollbar.set)
+        self.FDS_canvas.place(x=0,y=0,width=600,height=450)#
+        self.FDS_scrollbar.pack(side="right", fill="y")
+        self.FDS_frame = ttk.Frame(self.FDS_scrollable_frame,style='SgEC.TFrame')
+        self.FDS_frame.place(x=0,y=0,anchor="nw",width=600, height =1000) 
+
+        self.canvas_h2_selected = tk.Canvas(self.FDS_scrollable_frame,bg='white')
+        self.canvas_h2_selected.place(x=0,y=0,anchor="nw",width=600, height =400)
+        
+        self.canvas_h2_selected_c = tk.Canvas(self.FDS_scrollable_frame,bg='white')
+        self.canvas_h2_selected_c.place(x=0,y=420,anchor="nw",width=600, height =400)
+
+        #frame demand
+        self.frame_c_demand = misc.FrameTreeButton(self.scrollable_frame,width=1220, height =400, text='H2 demand, by country and sector')
+        self.frame_c_demand.place(x=20,y=1000,anchor="nw") 
+        self.FCD_tree=self.frame_c_demand.tree          
+
+        #frame demand
+        self.frame_g_demand = misc.FrameTreeButton(self.scrollable_frame,width=1220, height =400, text='H2 demand, by location and sector')
+        self.frame_g_demand.place(x=20,y=1400,anchor="nw") 
+        self.FGD_tree=self.frame_g_demand.tree          
 
         self.loading_from_project(controller)
     
     def loading_from_project(self,controller):
-        for item in controller.user_demand:
-            self.create_frame_cb(item,controller)
+        tree.treeview_show(self.FM_tree_gd,controller.user_gd,200,100)
         #update
-        tree.treeview_show(self.tree1,controller.user_h2de,200,100)
+        tree.treeview_show(self.FCD_tree,controller.user_h2de,200,100)
         self.plot_h2_selected(controller)
         self.update_demand_country(controller)        
         #update page
         self.update_demand_country_pages(controller)
 
-    def create_frame_cb(self,item,controller):
-        i = len(self.selected_demand_f)  
-        f= ttk.Frame(self.frame3_1,style='SgEC.TFrame')
-        v = tk.IntVar()
-        c = ttk.Checkbutton(f, text=item, variable=v,style='SgEC.TCheckbutton')
-        c.pack(side='left')
-        v.set(1)
-        f.grid(column=i%2, row=i//2, sticky=tk.W)      
-        b = ttk.Button(f, text='✕', style='SgEC2.TButton',width=1.5, command=lambda: self.selected_demand_destroy(i,controller))#
-        b.pack(side='left')     
-        self.selected_demand_f[item] = f 
-        self.selected_demand_cb_v[item] = v           
-
-    def selected_demand_add(self,controller):
-        self.selected_country = self.F1_cbb1.get()
+    def user_demand_add(self,controller):
+        self.selected_country = self.FM_cbb.get()
         items = []
         for _,val in enumerate(controller.default_d):
-            if self.F2_checkbutton_v[val].get():
+            if self.FMFS_checkbutton_v[val].get():
                 items.append(self.selected_country + '_' + val)
         if self.selected_country == '' or items == []:
             messagebox.showinfo('Warning','At least select one!')
@@ -2029,53 +2012,55 @@ class H2_Demand(ttk.Frame):
                 controller.user_h2de = controller.user_h2de.drop(item,axis=0)
                 controller.user_h2de = controller.user_h2de.append(controller.user_h2de_all.loc[item],ignore_index=False)
             else:
-                self.create_frame_cb(item,controller)
                 controller.user_demand.append(item)    
                 controller.user_h2de = controller.user_h2de.append(controller.user_h2de_all.loc[item],ignore_index=False)
+                new = {'gd':[item]}
+                newpd = pd.DataFrame(new)
+                newpd.set_index('gd',inplace=True)   
+                controller.user_gd = controller.user_gd.append(newpd)
+                tree.treeview_show(self.FM_tree_gd,controller.user_gd,200,100)        
+                controller.user_gd.to_csv(controller.user_dir_demand+'user_gd.csv')
+
         #update
         controller.user_h2de = controller.user_h2de.round(2)
         controller.user_h2de.to_csv(controller.user_dir_demand+'user_h2de.csv')
-        tree.treeview_show(self.tree1,controller.user_h2de,200,100)
+        tree.treeview_show(self.FCD_tree,controller.user_h2de,200,100)
         #update
         self.plot_h2_selected(controller)
         self.update_demand_country(controller)
         # update page
         self.update_demand_country_pages(controller)
          
-    def selected_demand_destroy(self,i,controller):    
-        item = controller.user_demand[i]
-        controller.user_demand.pop(i)  
-        #update dataframe, table and plot
-        controller.user_h2de = controller.user_h2de.drop(item,axis=0)
+    def user_demand_delete(self,controller):    
+        selected = tree.treeview_current_selection(self.FM_tree_gd)
+        selected.reverse()
+        for i in selected:
+            controller.user_h2de = controller.user_h2de.drop(controller.user_demand[i],axis=0)
+            controller.user_demand.pop(i)
+        to_drop =list(set(controller.user_gd.index.tolist()).difference(set(controller.user_demand)))
+        controller.user_gd= controller.user_gd.drop(index=to_drop)
+        tree.treeview_show(self.FM_tree_gd,controller.user_gd,200,100)  
+        controller.user_gd.to_csv(controller.user_dir_demand+'user_gd.csv')
+        #update dataframe
         controller.user_h2de = controller.user_h2de.round(2)
         controller.user_h2de.to_csv(controller.user_dir_demand+'user_h2de.csv')
-        tree.treeview_show(self.tree1,controller.user_h2de,200,100)
+        tree.treeview_show(self.FCD_tree,controller.user_h2de,200,100)
         #update
         self.plot_h2_selected(controller)     
         self.update_demand_country(controller)
         # update page
         self.update_demand_country_pages(controller)
 
-        for key in self.selected_demand_f:
-            if self.selected_demand_f[key].winfo_exists():    
-                self.selected_demand_f[key].destroy()                                         
-        self.selected_demand_f = {}   
-        self.selected_demand_cb_v = {}
-        for item in controller.user_demand:  
-            self.create_frame_cb(item,controller)
-
-    def selected_demand_clear(self,controller):  
-        for key in self.selected_demand_f:
-            if self.selected_demand_f[key].winfo_exists():    
-                self.selected_demand_f[key].destroy()             
+    def user_demand_clear(self,controller):            
         controller.user_demand = []
-        self.selected_demand_f = {}          
-        self.selected_demand_cb_v = {}
-        #update dataframe, table and plot
+        controller.user_gd= controller.user_gd.drop(index=controller.user_gd.index)
+        tree.treeview_show(self.FM_tree_gd,controller.user_gd,200,100)    
+        controller.user_gd.to_csv(controller.user_dir_demand+'user_gd.csv')
+        #update
         controller.user_h2de = controller.user_h2de.drop(controller.user_h2de.index,axis=0)
         controller.user_h2de = controller.user_h2de.round(2)
         controller.user_h2de.to_csv(controller.user_dir_demand+'user_h2de.csv')
-        tree.treeview_show(self.tree1,controller.user_h2de,200,100)
+        tree.treeview_show(self.FCD_tree,controller.user_h2de,200,100)
         #update
         self.plot_h2_selected(controller)      
         self.update_demand_country(controller)
@@ -2087,11 +2072,34 @@ class H2_Demand(ttk.Frame):
         except AttributeError: 
             pass         
 
+    def FMFS_tree_selected(self,controller):
+        selected = tree.treeview_current_selection(self.FMFS_tree)
+        if len(selected)==1:
+            (c,d)=tuple(self.selected_proj_set.index.tolist()[selected[0]].split('_'))
+            self.refresh_setting_current(country=c,sector=d,controller=controller)
+        
+    def refresh_setting_current(self,country,sector,controller):
+        if country == '' or sector == '':
+            for term in self.terms:
+                self.entry_var[term].set('')             
+            return         
+        self.current_cd = country + '_' + sector
+        self.current_setting = self.selected_proj_set.loc[self.current_cd]
+
+        for term in self.terms:
+            self.entry_var[term].set(str(self.current_setting[term])) 
+
+    def revise_setting_current(self,controller,term):
+        self.selected_proj_set.loc[self.current_cd,term] = float(self.entry_var[term].get())
+        controller.user_proj_set.loc[self.current_cd,term] = float(self.entry_var[term].get())
+        controller.user_proj_set.to_csv(controller.user_dir_demand+'user_proj_set.csv')
+        tree.treeview_show(self.FMFS_tree,self.selected_proj_set.iloc[:,1:],150,60)
+
     def rename_f(self,x):
-        return self.F1_cbb1.get()+'_'+x
+        return self.FM_cbb.get()+'_'+x
 
     def set_setting(self,controller):  
-        self.selected_country = self.F1_cbb1.get()              
+        self.selected_country = self.FM_cbb.get()              
         items = [self.selected_country + '_' + i for i in controller.default_d]
         try:     
             self.selected_proj_set = controller.user_proj_set.loc[items]
@@ -2101,21 +2109,21 @@ class H2_Demand(ttk.Frame):
             controller.user_proj_set = controller.user_proj_set.append(self.selected_proj_set.loc[items],ignore_index=False)
             controller.user_proj_set.to_csv(controller.user_dir_demand+'user_proj_set.csv')
             
-        tree.treeview_show(self.F2_tree,self.selected_proj_set.iloc[:,1:],100,60)
+        tree.treeview_show(self.FMFS_tree,self.selected_proj_set.iloc[:,1:],150,60)
         for _,val in enumerate(controller.default_d):
             item = self.selected_country + '_' + val
-            self.F2_checkbutton_v[val].set(self.selected_proj_set.loc[item,'Select'])
+            self.FMFS_checkbutton_v[val].set(self.selected_proj_set.loc[item,'select'])
 
     def update_setting(self,controller,val):
-        self.selected_country = self.F1_cbb1.get()
+        self.selected_country = self.FM_cbb.get()
         item = self.selected_country + '_' + val
-        self.selected_proj_set.loc[item,'Select'] = self.F2_checkbutton_v[val].get()
-        controller.user_proj_set.loc[item,'Select'] = self.F2_checkbutton_v[val].get()
+        self.selected_proj_set.loc[item,'select'] = self.FMFS_checkbutton_v[val].get()
+        controller.user_proj_set.loc[item,'select'] = self.FMFS_checkbutton_v[val].get()
         controller.user_proj_set.to_csv(controller.user_dir_demand+'user_proj_set.csv')
 
     def revise_setting(self,controller,row,column,new_value):
-        self.selected_proj_set.iloc[row,column+1] = float(new_value) # -2 because it starts with index as 1. +1 because the first column not shown.
-        controller.user_proj_set.loc[self.selected_proj_set.index[row],self.selected_proj_set.columns[column-2+1]] = float(new_value)
+        self.selected_proj_set.loc[row,column] = float(new_value) # -2 because it starts with index as 1. +1 because the first column not shown.
+        controller.user_proj_set.loc[row,column] = float(new_value)
         controller.user_proj_set.to_csv(controller.user_dir_demand+'user_proj_set.csv')
 
     def add_h2_proj_all(self,item,df,controller):
@@ -2131,7 +2139,7 @@ class H2_Demand(ttk.Frame):
         b,df = misc.import_file(controller.user_dir_demand,'user_h2de.csv')
         controller.user_h2de = df if b == True else controller.user_h2de
         controller.user_h2de = controller.user_h2de.round(2)
-        tree.treeview_show(self.tree1,controller.user_h2de,200,100)
+        tree.treeview_show(self.FCD_tree,controller.user_h2de,200,100)
 
     def plot_h2de(self,controller):
         try: 
@@ -2144,7 +2152,6 @@ class H2_Demand(ttk.Frame):
         self.figure_h2.draw()
         self.figure_h2.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH,expand=1)
         self.figure_h2.get_tk_widget().bind('<Button-3>', lambda event:misc.save_fig(event,self.fig_h2,'H2Demand'))
-
 
     def plot_h2_selected(self,controller):
         try: 
@@ -2161,7 +2168,7 @@ class H2_Demand(ttk.Frame):
 
 
     def update_plot(self,event,controller):  # Automatically carried out when country is selected.
-        self.selected_country = self.F1_cbb1.get()
+        self.selected_country = self.FM_cbb.get()
         self.search_default_his_energy(controller)
         self.set_setting(controller) 
         self.plot(controller)      
@@ -2184,10 +2191,10 @@ class H2_Demand(ttk.Frame):
             except KeyError or AttributeError: 
                 pass  
 
-            if self.F2_checkbutton_v[val].get():
+            if self.FMFS_checkbutton_v[val].get():
                 item = self.selected_country + '_' + val
                 title = 'Energy Consumption' if val != "Power" else 'Electricity Consumption'
-                self.method,self.base_year,self.base,self.rate,self.dt,self.tm,self.k,self.ratio = tuple(self.selected_proj_set.loc[item][2:])
+                self.method,self.base_year,self.base,self.rate,self.dt,self.tm,self.k,self.ratio = tuple(self.selected_proj_set.loc[item][1:])
         
                 self.proj_energy[val], self.h2_proj[val],self.coef[val] = projection.sector_proj(item,controller.user_b_y,controller.user_e_y,self.selected_his_energy[val],self.method,self.base_year,self.base,self.rate,self.dt,self.tm,self.k,self.ratio)              
                 self.fig[val] = projection.plot_proj(self.selected_his_energy[val],self.proj_energy[val], self.h2_proj[val] ,self.selected_country + ', '+ val + " Sector, " + title,self.coef[val])  
@@ -2202,16 +2209,16 @@ class H2_Demand(ttk.Frame):
         self.plot_h2de(controller)
 
     def update_demand_country(self,controller):
-        controller.user_demand_countries = []
+        controller.user_demand_locations = []
         selected = controller.user_h2de.index.tolist()
         for (_,val) in enumerate(selected):
             (c,_) = val.split('_')
-            if c not in controller.user_demand_countries:
-                controller.user_demand_countries.append(c)
+            if c not in controller.user_demand_locations:
+                controller.user_demand_locations.append(c)
 
     def update_demand_country_pages(self,controller):
         try:
-            controller.tabs['H2_Transport'].F1_cbb2['values']=controller.user_demand_countries
+            controller.tabs['H2_Transport'].F1_cbb2['values']=controller.user_demand_locations
         except KeyError:
             pass
         controller.update_steps_done()
@@ -2242,11 +2249,11 @@ class H2_Transport(ttk.Frame):
         self.F1_button1 = ttk.Button(self.frame1,text='Add',style='SgEC3.TButton',command=lambda:self.selected_transport_add(controller))   
         self.F1_button1.place(x=110,y=35,anchor="nw",width=50)     
         
-        self.F1_lable2 = ttk.Label(self.frame1,text='Demand Country',style='SgEC2.TLabel')    
+        self.F1_lable2 = ttk.Label(self.frame1,text='Demand Location',style='SgEC2.TLabel')    
         self.F1_lable2.place(x=200,y=5,anchor="nw")    
         self.F1_cbb2 = ttk.Combobox(self.frame1,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
         self.F1_cbb2.place(x=200,y=35,anchor="nw",width=100)         
-        self.F1_cbb2["values"]= controller.user_demand_countries                       
+        self.F1_cbb2["values"]= controller.user_demand_locations                       
         self.F1_button2 = ttk.Button(self.frame1,text='Add',style='SgEC3.TButton',command=lambda:self.selected_transport_add(controller))   
         self.F1_button2.place(x=300,y=35,anchor="nw",width=50)     
 
@@ -2678,7 +2685,7 @@ class H2_Transport(ttk.Frame):
     def search_default_dd(self,controller):
         self.cc_list = []
         for production in controller.user_production_locations:
-            for demand in controller.user_demand_countries:
+            for demand in controller.user_demand_locations:
                 cc = production + '_' + demand
                 self.cc_list.append(cc)
 

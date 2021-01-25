@@ -36,6 +36,7 @@ from core import tree
 
 docs_dir = os.path.join(BASE_DIR,'docs\\')
 docs_dir_default = os.path.join(docs_dir,'default\\')  
+docs_dir_default_basic = os.path.join(docs_dir_default,'basic_information\\')  
             
 def read_set(filename):
     """
@@ -109,7 +110,7 @@ def read_green_gray_blue(filename):
     Read green, gray, blue H2 production technologies and resources.
     """
 
-    data = read_set(docs_dir_default + 'DefaultSets.csv')
+    data = read_set(docs_dir_default_basic + 'DefaultSets.csv')
     default_p = data[2]
     default_e = data[3]
     graybluegreen = pd.read_csv(filename)
