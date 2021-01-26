@@ -2644,3 +2644,59 @@ add_page was called from 2021-01-25 21:31:11 till 2021-01-25 21:31:11.
 add_page was run for: 0.29483795166015625
 add_page was called from 2021-01-25 21:31:11 till 2021-01-25 21:31:11.
 add_page was run for: 0.2608520984649658
+create_tab_control was called from 2021-01-26 22:26:43 till 2021-01-26 22:26:43.
+create_tab_control was run for: 0.0
+add_page was called from 2021-01-26 22:26:43 till 2021-01-26 22:26:43.
+add_page was run for: 0.04217791557312012
+delete_page was called from 2021-01-26 22:26:46 till 2021-01-26 22:26:46.
+delete_page was run for: 0.0
+add_page was called from 2021-01-26 22:26:46 till 2021-01-26 22:26:46.
+add_page was run for: 0.3435788154602051
+add_page was called from 2021-01-26 22:26:46 till 2021-01-26 22:26:46.
+add_page was run for: 0.17563319206237793
+add_page was called from 2021-01-26 22:26:46 till 2021-01-26 22:26:46.
+add_page was run for: 0.15059804916381836
+add_page was called from 2021-01-26 22:26:46 till 2021-01-26 22:26:47.
+add_page was run for: 0.1605696678161621
+create_tab_control was called from 2021-01-26 22:34:23 till 2021-01-26 22:34:23.
+create_tab_control was run for: 0.0009708404541015625
+add_page was called from 2021-01-26 22:34:23 till 2021-01-26 22:34:23.
+add_page was run for: 0.03390765190124512
+delete_page was called from 2021-01-26 22:34:27 till 2021-01-26 22:34:27.
+delete_page was run for: 0.0
+add_page was called from 2021-01-26 22:34:27 till 2021-01-26 22:34:27.
+add_page was run for: 0.27114009857177734
+add_page was called from 2021-01-26 22:34:27 till 2021-01-26 22:34:27.
+add_page was run for: 0.17122268676757812
+add_page was called from 2021-01-26 22:34:27 till 2021-01-26 22:34:27.
+add_page was run for: 0.14961862564086914
+add_page was called from 2021-01-26 22:34:27 till 2021-01-26 22:34:28.
+add_page was run for: 0.14261889457702637
+create_tab_control was called from 2021-01-26 23:06:05 till 2021-01-26 23:06:05.
+create_tab_control was run for: 0.0009984970092773438
+add_page was called from 2021-01-26 23:06:05 till 2021-01-26 23:06:05.
+add_page was run for: 0.03291177749633789
+delete_page was called from 2021-01-26 23:06:07 till 2021-01-26 23:06:07.
+delete_page was run for: 0.000997781753540039
+add_page was called from 2021-01-26 23:06:07 till 2021-01-26 23:06:07.
+add_page was run for: 0.2932159900665283
+add_page was called from 2021-01-26 23:06:07 till 2021-01-26 23:06:07.
+add_page was run for: 0.17253684997558594
+add_page was called from 2021-01-26 23:06:07 till 2021-01-26 23:06:08.
+add_page was run for: 0.15309977531433105
+add_page was called from 2021-01-26 23:06:08 till 2021-01-26 23:06:08.
+add_page was run for: 0.14461207389831543
+create_tab_control was called from 2021-01-26 23:14:43 till 2021-01-26 23:14:43.
+create_tab_control was run for: 0.0009968280792236328
+add_page was called from 2021-01-26 23:14:43 till 2021-01-26 23:14:43.
+add_page was run for: 0.03291177749633789
+delete_page was called from 2021-01-26 23:14:45 till 2021-01-26 23:14:45.
+delete_page was run for: 0.0
+add_page was called from 2021-01-26 23:14:45 till 2021-01-26 23:14:46.
+add_page was run for: 0.36103153228759766
+add_page was called from 2021-01-26 23:14:46 till 2021-01-26 23:14:46.
+add_page was run for: 0.1838226318359375
+add_page was called from 2021-01-26 23:14:46 till 2021-01-26 23:14:46.
+add_page was run for: 0.15658116340637207
+add_page was called from 2021-01-26 23:14:46 till 2021-01-26 23:14:46.
+add_page was run for: 0.16207551956176758

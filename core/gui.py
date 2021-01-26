@@ -2238,11 +2238,34 @@ class H2_Transport(ttk.Frame):
 
         self.scrollable_frame = misc.ScrollableFrame(self,1280, 4000, 750)
 
+        #frame main   
+        self.frame_main = ttk.LabelFrame(self.scrollable_frame, text='Main',style='SgEC.TLabelframe')
+        self.frame_main.place(x=20,y=10,anchor="nw",width=1220,height =500)
+
+        self.FM_label_p = ttk.Label(self.frame_main,text='Production Location',style='SgEC2.TLabel')    
+        self.FM_label_p.place(x=10,y=5,anchor="nw")    
+        self.FM_cbb_pg = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
+        self.FM_cbb_pg.place(x=10,y=35,anchor="nw",width=100)        
+        self.FM_cbb_pg["values"]= controller.user_production_locations 
+
+        self.FM_label_t = {}
+        self.FM_cbb_t ={}
+        self.FM_label_t[0] = ttk.Label(self.frame_main,text='Terminal Location',style='SgEC2.TLabel')    
+        self.FM_label_t[0].place(x=210,y=5,anchor="nw")    
+        self.FM_cbb_t[0] = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
+        self.FM_cbb_t[0].place(x=210,y=35,anchor="nw",width=100)         
+        self.FM_cbb_t[0]["values"]= controller.user_demand_locations 
+
+        self.FM_button_add_t = ttk.Button(self.frame_main,text='Add',style='SgEC3.TButton',command=lambda:self.add_terminal_cbb(controller))   
+        self.FM_button_add_t.place(x=900,y=5,anchor="nw",width=80) 
+        self.FM_button_delete_t = ttk.Button(self.frame_main,text='Delete',style='SgEC3.TButton',command=lambda:self.delete_terminal_cbb(controller))   
+        self.FM_button_delete_t.place(x=900,y=35,anchor="nw",width=80) 
+
         #frame1   
         self.frame1 = ttk.LabelFrame(self.scrollable_frame, text='H2 Transport',style='SgEC.TLabelframe')
-        self.frame1.place(x=20,y=10,anchor="nw",width=900,height =300)
-        self.F1_lable1 = ttk.Label(self.frame1,text='Production Location',style='SgEC2.TLabel')    
-        self.F1_lable1.place(x=10,y=5,anchor="nw")    
+        self.frame1.place(x=20,y=510,anchor="nw",width=900,height =300)
+        self.F1_label1 = ttk.Label(self.frame1,text='Production Location',style='SgEC2.TLabel')    
+        self.F1_label1.place(x=10,y=5,anchor="nw")    
         self.FM_cbb_pg = ttk.Combobox(self.frame1,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
         self.FM_cbb_pg.place(x=10,y=35,anchor="nw",width=100)             
         self.FM_cbb_pg.bind("<<ComboboxSelected>>",lambda event:self.update_available_p_e(event,controller))    
@@ -2250,8 +2273,8 @@ class H2_Transport(ttk.Frame):
         self.F1_button1 = ttk.Button(self.frame1,text='Add',style='SgEC3.TButton',command=lambda:self.selected_transport_add(controller))   
         self.F1_button1.place(x=110,y=35,anchor="nw",width=50)     
         
-        self.F1_lable2 = ttk.Label(self.frame1,text='Demand Location',style='SgEC2.TLabel')    
-        self.F1_lable2.place(x=200,y=5,anchor="nw")    
+        self.F1_label2 = ttk.Label(self.frame1,text='Demand Location',style='SgEC2.TLabel')    
+        self.F1_label2.place(x=200,y=5,anchor="nw")    
         self.F1_cbb2 = ttk.Combobox(self.frame1,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
         self.F1_cbb2.place(x=200,y=35,anchor="nw",width=100)         
         self.F1_cbb2["values"]= controller.user_demand_locations                       
@@ -2339,23 +2362,23 @@ class H2_Transport(ttk.Frame):
  
         #frame2
         self.frame2 = misc.FrameTreeButton(self.scrollable_frame,width=300, height =300, text='Distance',search_c=lambda:self.search_default_dd(controller),import_c=lambda:self.import_file_dd(controller))
-        self.frame2.place(x=940,y=10,anchor="nw") 
+        self.frame2.place(x=940,y=510,anchor="nw") 
         self.F2_tree1=self.frame2.tree
         self.F2_tree1.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.F2_tree1,100,100,self.revise_dd,controller))                        
 
         #frame3
         self.frame3 = misc.FrameTreeButton(self.scrollable_frame,width=600, height =300, text='Techno-economic data of exporting terminal',search_c=lambda:self.search_default_et(controller),import_c=lambda:self.import_file_et(controller))
-        self.frame3.place(x=20,y=330,anchor="nw") 
+        self.frame3.place(x=20,y=830,anchor="nw") 
         self.F3_tree1=self.frame3.tree
 
         #frame4
         self.frame4 = misc.FrameTreeButton(self.scrollable_frame,width=600, height =300, text='Techno-economic data of importing terminal',search_c=lambda:self.search_default_it(controller),import_c=lambda:self.import_file_it(controller))
-        self.frame4.place(x=640,y=330,anchor="nw") 
+        self.frame4.place(x=640,y=830,anchor="nw") 
         self.F4_tree1=self.frame4.tree
 
         #frame5
         self.frame5 = misc.FrameTreeButton(self.scrollable_frame,width=1220, height =300, text='Transport Cost Breakdown')
-        self.frame5.place(x=20,y=650,anchor="nw") 
+        self.frame5.place(x=20,y=1150,anchor="nw") 
         self.F5_tree1 = self.frame5.tree
 
         self.F5_button1 = ttk.Button(self.frame5,text='Calculate',style='SgEC3.TButton',command=lambda:self.transport_calculate(controller))#    
@@ -2387,33 +2410,33 @@ class H2_Transport(ttk.Frame):
         self.F5_entry4.place(x=1125,y=5,anchor="se",width=50)    
 
         self.canvas_h2cost = tk.Canvas(self.scrollable_frame,bg='white')
-        self.canvas_h2cost.place(x=20,y=980,anchor="nw",width=1200, height =800)
+        self.canvas_h2cost.place(x=20,y=1480,anchor="nw",width=1200, height =800)
         self.canvas2_h2cost = tk.Canvas(self.scrollable_frame,bg='white')
-        self.canvas2_h2cost.place(x=20,y=1800,anchor="nw",width=1200, height =800)
+        self.canvas2_h2cost.place(x=20,y=2300,anchor="nw",width=1200, height =800)
 
         #frame10
         self.frame10 = misc.FrameTreeButton(self.scrollable_frame,width=600, height =300, text='Techno-economic data of terminal',search_c=lambda:self.search_default_terminal(controller),import_c=lambda:self.import_file_terminal(controller))
-        self.frame10.place(x=20,y=3000,anchor="nw") 
+        self.frame10.place(x=20,y=3100,anchor="nw") 
         self.F10_tree1=self.frame10.tree   
 
         #frame6
         self.frame6 = misc.FrameTreeButton(self.scrollable_frame,width=600, height =300, text='Techno-economic data of storage',style='SgEC.TLabelframe',search_c=lambda:self.search_default_storage(controller),import_c=lambda:self.import_file_storage(controller))
-        self.frame6.place(x=640,y=3000,anchor="nw") 
+        self.frame6.place(x=640,y=3100,anchor="nw") 
         self.F6_tree1=self.frame6.tree 
 
         #frame7
         self.frame7 = misc.FrameTreeButton(self.scrollable_frame,width=400, height =300, text='Transmission',search_c=lambda:self.search_default_trans(controller),import_c=lambda:self.import_file_trans(controller))
-        self.frame7.place(x=20,y=3320,anchor="nw") 
+        self.frame7.place(x=20,y=3420,anchor="nw") 
         self.F7_tree1=self.frame7.tree 
 
         #frame8
         self.frame8 = misc.FrameTreeButton(self.scrollable_frame,width=400, height =300, text='Distribution',search_c=lambda:self.search_default_dist(controller),import_c=lambda:self.import_file_dist(controller))
-        self.frame8.place(x=420,y=3320,anchor="nw") 
+        self.frame8.place(x=420,y=3420,anchor="nw") 
         self.F8_tree1=self.frame8.tree   
 
         #frame9
         self.frame9 = misc.FrameTreeButton(self.scrollable_frame,width=400, height =300, text='End Use',search_c=lambda:self.search_default_endu(controller),import_c=lambda:self.import_file_endu(controller))
-        self.frame9.place(x=820,y=3320,anchor="nw") 
+        self.frame9.place(x=820,y=3420,anchor="nw") 
         self.F9_tree1= self.frame9.tree  
 
         self.loading_from_project(controller)
@@ -2429,6 +2452,22 @@ class H2_Transport(ttk.Frame):
         #
         controller.update_steps_done()
         self.transport_calculate(controller)
+
+    def add_terminal_cbb(self,controller):
+        number = len(self.FM_label_t)
+        self.FM_label_t[number] = ttk.Label(self.frame_main,text='Terminal Location',style='SgEC2.TLabel')    
+        self.FM_label_t[number].place(x=10+200*(number+1),y=5,anchor="nw")    
+        self.FM_cbb_t[number] = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
+        self.FM_cbb_t[number].place(x=10+200*(number+1),y=35,anchor="nw",width=100)         
+        self.FM_cbb_t[number]["values"]= controller.user_locations 
+
+    
+    def delete_terminal_cbb(self,controller):
+        number = len(self.FM_label_t)
+        self.FM_cbb_t[number-1].destroy()
+        self.FM_label_t[number-1].destroy() 
+
+        del self.FM_label_t[number-1]        
 
     def select_all(self,controller,widget,widget_v):
         for index,_ in enumerate(widget_v):
