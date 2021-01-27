@@ -145,7 +145,7 @@ def export_gdx(controller,category=''):
     for item in controller.user_t_s:
         t.add_record(item)
         
-    #p,e,i,d using default, since users are not allowed to change
+    #p,e,i using default, since users are not allowed to change
     p = db.add_set("p", 1, "Producation technologies")
     for item in controller.default_p:
         p.add_record(item)
@@ -157,10 +157,6 @@ def export_gdx(controller,category=''):
     i = db.add_set("i", 1, "H2 forms")
     for item in controller.default_i:
         i.add_record(item)
-
-    d = db.add_set("d", 1, "H2 demand sectors")
-    for item in controller.default_d:
-        d.add_record(item)
     
     db.export("H2SCDataSet.gdx")
 
@@ -248,11 +244,10 @@ def export_gdx(controller,category=''):
 
     if category == 'H2DE':
 
-        h2de = db.add_parameter_dc("h2de", [g,d,t], "H2 demand")
-        for item in controller.user_h2de.index.tolist():
+        h2de = db.add_parameter_dc("h2de", [g,t], "H2 demand")
+        for location in controller.user_h2de.index.tolist():
             for time in controller.user_h2de.columns.tolist():
-                (location,sector) = tuple(item.split('_'))
-                h2de.add_record([location,sector,time]).value = float(controller.user_h2de.loc[item,time])
+                h2de.add_record([location,time]).value = float(controller.user_h2de.loc[location,time])
         
         db.export("H2SCDataH2DE.gdx")
 

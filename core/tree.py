@@ -38,54 +38,55 @@ def treeview_set_value(event,tv,first_col_width,col_width,controller_fun,control
     """
     Revise data by binding a Double Click with Tree. 
     Refresh display and Save input.
+    Not allowed to revise first column.
     """
-
     item = tv.selection()
     # item_text = tv.item(item, "values") # print(item_text)
     column= tv.identify_column(event.x)
     row = tv.identify_row(event.y) # row = item
-    value = tv.set(row, column)    # find the current value in the selected cell
-    row_name = tv.set(row,0)   #find row name
-    column_name = tv["columns"][int(column.strip('#'))-1] #find column name
-    # x, y, width, height = tv.bbox(row, column) # find location of selected cell
-    rn=(event.y-25)//25
-    cn=1+(event.x-first_col_width)//col_width+1 if event.x>first_col_width else 1 
-    c_style = custom.C_Style()
+    if column != '#1' and row != '':
+        value = tv.set(row, column)    # find the current value in the selected cell
+        row_name = tv.set(row,0)   #find row name
+        column_name = tv["columns"][int(column.strip('#'))-1] #find column name
+        # x, y, width, height = tv.bbox(row, column) # find location of selected cell
+        rn=(event.y-25)//25
+        cn=1+(event.x-first_col_width)//col_width+1 if event.x>first_col_width else 1 
+        c_style = custom.C_Style()
 
-    def saveedit(row,column):
-        entryvalue=entryedit.get()
-        try:
-            f = float(entryvalue)                
-        except ValueError:
-            win32api.MessageBox(0, "Please enter a value", "Warning",win32con.MB_ICONWARNING)                
-            return 1
-        tv.set(item, column=column, value=entryvalue)
-        _column = column.strip('#')
-        # controller_fun(controller,int(row),int(_column)-2,entryvalue)
-        controller_fun(controller,row_name,column_name,entryvalue)
-        entryedit.destroy()
-        # yesb.destroy()
-        # nob.destroy() 
-    def canceledit():
-        entryedit.destroy()
-        # yesb.destroy() 
-        # nob.destroy() 
+        def saveedit(row,column):
+            entryvalue=entryedit.get()
+            try:
+                f = float(entryvalue)                
+            except ValueError:
+                win32api.MessageBox(0, "Please enter a value", "Warning",win32con.MB_ICONWARNING)                
+                return 1
+            tv.set(item, column=column, value=entryvalue)
+            
+            # controller_fun(controller,int(row),int(_column)-2,entryvalue)
+            controller_fun(controller,row_name,column_name,entryvalue)
+            entryedit.destroy()
+            # yesb.destroy()
+            # nob.destroy() 
+        def canceledit():
+            entryedit.destroy()
+            # yesb.destroy() 
+            # nob.destroy() 
 
-    entryedit = ttk.Entry(tv,font=c_style.f3,justify='center') 
-    entryedit.place(x=first_col_width+(cn-2)*col_width if cn>1 else 0, y=25+rn*25,anchor="nw",width=col_width,height=25) # width=col_width-50  -50 for b and n button
+        entryedit = ttk.Entry(tv,font=c_style.f3,justify='center') 
+        entryedit.place(x=first_col_width+(cn-2)*col_width if cn>1 else 0, y=25+rn*25,anchor="nw",width=col_width,height=25) # width=col_width-50  -50 for b and n button
 
-    entryedit.insert(0, value) 
-    entryedit.bind('<FocusOut>', lambda event: canceledit())  #This c=one can not exist with b and n buttton
-    entryedit.bind('<Return>', lambda event: saveedit(row,column))  # validate with Enter
-    # yesb = ttk.Button(tv, text='Y',command=lambda :saveedit(row,column),style='SgEC2.TButton')#,style='SgEC1.TButton'
-    # nob = ttk.Button(tv, text='N', command=lambda :canceledit(),style='SgEC2.TButton')#,style='SgEC1.TButton'
-    # yesb.place(x=(cn-1)*col_width+first_col_width-25 if cn>1 else first_col_width-25, y=25+rn*25,anchor="ne",width=25,height=25)
-    # nob.place(x=(cn-1)*col_width+first_col_width if cn>1 else first_col_width, y=25+rn*25,anchor="ne",width=25,height=25)   
-    
-    return None
+        entryedit.insert(0, value) 
+        entryedit.bind('<FocusOut>', lambda event: canceledit())  #This c=one can not exist with b and n buttton
+        entryedit.bind('<Return>', lambda event: saveedit(row,column))  # validate with Enter
+        # yesb = ttk.Button(tv, text='Y',command=lambda :saveedit(row,column),style='SgEC2.TButton')#,style='SgEC1.TButton'
+        # nob = ttk.Button(tv, text='N', command=lambda :canceledit(),style='SgEC2.TButton')#,style='SgEC1.TButton'
+        # yesb.place(x=(cn-1)*col_width+first_col_width-25 if cn>1 else first_col_width-25, y=25+rn*25,anchor="ne",width=25,height=25)
+        # nob.place(x=(cn-1)*col_width+first_col_width if cn>1 else first_col_width, y=25+rn*25,anchor="ne",width=25,height=25)   
+        
+        return None
 
 
-def treeview_show(tv,data,first_col_width,col_width,selected=None,all=True):
+def treeview_show(tv,data,first_col_width,col_width,selected=None,all=True,sort_col=True):
     """
     Display data in treeview, with specific column widths.
     """
@@ -102,7 +103,13 @@ def treeview_show(tv,data,first_col_width,col_width,selected=None,all=True):
       
     for index,col in enumerate(tv_column):  
         tv.column(col,width=col_width if index>0 else first_col_width,anchor="center")
-        tv.heading(col,text=col, command=lambda _col=col: treeview_sort_column(tv, _col, False)) 
+        if sort_col ==True:
+            if index ==0:
+                tv.heading(col,text=col) 
+            else:
+                tv.heading(col,text=col, command=lambda _col=col: treeview_sort_column(tv, _col, False)) 
+        else:
+            tv.heading(col,text=col) 
     (m,n)=data.shape
     for j in range(m):
         values=[]        
