@@ -71,7 +71,7 @@ class AppGUI(tk.Tk):
         tk.Tk.__init__(self, *args, **kwargs)
         # w, h = tk.Tk.maxsize(self)
         # tk.Tk.geometry(self,"{}x{}".format(w, h))
-        tk.Tk.geometry(self,"1280x800+0+0") #1920x1080
+        tk.Tk.geometry(self,"1280x800+100+0") #1920x1080
         tk.Tk.title(self,'HEART')   #u'H\u2082ERO'
         tk.Tk.config(self,bg='white')
         tk.Tk.resizable(self,width=False, height=False)  
@@ -362,7 +362,6 @@ class AppGUI(tk.Tk):
         """
         For Frames to use, and update dashboard
         """
-
         self.steps_done = []
         if self.user_locations != [] and self.user_t != [] and 0 not in self.steps_done:
             self.steps_done.append(0)
@@ -370,7 +369,7 @@ class AppGUI(tk.Tk):
             self.steps_done.append(1)
         if self.user_demand != [] and 2 not in self.steps_done:
             self.steps_done.append(2)
-        if self.user_transport != [] and 3 not in self.steps_done:
+        if self.user_hsc != [] and 3 not in self.steps_done:
             self.steps_done.append(3)
         self.update_next()
         self.project_next.set('--> ' + self.next_step)
@@ -528,9 +527,7 @@ class AppGUI(tk.Tk):
         #default production technologies
         self.default_we = misc.read_csv(docs_dir_default_production + 'DefaultWE.csv')       
         self.default_h2p_tedp = misc.read_csv(docs_dir_default_production + 'DefaultH2P_TEDP.csv',method=3)
-        self.default_h2p_g= self.default_h2p_tedp.reset_index(drop=False)  
-        self.default_h2p_g= self.default_h2p_g.rename(columns={'production_energy_form':'location_production_energy_form'})
-        self.default_h2p_g= self.default_h2p_g.set_index('location_production_energy_form',drop=True)  # for loading
+        self.default_h2p_tedp_g= self.default_h2p_tedp.rename_axis('location_production_energy_form') # for loading
         self.default_h2p_crfp= misc.read_csv(docs_dir_default_production + 'DefaultH2P_CRFP.csv',method=3)
         self.default_h2p_efp= misc.read_csv(docs_dir_default_production + 'DefaultH2P_EFP.csv',method=3)
         #default demand, historical energy data, projection setting
@@ -538,55 +535,28 @@ class AppGUI(tk.Tk):
         self.default_h2de_c = misc.read_csv(docs_dir_default_demand + 'DefaultH2DE_C.csv') 
         self.default_his_energy = misc.read_csv(docs_dir_default_demand + 'DefaultHISEnergy.csv')  
         self.default_proj_set = misc.read_csv(docs_dir_default_demand + 'DefaultProjectSetting.csv')
-        self.default_proj_set_c = self.default_proj_set.reset_index(drop=False)  
-        self.default_proj_set_c = self.default_proj_set_c.rename(columns={'sector':'country_sector'})
-        self.default_proj_set_c = self.default_proj_set_c.set_index('country_sector',drop=True)  # for loading
+        self.default_proj_set_c = self.default_proj_set
+        self.default_proj_set_c = self.default_proj_set_c.rename_axis('country_sector') # for loading
 
         #default transport related data
+        self.default_terminalpath =  misc.read_csv(docs_dir_default_transport + 'DefaultTerminalPath.csv')
+        self.tp_dict = misc.i_ii_dict(self.default_terminalpath.index.tolist())
+        
         self.default_dd = misc.read_csv(docs_dir_default_transport + 'DefaultDD.csv',method=2)    
 
         self.default_delivery = misc.read_csv(docs_dir_default_transport + 'DefaultDelivery.csv')
         self.default_delivery_i = self.default_delivery.index.tolist()
 
-        self.default_trans = misc.read_csv(docs_dir_default_transport + 'DefaultTransmission.csv')
-        self.default_trans_i = self.default_trans.index.tolist()
-        self.default_dist = misc.read_csv(docs_dir_default_transport + 'DefaultDistribution.csv')
-        self.default_dist_i = self.default_dist.index.tolist()
-        self.default_pathway = misc.read_csv(docs_dir_default_transport + 'DefaultPathway.csv')
         self.default_path = misc.read_csv(docs_dir_default_transport + 'DefaultPath.csv')
-        self.default_endu=misc.read_csv(docs_dir_default_transport + 'DefaultEndU.csv') 
-        self.default_terminal=misc.read_csv(docs_dir_default_transport + 'DefaultTerminal.csv')
-        self.default_storage=misc.read_csv(docs_dir_default_transport + 'DefaultStorage.csv')
-        self.default_endu_i = np.unique(self.default_path.iloc[:,10].values)
-        
-        self.default_et = misc.read_csv(docs_dir_default_transport + 'DefaultET.csv')
-        self.default_it = misc.read_csv(docs_dir_default_transport + 'DefaultIT.csv')
+        self.default_end= misc.read_csv(docs_dir_default_transport + 'DefaultEnd.csv') 
+        self.default_end_i = list(np.unique(self.default_path.iloc[:,10].values))     
+        self.e_dict = misc.i_ii_dict(self.default_end.index.tolist())
 
-        self.default_et_c= self.default_et.reset_index(drop=False)  
-        self.default_et_c= self.default_et_c.rename(columns={'i':'ci'})
-        self.default_et_c= self.default_et_c.set_index('ci',drop=True)  # for loading        
-        self.default_it_c= self.default_it.reset_index(drop=False)  
-        self.default_it_c= self.default_it_c.rename(columns={'i':'ci'})
-        self.default_it_c= self.default_it_c.set_index('ci',drop=True)  # for loading     
-        
-        self.et_dict = {}
-        self.it_dict = {}
-        for i in self.default_trans_i:
-            temp = []
-            for j in self.default_et.index.tolist():
-                t = tuple(j.split('_'))
-                if i in t[-1]:
-                    temp.append(j)
-                    self.et_dict[i]= temp
-        
-        for i in self.default_trans_i:
-            temp2 = [] 
-            for j in self.default_it.index.tolist():
-                t = tuple(j.split('_'))
-                if i in t[0]:
-                    temp2.append(j)
-                    self.it_dict[i]= temp2
-       
+        self.default_terminal=misc.read_csv(docs_dir_default_transport + 'DefaultTerminal.csv')
+        self.default_terminal_g = self.default_terminal.rename_axis('location_form_form')
+        self.default_storage=misc.read_csv(docs_dir_default_transport + 'DefaultStorage.csv')
+        self.default_storage_g = self.default_storage.rename_axis('location_form')
+
     def create_user_data(self): 
         """
         Create/Load user data, named as user_X.
@@ -633,7 +603,7 @@ class AppGUI(tk.Tk):
     def h2_production_data(self):
         #user production technologies
         self.user_we =  misc.read_csv(self.user_dir_production + 'user_we.csv',default = self.default_we)
-        self.user_h2p_tedp =  misc.read_csv(self.user_dir_production + 'user_h2p_tedp.csv',default = self.default_h2p_g)
+        self.user_h2p_tedp =  misc.read_csv(self.user_dir_production + 'user_h2p_tedp.csv',default = self.default_h2p_tedp_g)
         self.user_h2p_crfp =  misc.read_csv(self.user_dir_production + 'user_h2p_crfp.csv',default = self.default_h2p_crfp)    
         self.user_h2p_efp = misc.read_csv(self.user_dir_production + 'user_h2p_efp.csv',default = self.default_h2p_efp)
 
@@ -645,10 +615,7 @@ class AppGUI(tk.Tk):
         self.user_production_cost.set_index('location_production_energy_form',inplace=True)
         self.user_production_cost_2 = pd.DataFrame(columns=['location_production_energy_form','CAPEX','FXOPEX','VAOPEX','CARBONT','CARBOND','H2COST'])
         self.user_production_cost_2.set_index('location_production_energy_form',inplace=True)   
-        gpei = pd.DataFrame(columns=['location_production_energy_form'])
-        gpei.set_index('location_production_energy_form',inplace=True)   
-        self.user_gpei = misc.read_csv(self.user_dir_production + 'user_gpei.csv',default = gpei)
-
+        
     def h2_demand_data(self):    
         #user demand
         self.user_h2de = misc.read_csv(self.user_dir_demand + 'user_h2de.csv',default = self.default_h2de) # only selected 
@@ -659,39 +626,28 @@ class AppGUI(tk.Tk):
         self.user_demand = self.user_h2de.index.tolist()
         self.user_demand_locations = []
 
-        gd = pd.DataFrame(columns=['location'])
-        gd.set_index('location',inplace=True)   
-        self.user_gd = misc.read_csv(self.user_dir_demand + 'user_gd.csv',default = gd)
-
     def h2_transport_data(self):   
         #user transport 
-        self.user_it = misc.read_csv(self.user_dir_transport + 'user_it.csv',default = self.default_it_c)    
-        self.user_et = misc.read_csv(self.user_dir_transport + 'user_et.csv',default = self.default_et_c)    
 
         self.user_dd = misc.read_csv(self.user_dir_transport + 'user_dd.csv',default = self.default_dd)    
-        
-        self.user_path = misc.read_csv(self.user_dir_transport + 'user_path.csv',default = self.default_path)    
-        self.user_path_iii = self.user_path.index.tolist()
 
         self.user_delivery = misc.read_csv(self.user_dir_transport + 'user_delivery.csv',default = self.default_delivery) 
         self.user_delivery_i = self.user_delivery.index.tolist()
 
-        self.user_trans = misc.read_csv(self.user_dir_transport + 'user_trans.csv',default = self.default_trans) 
-        self.user_trans_i = self.user_trans.index.tolist()
-        self.user_dist = misc.read_csv(self.user_dir_transport + 'user_dist.csv',default = self.default_dist) 
-        self.user_dist_i = self.user_dist.index.tolist()
-        self.user_endu= misc.read_csv(self.user_dir_transport + 'user_endu.csv',default = self.default_endu) 
-        self.user_endu_i_ii = self.user_endu.index.tolist()
-        self.user_terminal= misc.read_csv(self.user_dir_transport + 'user_terminal.csv',default = self.default_terminal)  
-        self.user_terminal_i_ii = self.user_terminal.index.tolist()
-        self.user_storage = misc.read_csv(self.user_dir_transport + 'user_storage.csv',default = self.default_storage) 
-        self.user_storage_i = self.user_storage.index.tolist()
+        self.user_end= misc.read_csv(self.user_dir_transport + 'user_end.csv',default = self.default_end) 
+        self.user_geii = self.user_end.index.tolist()
+        self.user_terminal= misc.read_csv(self.user_dir_transport + 'user_terminal.csv',default = self.default_terminal_g)  
+        self.user_gtii = self.user_terminal.index.tolist()
+        self.user_storage = misc.read_csv(self.user_dir_transport + 'user_storage.csv',default = self.default_storage_g) 
+        self.user_gsi = self.user_storage.index.tolist()
 
-        default1 = pd.DataFrame(columns=['pathway','Production','ExportT','Transmission','ImportT','Distribution','EndUser','Production1','ExportT1','Transmission1','ImportT1','Distribution1','EndUser1'])
-        default1.set_index('pathway',inplace=True)
-        self.user_transport_cost = misc.read_csv(self.user_dir_transport + 'user_h2transportcost.csv',default = default1) 
-        self.user_transport = self.user_transport_cost.index.tolist()
+        default1 = pd.DataFrame(columns=['HSC','Production','ExportT','Transmission','ImportT','Distribution','EndUser','Production1','ExportT1','Transmission1','ImportT1','Distribution1','EndUser1'])
+        default1.set_index('HSC',inplace=True)
+        self.user_hsc_cost = misc.read_csv(self.user_dir_transport + 'user_hsc_cos.csv',default = default1) 
+        # self.user_hsc = self.user_hsc_cost.index.tolist()
 
+        self.user_hsc = misc.read_csv(self.user_dir_transport + 'user_usc.csv',default=default1).index.tolist() 
+        
     def optimization_data(self):
         pass
 
@@ -1498,7 +1454,7 @@ class H2_Production(ttk.Frame):
         self.loading_from_project(controller)
 
     def loading_from_project(self,controller):
-        tree.treeview_show(self.FM_tree_gpei,controller.user_gpei,400,100)
+        tree.treeview_show(self.FM_tree_gpei,misc.list_to_df(controller.user_production,'location_production_energy_form'),400,100)
         #update
         # self.search_default_h2p_tedp(controller)                            
         self.update_production_location(controller)
@@ -1561,10 +1517,7 @@ class H2_Production(ttk.Frame):
         # self.FM_cbb_form.delete(0, "end") 
         ## readonly cannot be deleted
         controller.user_production.append(self.current_gpei)          
-        newpd = pd.DataFrame({'location_production_energy_form':[self.current_gpei]})
-        newpd.set_index('location_production_energy_form',inplace=True)   
-        controller.user_gpei = controller.user_gpei.append(newpd)
-        tree.treeview_show(self.FM_tree_gpei,controller.user_gpei,400,100)
+        tree.treeview_show(self.FM_tree_gpei,misc.list_to_df(controller.user_production,'location_production_energy_form'),400,100)
         #update
         self.search_default_h2p_tedp(controller)                            
         self.update_production_location(controller)
@@ -1585,9 +1538,7 @@ class H2_Production(ttk.Frame):
         selected.reverse()
         for i in selected:
             controller.user_production.pop(i)
-        to_drop =list(set(controller.user_gpei.index.tolist()).difference(set(controller.user_production)))
-        controller.user_gpei= controller.user_gpei.drop(index=to_drop)
-        tree.treeview_show(self.FM_tree_gpei,controller.user_gpei,400,100)
+        tree.treeview_show(self.FM_tree_gpei,misc.list_to_df(controller.user_production,'location_production_energy_form'),400,100)
         #update
         self.search_default_h2p_tedp(controller)                            
         self.update_production_location(controller)
@@ -1605,8 +1556,7 @@ class H2_Production(ttk.Frame):
     
     def user_production_clear(self,controller):
         controller.user_production = []
-        controller.user_gpei= controller.user_gpei.drop(index=controller.user_gpei.index)
-        tree.treeview_show(self.FM_tree_gpei,controller.user_gpei,400,100)
+        tree.treeview_show(self.FM_tree_gpei,controller.user_production,'location_production_energy_form',400,100)
         #update
         self.search_default_h2p_tedp(controller)                            
         self.update_production_location(controller)
@@ -1681,7 +1631,6 @@ class H2_Production(ttk.Frame):
         pei = p + '_' + e + '_' + i
         ge= g + '_' + e
         # c,p,e,pe,ce = misc.split_cpe(cpe)
-        # print(c,pe,ce)
         coef = controller.user_h2p_tedp.loc[gpei,['capex','fxopex','feed','power','eco2','cco2','minc','maxc','lt','sf','mincf','maxcf']]
 
         energyp = controller.user_energyp_all.loc[ge,year]
@@ -1777,7 +1726,6 @@ class H2_Production(ttk.Frame):
     def save_to_csv(self,controller):
         controller.user_h2p_efp.to_csv(controller.user_dir_production+'user_h2p_efp.csv')
         controller.user_h2p_crfp.to_csv(controller.user_dir_production+'user_h2p_crfp.csv')
-        controller.user_gpei.to_csv(controller.user_dir_production+'user_gpei.csv')
         controller.user_h2p_tedp.to_csv(controller.user_dir_production+'user_h2p_tedp.csv')
 
     def update_production_location_pages(self,controller): #update information to other pages
@@ -1985,21 +1933,16 @@ class H2_Demand(ttk.Frame):
             new.set_index('location',inplace=True)   
             new = new.append(pd.Series(name=location))
             new.loc[location]=0
-            if location in controller.user_h2de.index.tolist():
+            if location in controller.user_demand:
                 controller.user_h2de = controller.user_h2de.drop(location,axis=0)
-                controller.user_gd = controller.user_gd.drop(location,axis=0)
+            else:
+                controller.user_demand.append(location)
             for item in items:
                 if self.current_per.loc[item,location] !=0:
                     new.loc[location] = new.loc[location].values + controller.user_h2de_c_all.loc[item].values * self.current_per.loc[item,location]
             controller.user_h2de = controller.user_h2de.append(new,ignore_index=False)
-  
-            newpd = pd.DataFrame({'location':[location]})
-            newpd.set_index('location',inplace=True)   
-            controller.user_gd = controller.user_gd.append(newpd)
-        
+      
         controller.user_h2de = controller.user_h2de.round(2)
-        controller.user_demand = controller.user_gd.index.tolist()
-        
         #update
         self.refresh_tables(controller)
         self.save_to_csv(controller)
@@ -2015,9 +1958,6 @@ class H2_Demand(ttk.Frame):
         for i in selected:
             controller.user_h2de = controller.user_h2de.drop(controller.user_demand[i],axis=0)
             controller.user_demand.pop(i)
-        to_drop =list(set(controller.user_gd.index.tolist()).difference(set(controller.user_demand)))
-        controller.user_gd= controller.user_gd.drop(index=to_drop)
-
         #update
         self.refresh_tables(controller)
         self.save_to_csv(controller)
@@ -2027,11 +1967,9 @@ class H2_Demand(ttk.Frame):
         # update page
         self.update_demand_locations_pages(controller)
 
-    def user_demand_clear(self,controller):       
-        controller.user_gd = controller.user_gd.drop(controller.user_gd.index,axis=0)        
+    def user_demand_clear(self,controller):         
         controller.user_h2de = controller.user_h2de.drop(controller.user_h2de.index,axis=0)
-        controller.user_demand = controller.user_gd.index.tolist()   
-
+        controller.user_demand = []
         #update
         self.refresh_tables(controller)
         self.save_to_csv(controller)        
@@ -2210,11 +2148,10 @@ class H2_Demand(ttk.Frame):
         #         controller.user_demand_locations.append(g)
 
     def refresh_tables(self,controller,selected=None):
-        tree.treeview_show(self.FM_tree_gd,controller.user_gd,200,100)  
+        tree.treeview_show(self.FM_tree_gd,misc.list_to_df(controller.user_demand,'location'),200,100)  
         tree.treeview_show(self.FGD_tree,controller.user_h2de,200,100)
         
     def save_to_csv(self,controller):
-        controller.user_gd.to_csv(controller.user_dir_demand+'user_gd.csv')        
         controller.user_h2de.to_csv(controller.user_dir_demand+'user_h2de.csv')        
 
     def update_demand_locations_pages(self,controller):
@@ -2250,6 +2187,9 @@ class H2_Transport(ttk.Frame):
         self.FM_cbb_pg = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
         self.FM_cbb_pg.place(x=10,y=35,anchor="nw",width=100)        
         self.FM_cbb_pg["values"]= controller.user_production_locations 
+        self.FM_cbb_pg.bind("<<ComboboxSelected>>",lambda event:self.update_after_pg(controller))    
+        # self.FM_cbb_p = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
+        # self.FM_cbb_p.place(x=10,y=65,anchor="nw",width=100)  
         self.FM_cbb_pi = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
         self.FM_cbb_pi.place(x=10+100+10,y=60,anchor="nw",width=80)        
         self.FM_cbb_pi["values"]= ['CH20P']
@@ -2265,12 +2205,13 @@ class H2_Transport(ttk.Frame):
         self.FM_label_tg[0].place(x=210,y=5,anchor="nw")    
         self.FM_cbb_tg[0] = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
         self.FM_cbb_tg[0].place(x=210,y=35,anchor="nw",width=100)         
-        self.FM_cbb_tg[0]["values"]= controller.user_demand_locations 
+        self.FM_cbb_tg[0]["values"]= controller.user_locations 
         self.FM_cbb_ti[0] = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
         self.FM_cbb_ti[0].place(x=210+100+10,y=60,anchor="nw",width=80)        
-        self.FM_cbb_ti[0]["values"]= controller.default_trans_i
+        self.FM_cbb_ti[0]["values"]= controller.default_delivery_i
+        self.FM_cbb_ti[0].bind("<<ComboboxSelected>>",lambda event:self.update_after_ti(controller,0))
         self.FM_entry_dtt_var[0] = tk.StringVar()
-        self.FM_entry_dtt_var[0].set('km')
+        self.FM_entry_dtt_var[0].set('1000 km')
         self.FM_entry_dtt[0] = ttk.Entry(self.frame_main,textvariable=self.FM_entry_dtt_var[0],font=self.c_style.f3,justify=tk.RIGHT)      
         self.FM_entry_dtt[0].place(x=210+100+10,y=15,anchor="nw",width=80) 
 
@@ -2280,11 +2221,11 @@ class H2_Transport(ttk.Frame):
         self.FM_label_dg = ttk.Label(self.frame_main,text='Demand',style='SgEC2.TLabel')    
         self.FM_label_dg.place(x=1010,y=5,anchor="nw")    
         self.FM_cbb_dg = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
-        self.FM_cbb_dg.place(x=1010,y=35,anchor="nw",width=100)         
+        self.FM_cbb_dg.place(x=1010,y=35,anchor="nw",width=100) #,height=30        
         self.FM_cbb_dg["values"]= controller.user_demand_locations 
         self.FM_cbb_di = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
         self.FM_cbb_di.place(x=1010+100+10,y=60,anchor="nw",width=80)        
-        self.FM_cbb_di["values"]= controller.default_endu_i
+        self.FM_cbb_di["values"]= controller.default_end_i
         self.FM_line_dg = self.FM_canvas.create_line(1110,50,1150,50,1150,60,arrow=tk.LAST,width=3)
 
         self.FM_button_add_t = ttk.Button(self.frame_main,text='Add Terminal',style='SgEC3.TButton',command=lambda:self.add_terminal_cbb(controller))   
@@ -2292,11 +2233,11 @@ class H2_Transport(ttk.Frame):
         self.FM_button_delete_t = ttk.Button(self.frame_main,text='Delete Terminal',style='SgEC3.TButton',command=lambda:self.delete_terminal_cbb(controller))   
         self.FM_button_delete_t.place(x=450,y=100,anchor="nw",width=120) 
 
-        self.FM_button_add_sc = ttk.Button(self.frame_main,text='Add HSC',style='SgEC3.TButton',command=lambda:self.add_terminal_cbb(controller))   
+        self.FM_button_add_sc = ttk.Button(self.frame_main,text='Add HSC',style='SgEC3.TButton',command=lambda:self.user_hsc_add(controller))   
         self.FM_button_add_sc.place(x=650,y=100,anchor="nw",width=100) 
-        self.FM_button_delete_sc = ttk.Button(self.frame_main,text='Delete HSC',style='SgEC3.TButton',command=lambda:self.delete_terminal_cbb(controller))   
+        self.FM_button_delete_sc = ttk.Button(self.frame_main,text='Delete HSC',style='SgEC3.TButton',command=lambda:self.user_hsc_delete(controller))   
         self.FM_button_delete_sc.place(x=780,y=100,anchor="nw",width=100) 
-        self.FM_button_clear_sc = ttk.Button(self.frame_main,text='Delete All',style='SgEC3.TButton',command=lambda:self.delete_terminal_cbb(controller))   
+        self.FM_button_clear_sc = ttk.Button(self.frame_main,text='Delete All',style='SgEC3.TButton',command=lambda:self.user_hsc_clear(controller))   
         self.FM_button_clear_sc.place(x=900,y=100,anchor="nw",width=100) 
 
 
@@ -2322,129 +2263,6 @@ class H2_Transport(ttk.Frame):
         self.FM_FTED_scrollbar.pack(side="right", fill="y")
         self.FM_FTED_frame = ttk.Frame(self.FM_FTED_scrollable_frame,style='SgEC.TFrame')
         self.FM_FTED_frame.place(x=0,y=0,anchor="nw",width=580, height =800) 
-
-        # self.labels = {}
-        # self.entry = {}
-        # self.entry_var = {}
-        # self.terms= {'ref':'Reference capacity, TPD',
-        # 'capex':'Captial cost for reference capacity, Million $',
-        # 'sf':'Scalling factor of capital cost',
-        # 'fxopex':'Fixed operating cost factor (of capital cost)',
-        # 'feed':'Feedstock consumption, kWh/kg H2',
-        # 'power':'Power consumption, kWh/kg H2',
-        # 'eco2':'Emitted CO2, kg CO2/kg H2',
-        # 'cco2':'Capttured CO2, kg CO2/kg H2',
-        # 'lt':'Plant lifetime, year',
-        # 'minc':'Minimum capacity, TPD',
-        # 'maxc':'Maximum capacity, TPD',
-        # 'mincf':'Minimum operating capacity factor',
-        # 'maxcf':'Minimum operating capacity factor'
-        # }
-
-        # i = 0
-        # for term in self.terms:
-        #     name = self.terms[term] + ' (' +  term  +')'
-        #     label = ttk.Label(self.FM_FTED_frame,text=name,style='SgEC2.TLabel')  
-        #     label.place(x=10,y=5 + i*30,anchor="nw")    
-
-        #     var = tk.StringVar()
-        #     entry = ttk.Entry(self.FM_FTED_frame,textvariable=var,font=self.c_style.f3, width=10)      
-        #     entry.place(x=650,y=5 + i*30,anchor="nw") 
-        #     i = i + 1
-        #     # entry.bind('<Return>', lambda event,term=term:self.revise_h2p_tedp_current(controller,term))    
-        #     self.labels[term] = label
-        #     self.entry[term] = entry 
-        #     self.entry_var[term] = var
-        
-
-
-
-
-        #frame1   
-        self.frame1 = ttk.LabelFrame(self.scrollable_frame, text='H2 Transport',style='SgEC.TLabelframe')
-        self.frame1.place(x=20,y=510,anchor="nw",width=900,height =300)
-        self.F1_label1 = ttk.Label(self.frame1,text='Production',style='SgEC2.TLabel')    
-        self.F1_label1.place(x=10,y=5,anchor="nw")    
-        self.FM_cbb_pg = ttk.Combobox(self.frame1,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
-        self.FM_cbb_pg.place(x=10,y=35,anchor="nw",width=100)             
-        self.FM_cbb_pg.bind("<<ComboboxSelected>>",lambda event:self.update_available_p_e(event,controller))    
-        self.FM_cbb_pg["values"]= controller.user_production_locations        
-        self.F1_button1 = ttk.Button(self.frame1,text='Add',style='SgEC3.TButton',command=lambda:self.selected_transport_add(controller))   
-        self.F1_button1.place(x=110,y=35,anchor="nw",width=50)     
-        
-        self.F1_label2 = ttk.Label(self.frame1,text='Demand',style='SgEC2.TLabel')    
-        self.F1_label2.place(x=200,y=5,anchor="nw")    
-        self.F1_cbb2 = ttk.Combobox(self.frame1,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
-        self.F1_cbb2.place(x=200,y=35,anchor="nw",width=100)         
-        self.F1_cbb2["values"]= controller.user_demand_locations                       
-        self.F1_button2 = ttk.Button(self.frame1,text='Add',style='SgEC3.TButton',command=lambda:self.selected_transport_add(controller))   
-        self.F1_button2.place(x=300,y=35,anchor="nw",width=50)     
-
-        self.F1_cbb3 = ttk.Combobox(self.frame1,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
-        self.F1_cbb3.place(x=10,y=80,anchor="nw",width=150)  
-
-        self.selected_transport_cb = {}
-        self.selected_transport_cb_b = {}
-        self.selected_transport_cb_v = {}
-        self.selected_transport_f = {}
-        self.selected_export_t = []
-        self.selected_import_t = []
-
-        #frame1_1             
-        self.frame1_1 = ttk.LabelFrame(self.frame1, text='Transmission',style='SgEC.TLabelframe')
-        self.frame1_1.place(x=370,y=10,anchor="nw",width=170, height=100)
-        self.F1_1_check_b = []
-        self.F1_1_check = []
-        for i in range(len(controller.default_trans_i)):
-            self.F1_1_check_b.append(i)
-            self.F1_1_check.append(i)       
-            self.F1_1_check_b[i] = tk.IntVar()
-            self.F1_1_check_b[i].set(1)
-            self.F1_1_check[i] = ttk.Checkbutton(self.frame1_1, text=controller.default_trans_i[i], variable=self.F1_1_check_b[i],style='SgEC.TCheckbutton')            
-            self.F1_1_check[i].grid(column=i%2, row=i//2, sticky=tk.W)       
-
-        #frame1_3             
-        self.frame1_3 = ttk.LabelFrame(self.frame1, text='Distribution',style='SgEC.TLabelframe')
-        self.frame1_3.place(x=540,y=10,anchor="nw",width=170, height=100)
-        self.F1_3_check_b = []
-        self.F1_3_check = []
-        for i in range(len(controller.default_dist_i)):
-            self.F1_3_check_b.append(i)
-            self.F1_3_check.append(i)       
-            self.F1_3_check_b[i] = tk.IntVar()
-            self.F1_3_check_b[i].set(1)
-            self.F1_3_check[i] = ttk.Checkbutton(self.frame1_3, text=controller.default_dist_i[i], variable=self.F1_3_check_b[i],style='SgEC.TCheckbutton')            
-            self.F1_3_check[i].grid(column=i%2, row=i//2, sticky=tk.W)       
-
-
-        #frame1_4             
-        self.frame1_4 = ttk.LabelFrame(self.frame1, text='Application',style='SgEC.TLabelframe')
-        self.frame1_4.place(x=710,y=10,anchor="nw",width=170, height=100)
-        self.F1_4_check_b = []
-        self.F1_4_check = []
-        for i in range(len(controller.default_endu_i)):
-            self.F1_4_check_b.append(i)
-            self.F1_4_check.append(i)       
-            self.F1_4_check_b[i] = tk.IntVar()
-            self.F1_4_check_b[i].set(1)
-            self.F1_4_check[i] = ttk.Checkbutton(self.frame1_4, text=controller.default_endu_i[i], variable=self.F1_4_check_b[i],style='SgEC.TCheckbutton')            
-            self.F1_4_check[i].grid(column=i%2, row=i//2, sticky=tk.W)       
-
-        #frame distance 
-        self.frame_distance = misc.FrameTreeButton(self.scrollable_frame,width=300, height =300, text='Distance',import_c=lambda:self.import_file_dd(controller))
-        self.frame_distance.place(x=940,y=510,anchor="nw") 
-        self.FD_tree = self.frame_distance.tree
-        self.FD_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.FD_tree,100,100,self.revise_dd,controller))                        
-
-        #frame3
-        self.frame3 = misc.FrameTreeButton(self.scrollable_frame,width=600, height =300, text='Techno-economic data of exporting terminal',search_c=lambda:self.search_default_et(controller),import_c=lambda:self.import_file_et(controller))
-        self.frame3.place(x=20,y=830,anchor="nw") 
-        self.F3_tree1=self.frame3.tree
-
-        #frame4
-        self.frame4 = misc.FrameTreeButton(self.scrollable_frame,width=600, height =300, text='Techno-economic data of importing terminal',search_c=lambda:self.search_default_it(controller),import_c=lambda:self.import_file_it(controller))
-        self.frame4.place(x=640,y=830,anchor="nw") 
-        self.F4_tree1=self.frame4.tree
 
         #frame5
         self.frame5 = misc.FrameTreeButton(self.scrollable_frame,width=1220, height =300, text='Transport Cost Breakdown')
@@ -2481,42 +2299,142 @@ class H2_Transport(ttk.Frame):
 
         self.canvas_h2cost = tk.Canvas(self.scrollable_frame,bg='white')
         self.canvas_h2cost.place(x=20,y=1480,anchor="nw",width=1200, height =800)
-        self.canvas2_h2cost = tk.Canvas(self.scrollable_frame,bg='white')
-        self.canvas2_h2cost.place(x=20,y=2300,anchor="nw",width=1200, height =800)
+        # self.canvas2_h2cost = tk.Canvas(self.scrollable_frame,bg='white')
+        # self.canvas2_h2cost.place(x=20,y=2300,anchor="nw",width=1200, height =800)
+
+        #frame distance 
+        self.frame_distance = misc.FrameTreeButton(self.scrollable_frame,width=300, height =300, text='Distance',import_c=lambda:self.import_file_dd(controller))
+        self.frame_distance.place(x=940,y=2810,anchor="nw") 
+        self.FDD_tree = self.frame_distance.tree
+        self.FDD_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.FDD_tree,100,100,self.revise_dd,controller))                        
 
         #frame terminal
         self.frame_terminal = misc.FrameTreeButton(self.scrollable_frame,width=600, height =300, text='Techno-economic data of terminal',import_c=lambda:self.import_file_terminal(controller))
-        self.frame_terminal.place(x=20,y=3100,anchor="nw") 
+        self.frame_terminal.place(x=20,y=530,anchor="nw") 
         self.FT_tree=self.frame_terminal.tree   
+        self.FT_tree.bind('<<TreeviewSelect>>',lambda event:self.tree_selected(self.FT_tree,controller.user_terminal,'terminal',controller))    
 
         #frame storage
         self.frame_storage = misc.FrameTreeButton(self.scrollable_frame,width=600, height =300, text='Techno-economic data of storage',style='SgEC.TLabelframe',import_c=lambda:self.import_file_storage(controller))
-        self.frame_storage.place(x=640,y=3100,anchor="nw") 
+        self.frame_storage.place(x=640,y=530,anchor="nw") 
         self.FS_tree=self.frame_storage.tree 
+        self.FS_tree.bind('<<TreeviewSelect>>',lambda event:self.tree_selected(self.FS_tree,controller.user_storage,'storage',controller))    
 
         #frame delivery
         self.frame_delivery = misc.FrameTreeButton(self.scrollable_frame,width=600, height =300, text='Delivery',import_c=lambda:self.import_file_delivery(controller))
-        self.frame_delivery.place(x=20,y=3420,anchor="nw") 
+        self.frame_delivery.place(x=20,y=850,anchor="nw") 
         self.FD_tree=self.frame_delivery.tree 
+        self.FD_tree.bind('<<TreeviewSelect>>',lambda event:self.tree_selected(self.FD_tree,controller.user_delivery,'delivery',controller))    
 
         #frame end node
-        self.frame_endnode = misc.FrameTreeButton(self.scrollable_frame,width=600, height =300, text='End Node',import_c=lambda:self.import_file_endu(controller))
-        self.frame_endnode.place(x=640,y=3420,anchor="nw") 
+        self.frame_endnode = misc.FrameTreeButton(self.scrollable_frame,width=600, height =300, text='End Node',import_c=lambda:self.import_file_end(controller))
+        self.frame_endnode.place(x=640,y=850,anchor="nw") 
         self.FEN_tree = self.frame_endnode.tree  
+        self.FEN_tree.bind('<<TreeviewSelect>>',lambda event:self.tree_selected(self.FEN_tree,controller.user_end,'end',controller))    
+
+
+        self.terminal_terms= {
+            'ref':'Reference capacity, TPD',
+            'capex':'Capital cost, M$',
+            'sf':'Scaling factor',
+        }
+        self.storage_terms = {
+            'ref':'Reference capacity, TPD',
+            'capex':'Capital cost, M$',
+            'sf':'Scaling factor',
+        }
+        self.delivery_terms = {
+            'bog':'Boil-off gas',
+            'ul':'Unloading loss',
+            'sfc':'Specific cost',
+        }
+        self.end_terms = {
+            'sfc':'Specific cost',
+            'power':'Power consumption',
+            'loss':'Loss',            
+        }  
+        self.terms = {
+        'terminal':self.terminal_terms,
+        'storage':self.storage_terms,
+        'delivery':self.delivery_terms,
+        'end':self.end_terms    
+        }
+        self.terminal_entry= {}
+        self.storage_entry = {}
+        self.delivery_entry = {}
+        self.end_entry = {}  
+        self.entry = {
+        'terminal':self.terminal_entry,
+        'storage':self.storage_entry,
+        'delivery':self.delivery_entry,
+        'end':self.end_entry       
+        }   
+        self.terminal_entry_var= {}
+        self.storage_entry_var = {}
+        self.delivery_entry_var = {}
+        self.end_entry_var = {}  
+        self.entry_var = {
+        'terminal':self.terminal_entry_var,
+        'storage':self.storage_entry_var,
+        'delivery':self.delivery_entry_var,
+        'end':self.end_entry_var       
+        }   
+        self.terminal_labels= {}
+        self.storage_labels = {}
+        self.delivery_labels = {}
+        self.end_labels = {}
+        self.labels= {
+        'terminal':self.terminal_labels,
+        'storage':self.storage_labels,
+        'delivery':self.delivery_labels,
+        'end':self.end_labels       
+        }   
+        self.current_which = ''
 
         self.loading_from_project(controller)
 
     def loading_from_project(self,controller):
-        for item in controller.user_transport:
-            self.create_frame_cb(item,controller)
         #update
         self.update_terminal_storage_etc(controller)
-        self.update_terminal_et_it(controller)
-        #update
-        self.search_default_dd(controller)
-        #
+        # update
+        self.refresh_tables(controller)
+        self.save_to_csv(controller)
         controller.update_steps_done()
-        self.transport_calculate(controller)
+        # self.transport_calculate(controller)
+
+    def update_after_pg(self,controller):
+        self.FM_cbb_pi.current(0)
+        self.FM_cbb_tg[0].set(self.FM_cbb_pg.get())
+        try:
+            self.FM_cbb_ti[0]['values'] = controller.tp_dict[self.FM_cbb_pi.get()]
+        except KeyError:
+            self.FM_cbb_ti[0]['values'] = ''
+        # self.available_p_e = []
+        # p_country = self.FM_cbb_pg.get()
+        # for item in controller.user_production:
+        #     if p_country in item:
+        #         item = item.split('_')
+        #         item2 = item[1] + '_' + item[2]  
+        #         self.available_p_e.append(item2)          
+        # self.F1_cbb3['values']=self.available_p_e
+
+    def update_after_tg(self,controller,i):
+        for m in range(i):
+            if self.FM_cbb_tg[m].get() == self.FM_cbb_tg[i].get():
+                messagebox.showinfo('Warning','Please choose differnt terminals!')
+                return                   
+
+    def update_after_ti(self,controller,i):
+        if i+1 in self.FM_cbb_ti: 
+            try:
+                self.FM_cbb_ti[i+1]['values'] = controller.tp_dict[self.FM_cbb_ti[i].get()]
+            except KeyError:
+                self.FM_cbb_ti[i+1]['values'] = ''
+        else:
+            try:
+                self.FM_cbb_di['values'] = controller.e_dict[self.FM_cbb_ti[i].get()]
+            except KeyError:
+                self.FM_cbb_di['values'] = ''
 
     def add_terminal_cbb(self,controller):
         if 1 not in self.FM_label_tg:
@@ -2532,14 +2450,18 @@ class H2_Transport(ttk.Frame):
         self.FM_label_tg[number].place(x=10+200*(number+1),y=5,anchor="nw")    
         self.FM_cbb_tg[number] = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
         self.FM_cbb_tg[number].place(x=10+200*(number+1),y=35,anchor="nw",width=100)         
-        self.FM_cbb_tg[number]["values"]= controller.user_locations 
+        self.FM_cbb_tg[number]["values"]= controller.user_locations
+        self.FM_cbb_tg[number].bind("<<ComboboxSelected>>",lambda event:self.update_after_tg(controller,number)) 
         self.FM_cbb_ti[number] = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
         self.FM_cbb_ti[number].place(x=10+200*(number+1)+100+10,y=60,anchor="nw",width=80)        
-        self.FM_cbb_ti[number]["values"]= controller.default_trans_i
+        self.FM_cbb_ti[number]["values"]= controller.default_delivery_i
+        self.FM_cbb_ti[number].bind("<<ComboboxSelected>>",lambda event:self.update_after_ti(controller,number))
         self.FM_entry_dtt_var[number] = tk.StringVar()
-        self.FM_entry_dtt_var[number].set('km')
+        self.FM_entry_dtt_var[number].set('1000 km')
         self.FM_entry_dtt[number] = ttk.Entry(self.frame_main,textvariable=self.FM_entry_dtt_var[number],font=self.c_style.f3,justify=tk.RIGHT)      
         self.FM_entry_dtt[number].place(x=10+200*(number+1)+100+10,y=15,anchor="nw",width=80) 
+
+        self.update_after_ti(controller,number-1)
 
     def delete_terminal_cbb(self,controller):
         if 3 in self.FM_label_tg:
@@ -2555,249 +2477,228 @@ class H2_Transport(ttk.Frame):
         self.FM_label_tg[number].destroy() 
         self.FM_cbb_ti[number].destroy()
         self.FM_entry_dtt[number].destroy()
-        # self.FM_canvas.delete(self.FM_line_tg[number-1])
         del self.FM_label_tg[number]    
         del self.FM_cbb_tg[number]
         del self.FM_cbb_ti[number]
         del self.FM_entry_dtt[number]
         del self.FM_entry_dtt_var[number]
 
-    def select_all(self,controller,widget,widget_v):
-        for index,_ in enumerate(widget_v):
-            if widget_v[index].get() == 1:
-                widget[index].state(['!selected'])
-                widget_v[index].set(0)   
-            else: 
-                widget[index].state(['selected'])
-                widget_v[index].set(1)
-
-    def update_available_p_e(self,event,controller):
-        self.available_p_e = []
-        p_country = self.FM_cbb_pg.get()
-        for item in controller.user_production:
-            if p_country in item:
-                item = item.split('_')
-                item2 = item[1] + '_' + item[2]  
-                self.available_p_e.append(item2)          
-
-        self.F1_cbb3['values']=self.available_p_e
-
-    def transport_calculate(self,controller):
-        # col_p1,col_et1,col_t1,col_it1,col_d1,col_eu1,col_p2,col_et2,col_t2,col_it2,col_d2,col_eu2,col, = [],[],[],[],[],[],[],[],[],[],[],[],[]
-        user_data = (controller.default_path,controller.default_endu,controller.default_dist,controller.default_trans,controller.default_terminal,controller.default_storage)
-
-        diff = list(set(controller.user_transport_cost.index.tolist()).difference(set(controller.user_transport)))
-        controller.user_transport_cost = controller.user_transport_cost.drop(diff,axis=0)
-        new_index = list(set(controller.user_transport).difference(set(controller.user_transport_cost.index.tolist())))        
+    def tree_selected(self,tv,user_df,which,controller):
         
-        tpd_1,tpd_2,year_1,year_2 = int(self.capacity_1.get()),int(self.capacity_2.get()),str(self.year_1.get()),str(self.year_2.get())
+        selected = tree.treeview_current_selection(tv)
+        if len(selected)==1:
+            select = user_df.index.tolist()[selected[0]]
 
-        for ccc in new_index:
-            c_p_e_i_ii_iii_cc = ccc.split('_')
-            (c,p,e,i,ii,iii,cc) = tuple(c_p_e_i_ii_iii_cc)
+            if  self.current_which =='' or self.current_which != which: 
+                for child in self.FM_FTED_frame.winfo_children():
+                    child.destroy()
+
+                i = 0
+                for term in self.terms[which]:
+                    name = self.terms[which][term] + ' (' +  term  +')'
+                    label = ttk.Label(self.FM_FTED_frame,text=name,style='SgEC2.TLabel')  
+                    label.place(x=10,y=5 + i*30,anchor="nw")    
+
+                    var = tk.StringVar()
+                    entry = ttk.Entry(self.FM_FTED_frame,textvariable=var,font=self.c_style.f3, width=10)      
+                    entry.place(x=10+440,y=5 + i*30,anchor="nw") 
+                    i = i + 1
+                    # entry.bind('<Return>', lambda event,term=term:self.revise_setting_current(controller,term))    
+                    self.labels[which][term] = label
+                    self.entry[which][term] = entry 
+                    self.entry_var[which][term] = var
+                self.current_which = which 
+            self.refresh_ted_current(user_df,select,which,controller=controller)
+
+    def refresh_ted_current(self,user_df,select,which,controller):
+        self.current = user_df.loc[select]
+        for term in self.terms[which]:
+            self.entry_var[which][term].set(str(self.current[term])) 
+
+    def revise_ted_current(self,controller,term):
+        pass
+        # self.selected_proj_set.loc[self.current_cd,term] = float(self.entry_var[term].get())
+        # controller.user_proj_set.loc[self.current_cd,term] = float(self.entry_var[term].get())
+        # controller.user_proj_set.to_csv(controller.user_dir_demand+'user_proj_set.csv')
+        # tree.treeview_show(self.FMFS_tree,self.selected_proj_set.iloc[:,1:],150,60,sort_col=False)
+
+
+    # def transport_calculate(self,controller):
+    #     # col_p1,col_et1,col_t1,col_it1,col_d1,col_eu1,col_p2,col_et2,col_t2,col_it2,col_d2,col_eu2,col, = [],[],[],[],[],[],[],[],[],[],[],[],[]
+    #     user_data = (controller.default_path,controller.default_end,controller.default_dist,controller.default_trans,controller.default_terminal,controller.default_storage)
+
+    #     diff = list(set(controller.user_hsc_cost.index.tolist()).difference(set(controller.user_hsc)))
+    #     controller.user_hsc_cost = controller.user_hsc_cost.drop(diff,axis=0)
+    #     new_index = list(set(controller.user_hsc).difference(set(controller.user_hsc_cost.index.tolist())))        
+        
+    #     tpd_1,tpd_2,year_1,year_2 = int(self.capacity_1.get()),int(self.capacity_2.get()),str(self.year_1.get()),str(self.year_2.get())
+
+    #     for ccc in new_index:
+    #         c_p_e_i_ii_iii_cc = ccc.split('_')
+    #         (c,p,e,i,ii,iii,cc) = tuple(c_p_e_i_ii_iii_cc)
             
-            c_ep = controller.user_gridp.loc[c,year_1]
-            cc_ep = controller.user_gridp.loc[cc,year_1]
-            c_ct = controller.user_ct.loc[c,year_1]
-            cc_ct = controller.user_ct.loc[cc,year_1]
-            c_lf = controller.user_lf.loc[c][0]
-            cc_lf = controller.user_lf.loc[cc][0]
-            c_rate = controller.user_lf.loc[c][1]
-            cc_rate = controller.user_lf.loc[cc][1]
-            temp= c+'_'+cc
-            if i == 'LH2S' or  i == 'MCHS' or i == 'LNH3S':
-                dt=controller.user_dd.loc[temp][2]
-            elif i == 'CH70P':
-                dt=controller.user_dd.loc[temp][0]   
+    #         c_ep = controller.user_gridp.loc[c,year_1]
+    #         cc_ep = controller.user_gridp.loc[cc,year_1]
+    #         c_ct = controller.user_ct.loc[c,year_1]
+    #         cc_ct = controller.user_ct.loc[cc,year_1]
+    #         c_lf = controller.user_lf.loc[c][0]
+    #         cc_lf = controller.user_lf.loc[cc][0]
+    #         c_rate = controller.user_lf.loc[c][1]
+    #         cc_rate = controller.user_lf.loc[cc][1]
+    #         temp= c+'_'+cc
+    #         if i == 'LH2S' or  i == 'MCHS' or i == 'LNH3S':
+    #             dt=controller.user_dd.loc[temp][2]
+    #         elif i == 'CH70P':
+    #             dt=controller.user_dd.loc[temp][0]   
 
-            p_tpd, _ = transport.mass_flow(i_t_d_u=[i,ii,iii],demand=int(tpd_1),dt=dt,dd=20,sps=14,spd=14,user_data=user_data)
-            cpe = c + '_' + p + '_' + e
-            (_,_,_,_,_,h2_cost),_ = controller.tabs['H2_Production'].h2_production_cost(controller,cpe,p_tpd,year_1)
+    #         p_tpd, _ = transport.mass_flow(i_t_d_u=[i,ii,iii],demand=int(tpd_1),dt=dt,dd=20,sps=14,spd=14,user_data=user_data)
+    #         cpe = c + '_' + p + '_' + e
+    #         (_,_,_,_,_,h2_cost),_ = controller.tabs['H2_Production'].h2_production_cost(controller,cpe,p_tpd,year_1)
 
-            _,_,cost,(break_p1,break_et1,break_t1,break_it1,break_d1,break_eu1),(break_p2,break_et2,break_t2,break_it2,break_d2,break_eu2) = transport.main_fun(i_t_d_u=[i,ii,iii],demand=int(tpd_1),
-            dt=dt,dd=20,lfs=c_lf,lfd=cc_lf,ufs=0.95,ufd=0.95,sps=14,spd=14,drs=c_rate,drd=cc_rate,eps=c_ep,epd=cc_ep,gefs=0.42,gefd=0.42,
-            effps=0.45,effpd=0.45,h2p=h2_cost,hef=0,cts=c_ct/100,ctd=cc_ct/100,fpt=0.115,fps=0.0368,user_data=user_data)
+    #         _,_,cost,(break_p1,break_et1,break_t1,break_it1,break_d1,break_eu1),(break_p2,break_et2,break_t2,break_it2,break_d2,break_eu2) = transport.main_fun(i_t_d_u=[i,ii,iii],demand=int(tpd_1),
+    #         dt=dt,dd=20,lfs=c_lf,lfd=cc_lf,ufs=0.95,ufd=0.95,sps=14,spd=14,drs=c_rate,drd=cc_rate,eps=c_ep,epd=cc_ep,gefs=0.42,gefd=0.42,
+    #         effps=0.45,effpd=0.45,h2p=h2_cost,hef=0,cts=c_ct/100,ctd=cc_ct/100,fpt=0.115,fps=0.0368,user_data=user_data)
 
-            pd_series = pd.Series({'Production':break_p1,'ExportT':break_et1,'Transmission':break_t1,'ImportT':break_it1,'Distribution':break_d1,'EndUser':break_eu1
-            ,'Production1':break_p2,'ExportT1':break_et2,'Transmission1':break_t2,'ImportT1':break_it2,'Distribution1':break_d2,'EndUser1':break_eu2},name=ccc)
+    #         pd_series = pd.Series({'Production':break_p1,'ExportT':break_et1,'Transmission':break_t1,'ImportT':break_it1,'Distribution':break_d1,'EndUser':break_eu1
+    #         ,'Production1':break_p2,'ExportT1':break_et2,'Transmission1':break_t2,'ImportT1':break_it2,'Distribution1':break_d2,'EndUser1':break_eu2},name=ccc)
             
-            controller.user_transport_cost = controller.user_transport_cost.append(pd_series, ignore_index = False)
+    #         controller.user_hsc_cost = controller.user_hsc_cost.append(pd_series, ignore_index = False)
 
-        controller.user_transport_cost = controller.user_transport_cost.round(2)
-        tree.treeview_show(self.F5_tree1,controller.user_transport_cost,500,100)
-        controller.user_transport_cost.to_csv(controller.user_dir_transport+'user_h2transportcost.csv')
-        self.plot_h2cost(controller)
+    #     controller.user_hsc_cost = controller.user_hsc_cost.round(2)
+    #     tree.treeview_show(self.F5_tree1,controller.user_hsc_cost,500,100)
+    #     controller.user_hsc_cost.to_csv(controller.user_dir_transport+'user_hsc_cos.csv')
+    #     self.plot_h2cost(controller)
            
-    def plot_h2cost(self,controller):
-        try: 
-            self.figure_h2cost.get_tk_widget().pack_forget()
-        except AttributeError: 
-            pass  
-        if controller.user_transport_cost.shape[0] != 0:
-            self.fig_h2cost = transport_figure.break_down_bar(controller.user_transport_cost.iloc[:,0:6],title='Landed Cost Breakdown by Entities')
-            self.fig_h2cost.savefig(controller.user_dir_transport+'TransportCostBreakdown.png',dpi=100,bbox_inches='tight')
-            self.figure_h2cost=FigureCanvasTkAgg(self.fig_h2cost,self.canvas_h2cost)
-            self.figure_h2cost.draw()
-            self.figure_h2cost.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH,expand=1)
-            self.figure_h2cost.get_tk_widget().bind('<Button-3>', lambda event:misc.save_fig(event,self.fig_h2cost,'Breakdown'))
+    # def plot_h2cost(self,controller):
+    #     try: 
+    #         self.figure_h2cost.get_tk_widget().pack_forget()
+    #     except AttributeError: 
+    #         pass  
+    #     if controller.user_hsc_cost.shape[0] != 0:
+    #         self.fig_h2cost = transport_figure.break_down_bar(controller.user_hsc_cost.iloc[:,0:6],title='Landed Cost Breakdown by Entities')
+    #         self.fig_h2cost.savefig(controller.user_dir_transport+'TransportCostBreakdown.png',dpi=100,bbox_inches='tight')
+    #         self.figure_h2cost=FigureCanvasTkAgg(self.fig_h2cost,self.canvas_h2cost)
+    #         self.figure_h2cost.draw()
+    #         self.figure_h2cost.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH,expand=1)
+    #         self.figure_h2cost.get_tk_widget().bind('<Button-3>', lambda event:misc.save_fig(event,self.fig_h2cost,'Breakdown'))
 
+    #     # self.fig_h2cost2 = transport_figure.break_down_bar(controller.user_hsc_cost.iloc[:,6:12])
+    #     # self.fig_h2cost2.savefig(controller.user_dir_transport+'TransportCostBreakdown2.png',dpi=100,bbox_inches='tight')
+    #     # self.figure_h2cost2=FigureCanvasTkAgg(self.fig_h2cost2,self.canvas2_h2cost)
+    #     # self.figure_h2cost2.draw()
+    #     # self.figure_h2cost2.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH,expand=1)
 
-        # self.fig_h2cost2 = transport_figure.break_down_bar(controller.user_transport_cost.iloc[:,6:12])
-        # self.fig_h2cost2.savefig(controller.user_dir_transport+'TransportCostBreakdown2.png',dpi=100,bbox_inches='tight')
-        # self.figure_h2cost2=FigureCanvasTkAgg(self.fig_h2cost2,self.canvas2_h2cost)
-        # self.figure_h2cost2.draw()
-        # self.figure_h2cost2.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH,expand=1)
+    def user_hsc_add(self,controller,event=None):
+        production_g =self.FM_cbb_pg.get()
+        # production_pe = self.FM_cbb_p.get()
+        production_i = self.FM_cbb_pi.get()
+        demand_g =self.FM_cbb_dg.get()  
+        demand_i =self.FM_cbb_di.get()
 
-    def create_frame_cb(self,item,controller):
-        i = len(self.selected_transport_f)  
-        f= ttk.Frame(self.frame1_2_1,style='SgEC.TFrame')
-        v = tk.IntVar()
-        c = ttk.Checkbutton(f, text=item, variable=v,style='SgEC.TCheckbutton')
-        c.pack(side='left')
-        v.set(1)
-        f.grid(column=i%1, row=i//1, sticky=tk.W)      
-        b = ttk.Button(f, text='✕', style='SgEC2.TButton',width=1.5, command=lambda:self.selected_transport_destroy(i,controller))#
-        b.pack(side='left')     
+        if production_g =='' or production_i =='' or demand_g =='' or demand_i == '':
+            messagebox.showinfo('Warning','Not completed!')
+            return        
+        hsc = ''
+        for key in self.FM_cbb_tg:
+            hsc = hsc + self.FM_cbb_tg[key].get() + '_' + self.FM_cbb_ti[key].get() + '_'
+            if self.FM_cbb_tg[key].get()=='' or self.FM_cbb_ti[key].get()=='' or self.FM_entry_dtt[key].get().strip('km')=='':
+                messagebox.showinfo('Warning','Not completed!')
+                return 
+        hsc = hsc + demand_g + '_' + demand_i
 
-        self.selected_transport_f[item] = f  # add frame, which includes checkbox and button. For clear action.
-        self.selected_transport_cb_v[item] = v      
+        if hsc in controller.user_hsc:
+            messagebox.showinfo('Warning','HSC exists!')
+            return 
+        else:
+            controller.user_hsc.append(hsc)
 
-    def selected_transport_add(self,controller,event=None):
-        production_c =self.FM_cbb_pg.get()
-        tech_e = self.F1_cbb3.get()
-        demand_c =self.F1_cbb2.get()  
-        t = 0
-        d = 0
-        u = 0
-        for (_,val) in enumerate(self.F1_1_check_b):
-            if val.get() == 1:
-                t = 1
-                break          
-        for (_,val) in enumerate(self.F1_3_check_b):
-            if val.get() == 1:
-                d = 1
-                break  
-        for (_,val) in enumerate(self.F1_4_check_b):
-            if val.get() == 1:
-                u = 1
-                break         
-        if production_c is '' or tech_e is ''  or demand_c is '' or t == 0 or d == 0 or u == 0:
-            messagebox.showinfo('Warning','Please select at least one combination!')
-            return
-        ind = 0 
-        for (index1,val1) in enumerate(self.F1_1_check_b):
-            for (index2,val2) in enumerate(self.F1_3_check_b):
-                for (index3,val3) in enumerate(self.F1_4_check_b):        
-                    if val1.get() == 1 and val2.get() == 1 and val3.get() == 1:
-                            item = production_c +'_' + tech_e + '_' + controller.default_trans_i[index1] +'_' + controller.default_dist_i[index2]+'_' + controller.default_endu_i[index3] +'_' + demand_c
-                            
-                            i_ii_iii = controller.default_trans_i[index1] +'_' + controller.default_dist_i[index2]+'_' + controller.default_endu_i[index3]
-
-                            if i_ii_iii in controller.default_path.index.tolist():
-                                if item in controller.user_transport:                
-                                    pass                    
-                                else:     
-                                    self.create_frame_cb(item,controller)
-                                    controller.user_transport.append(item)
-                                    ind = 1
-             
-        if ind ==1:
-            self.update_terminal_storage_etc(controller)
-            self.update_terminal_et_it(controller)
+        for key in self.FM_cbb_tg:
+            terminal_g = self.FM_cbb_tg[key].get()
+            terminal_i = self.FM_cbb_ti[key].get()  
+            dtt =float(self.FM_entry_dtt[key].get().strip('km'))                         
+            if key == 0:
+                i_ii = production_i + '_' + terminal_i
+            else:
+                i_ii = self.FM_cbb_ti[key-1].get() + '_' + terminal_i
+            #terminal process
+            try:
+                temp = list(set(controller.default_terminalpath.loc[i_ii,['t1','t2','t3']].tolist()))#
+                # temp = misc.remove_none(np.unique(controller.default_terminalpath.loc[i_ii,['t1','t2','t3']].values.flatten()))
+            except KeyError:
+                messagebox.showinfo('Warning',i_ii + ' is not in the default terminal pathway!')
+                return    
+            if np.nan in temp:
+                temp.remove(np.nan) # remove NaN
+            for m in temp:#
+                gtii = terminal_g + '_' + m
+                if gtii not in controller.user_gtii:
+                    controller.user_gtii.append(gtii)
+            # storage
+            s = controller.default_terminalpath.loc[i_ii,'s']
+            if s !='':    
+                gsi = terminal_g + '_' + s
+                if gsi not in controller.user_gsi:
+                    controller.user_gsi.append(gsi)
+            # end 
+            if key == len(self.FM_cbb_tg)-1: # if it is the last terminal
+                i_ii = terminal_i + '_' + demand_i 
+                geii = terminal_g + '_' + i_ii 
+                if geii not in controller.user_geii:
+                    controller.user_geii.append(geii)
+            # delivery
+            if terminal_i not in controller.user_delivery_i:
+                controller.user_delivery_i.append(terminal_i)
+        # print(controller.user_gtii,controller.user_gsi,controller.user_geii,controller.user_delivery_i)
         #update
-        self.search_default_dd(controller)
-        #
-        controller.update_steps_done()
-
-        self.transport_calculate(controller)
-        
-    def selected_transport_destroy(self,i,controller):    
-        # item = controller.user_transport[i] # which one to destroy
-        controller.user_transport.pop(i)  
-
-        self.search_default_dd(controller)
-        self.update_terminal_et_it(controller)
         self.update_terminal_storage_etc(controller)
-        #
+        # update
+        self.refresh_tables(controller)
+        self.save_to_csv(controller)
         controller.update_steps_done()
-        self.transport_calculate(controller)
+        # self.transport_calculate(controller)
 
-        for key in self.selected_transport_f:
-            if self.selected_transport_f[key].winfo_exists():    
-                self.selected_transport_f[key].destroy()                                         
-        self.selected_transport_f = {}  
-        self.selected_transport_cb_v = {}
-        for items in controller.user_transport:  
-            self.create_frame_cb(items,controller)
-
-    def selected_transport_clear(self,controller):  
-        for key in self.selected_transport_f:
-            if self.selected_transport_f[key].winfo_exists():    
-                self.selected_transport_f[key].destroy()           
-        
-        controller.user_transport = []
-        self.selected_transport_f = {}          
-        self.selected_transport_cb_v = {}
-        
-        #update 
-        self.search_default_dd(controller)
-        self.update_terminal_et_it(controller)
+    def user_hsc_delete(self,controller):
+        selected = tree.treeview_current_selection(self.FMHSC_tree)
+        selected.reverse()
+        for i in selected:
+            controller.user_hsc.pop(i)
+        #update
         self.update_terminal_storage_etc(controller)
-        #
+        # update
+        self.refresh_tables(controller)
+        self.save_to_csv(controller)
         controller.update_steps_done()
-        self.transport_calculate(controller)
+        # self.transport_calculate(controller)
 
+    def user_hsc_clear(self,controller): 
+        controller.user_hsc = []
+        controller.user_gtii = []
+        controller.user_gsi = []
+        controller.user_geii = []
+        controller.user_delivery_i = []
+        #update
+        self.update_terminal_storage_etc(controller)
+        # update
+        self.refresh_tables(controller)
+        self.save_to_csv(controller)
+        controller.update_steps_done()
+        # self.transport_calculate(controller)
         try: 
             self.figure_h2cost.get_tk_widget().pack_forget()
             self.figure_h2cost2.get_tk_widget().pack_forget()
         except AttributeError: 
             pass  
 
-    def update_terminal_et_it(self,controller):
-        self.selected_export_t = []
-        self.selected_import_t = []
-
-        for item in controller.user_transport:
-            (c,_,_,i,_,_,cc)=tuple(item.split('_'))
-            for k in controller.et_dict[i]:
-                self.selected_export_t.append(c + '_' + k)
-            for k in controller.it_dict[i]:
-                self.selected_import_t.append(cc + '_' + k)
-
-        self.search_default_et(controller)
-        self.search_default_it(controller)        
-
     def update_terminal_storage_etc(self,controller):
-        controller.user_path_iii = []
-        for item in controller.user_transport:
-            (_,_,_,i,ii,iii,_)=tuple(item.split('_'))
-            i_ii_iii = i + '_' + ii + '_' + iii
-            if i_ii_iii not in controller.user_path_iii:
-                controller.user_path_iii.append(i_ii_iii)
-
-        self.search_default_path(controller)
-
-        controller.user_terminal_i_ii = misc.remove_none( np.unique(controller.user_path.iloc[:,[0,2,3,5,7,8]].values.flatten()) )
-        controller.user_storage_i = misc.remove_none( np.unique(controller.user_path.iloc[:,[1,6]].values.flatten()) )
-        controller.user_trans_i = misc.remove_none( np.unique(controller.user_path.iloc[:,[4]].values.flatten()) )
-        controller.user_dist_i = misc.remove_none( np.unique(controller.user_path.iloc[:,[9]].values.flatten()) )
-        endu = controller.user_path.iloc[:,[9]].values + '_' + controller.user_path.iloc[:,[10]].values
-        controller.user_endu_i_ii = misc.remove_none( np.unique(endu.flatten()) )
         self.search_default_terminal(controller)
         self.search_default_storage(controller)
         self.search_default_delivery(controller)
-        self.search_default_endu(controller)
+        self.search_default_end(controller)
+        self.search_default_dd(controller)
 
     def revise_dd(self,controller,row,column,new_value):
         controller.user_dd.loc[row,column] = float(new_value)
         controller.user_dd.to_csv(controller.user_dir_transport+'user_dd.csv')
-    def revise_et(self,controller,row,column,new_value):
-        controller.user_et.loc[row,column] = float(new_value)
-        controller.user_et.to_csv(controller.user_dir_transport+'user_et.csv')
-    def revise_it(self,controller,row,column,new_value):
-        controller.user_it.loc[row,column] = float(new_value)
-        controller.user_it.to_csv(controller.user_dir_transport+'user_it.csv')
-
     def revise_terminal(self,controller,row,column,new_value):
         controller.user_terminal.loc[row,column] = float(new_value)
         controller.user_terminal.to_csv(controller.user_dir_transport+'user_terminal.csv')
@@ -2807,9 +2708,9 @@ class H2_Transport(ttk.Frame):
     def revise_delivery(self,controller,row,column,new_value):
         controller.user_delivery.loc[row,column] = float(new_value)
         controller.user_delivery.to_csv(controller.user_dir_transport+'user_delivery.csv')
-    def revise_endu(self,controller,row,column,new_value):
-        controller.user_endu.loc[row,column] = float(new_value)
-        controller.user_endu.to_csv(controller.user_dir_transport+'user_endu.csv')
+    def revise_end(self,controller,row,column,new_value):
+        controller.user_end.loc[row,column] = float(new_value)
+        controller.user_end.to_csv(controller.user_dir_transport+'user_end.csv')
 
     def search_default_dd(self,controller):
         self.cc_list = []
@@ -2817,115 +2718,60 @@ class H2_Transport(ttk.Frame):
             for demand in controller.user_demand_locations:
                 cc = production + '_' + demand
                 self.cc_list.append(cc)
-
         controller.user_dd = misc.search_default(controller.user_dd,self.cc_list,controller.default_dd,['pipe','road','ship'],[0,0,0],'cc')      
-        tree.treeview_show(self.FD_tree,controller.user_dd,200,100)
-        controller.user_dd.to_csv(controller.user_dir_transport+'user_dd.csv')
 
-    def search_default_et(self,controller): 
-        if controller.user_et.values != []:
-            diff = list(set(controller.user_et.index.tolist()).difference(set(self.selected_export_t)))
-            controller.user_et = controller.user_et.drop(diff,axis=0)    
-        new_index = list(set(self.selected_export_t).difference(set(controller.user_et.index.tolist())))
-        for n in new_index:
-            (c,i,ii,iii)=tuple(n.split('_'))
-            i_ii_iii = i + '_' + ii + '_' + iii
-            lf = controller.user_lf.loc[c,'lf']  # country c must be in the user data bank after user select countries
-            lfnp = misc.get_lf_ndarray(controller.default_et.columns.tolist(),lf)
-            try:
-                teda = controller.default_et.loc[i_ii_iii]
-                controller.user_et = controller.user_et.append(pd.Series(teda*lfnp,name=n),ignore_index=False)   
-            except KeyError:
-                controller.user_et = controller.user_et.append(pd.Series(name=n),ignore_index=False)   
-                text =  n + ' is not in "Terminal" data bank. Please provide"'
-                messagebox.showinfo('Warning',text)    
-  
-        tree.treeview_show(self.F3_tree1,controller.user_et,300,100)
-        controller.user_et.to_csv(controller.user_dir_transport+'user_et.csv')
-
-    def search_default_it(self,controller):
-        if controller.user_it.values != []:
-            diff = list(set(controller.user_it.index.tolist()).difference(set(self.selected_import_t)))
-            controller.user_it = controller.user_it.drop(diff,axis=0)    
-
-        new_index = list(set(self.selected_import_t).difference(set(controller.user_it.index.tolist())))
-        for n in new_index:
-            (c,i,ii,iii)=tuple(n.split('_'))
-            i_ii_iii = i + '_' + ii + '_' + iii
-            lf = controller.user_lf.loc[c,'lf']  # country c must be in the user data bank after user select countries
-            lfnp = misc.get_lf_ndarray(controller.default_et.columns.tolist(),lf)
-            try:
-                teda = controller.default_it.loc[i_ii_iii]
-                controller.user_it = controller.user_it.append(pd.Series(teda*lfnp,name=n),ignore_index=False)   
-            except KeyError:
-                controller.user_it = controller.user_it.append(pd.Series(name=n),ignore_index=False)   
-                text =  n + ' is not in "Terminal" data bank. Please provide"'
-                messagebox.showinfo('Warning',text)    
-
-        # controller.user_it = misc.search_default(controller.user_it,self.selected_import_t,controller.default_it2,controller.default_it2.columns.tolist(),0,'ci')      
-        tree.treeview_show(self.F4_tree1,controller.user_it,300,100)
-        controller.user_it.to_csv(controller.user_dir_transport+'user_it.csv')
-
-    def search_default_path(self,controller):
-        controller.user_path = misc.search_default(controller.user_path,controller.user_path_iii,controller.default_path,controller.default_path.columns.tolist(),0,'i_ii_iii')      
-        controller.user_path.to_csv(controller.user_dir_transport+'user_path.csv')
-
-    def search_default_terminal(self,controller):
-        controller.user_terminal = misc.search_default(controller.user_terminal,controller.user_terminal_i_ii,controller.default_terminal,controller.default_terminal.columns.tolist(),0,'i_ii')      
-        tree.treeview_show(self.FT_tree,controller.user_terminal,100,100)
-        controller.user_terminal.to_csv(controller.user_dir_transport+'user_terminal.csv')
+    def search_default_terminal(self,controller): 
+        controller.user_terminal = misc.search_default_lf(controller.user_terminal,controller.user_gtii,controller.default_terminal,controller.user_lf,0)
 
     def search_default_storage(self,controller):
-        controller.user_storage = misc.search_default(controller.user_storage,controller.user_storage_i,controller.default_storage,controller.default_storage.columns.tolist(),0,'i')      
-        tree.treeview_show(self.FS_tree,controller.user_storage,100,100)
-        controller.user_storage.to_csv(controller.user_dir_transport+'user_storage.csv')
+        controller.user_storage = misc.search_default_lf(controller.user_storage,controller.user_gsi,controller.default_storage,controller.user_lf,0)      
 
     def search_default_delivery(self,controller):
         controller.user_delivery = misc.search_default(controller.user_delivery,controller.user_delivery_i,controller.default_delivery,controller.default_delivery.columns.tolist(),0,'form')      
-        tree.treeview_show(self.FD_tree,controller.user_delivery,100,100)
-        controller.user_delivery.to_csv(controller.user_dir_transport+'user_delivery.csv')
-
-    def search_default_endu(self,controller):
-        controller.user_endu = misc.search_default(controller.user_endu,controller.user_endu_i_ii,controller.default_endu,controller.default_endu.columns.tolist(),0,'i_ii')      
-        tree.treeview_show(self.FEN_tree,controller.user_endu,100,100)
-        controller.user_endu.to_csv(controller.user_dir_transport+'user_endu.csv')
-
+        
+    def search_default_end(self,controller):
+        controller.user_end = misc.search_default_lf(controller.user_end,controller.user_geii,controller.default_end,controller.user_lf,0)      
+        
     def import_file_dd(self,controller): 
         b,df = misc.import_file(controller.user_dir_transport,'user_dd.csv')
         controller.user_dd = df if b == True else controller.user_dd
-        tree.treeview_show(self.FD_tree,controller.user_dd,200,100)
-
-    def import_file_et(self,controller): 
-        b,df = misc.import_file(controller.user_dir_transport,'user_et.csv')
-        controller.user_et = df if b == True else controller.user_et
-        tree.treeview_show(self.F3_tree1,controller.user_et,300,100)
-
-    def import_file_it(self,controller): 
-        b,df = misc.import_file(controller.user_dir_transport,'user_it.csv')
-        controller.user_it = df if b == True else controller.user_it        
-        tree.treeview_show(self.F4_tree1,controller.user_it,300,100)
+        tree.treeview_show(self.FDD_tree,controller.user_dd,200,100)
 
     def import_file_terminal(self,controller): 
         b,df = misc.import_file(controller.user_dir_transport,'user_terminal.csv')
         controller.user_terminal = df if b == True else controller.user_terminal
-        tree.treeview_show(self.FT_tree,controller.user_terminal,100,100)
+        tree.treeview_show(self.FT_tree,controller.user_terminal,250,100)
 
     def import_file_storage(self,controller): 
         b,df = misc.import_file(controller.user_dir_transport,'user_storage.csv')
         controller.user_storage= df if b == True else controller.user_storage
-        tree.treeview_show(self.FS_tree,controller.user_storage,100,100)
+        tree.treeview_show(self.FS_tree,controller.user_storage,150,100)
 
     def import_file_delivery(self,controller): 
         b,df = misc.import_file(controller.user_dir_transport,'user_delivery.csv')
         controller.user_delivery= df if b == True else controller.user_delivery
         tree.treeview_show(self.FD_tree,controller.user_delivery,100,100)
 
-    def import_file_endu(self,controller): 
-        b,df = misc.import_file(controller.user_dir_transport,'user_endu.csv')
-        controller.user_endu = df if b == True else controller.user_endu
-        tree.treeview_show(self.FEN_tree,controller.user_endu,100,100)
+    def import_file_end(self,controller): 
+        b,df = misc.import_file(controller.user_dir_transport,'user_end.csv')
+        controller.user_end = df if b == True else controller.user_end
+        tree.treeview_show(self.FEN_tree,controller.user_end,250,100)
 
-
+    def refresh_tables(self,controller):
+        tree.treeview_show(self.FMHSC_tree,misc.list_to_df(controller.user_hsc,'location_form_location_form'),600,100)
+        tree.treeview_show(self.FEN_tree,controller.user_end,250,100)
+        tree.treeview_show(self.FD_tree,controller.user_delivery,100,100)
+        tree.treeview_show(self.FS_tree,controller.user_storage,150,100)
+        tree.treeview_show(self.FT_tree,controller.user_terminal,250,100)
+        tree.treeview_show(self.FDD_tree,controller.user_dd,200,100)
+                  
+    def save_to_csv(self,controller):
+        misc.list_to_df(controller.user_hsc,'location_form_location_form').to_csv(controller.user_dir_transport+'user_hsc.csv')
+        controller.user_terminal.to_csv(controller.user_dir_transport+'user_terminal.csv')
+        controller.user_storage.to_csv(controller.user_dir_transport+'user_storage.csv')
+        controller.user_delivery.to_csv(controller.user_dir_transport+'user_delivery.csv')        
+        controller.user_end.to_csv(controller.user_dir_transport+'user_end.csv')                
+        controller.user_dd.to_csv(controller.user_dir_transport+'user_dd.csv')
 
 """
 Optimization frame as Class

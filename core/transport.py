@@ -45,22 +45,19 @@ docs_dir_default_transport = os.path.join(docs_dir_default,'h2_transport\\')
 def af(lt,rate=0.08):
     af = (rate*(1+rate)**lt)/((1+rate)**lt-1)
     return af
+
 def read_default_path():
     default_path=pd.read_csv(docs_dir_default_transport + 'DefaultPath.csv') 
     default_path = default_path.set_index('i_ii_iii',drop=True)
     return default_path
-def read_default_endu():
-    default_endu=pd.read_csv(docs_dir_default_transport + 'DefaultEndU.csv')    
-    default_endu = default_endu.set_index('i_ii',drop=True)
-    return default_endu
-def read_default_dist():
-    default_dist=pd.read_csv(docs_dir_default_transport + 'DefaultDistribution.csv')    
-    default_dist = default_dist.set_index('i',drop=True)
-    return default_dist
-def read_default_trans():
-    default_trans=pd.read_csv(docs_dir_default_transport + 'DefaultTransmission.csv')    
-    default_trans = default_trans.set_index('i',drop=True)
-    return default_trans
+def read_default_end():
+    default_end=pd.read_csv(docs_dir_default_transport + 'DefaultEnd.csv')    
+    default_end = default_end.set_index('i_ii',drop=True)
+    return default_end
+def read_default_delivery():
+    default_delivery=pd.read_csv(docs_dir_default_transport + 'DefaultDelivery.csv')    
+    default_delivery = default_delivery.set_index('i',drop=True)
+    return default_delivery
 def read_default_terminal():
     default_terminal=pd.read_csv(docs_dir_default_transport + 'DefaultTerminal.csv')    
     default_terminal = default_terminal.set_index('i_ii',drop=True)
@@ -90,13 +87,12 @@ rand: random numbers for capital cost of all process
 '''
 def mass_flow(i_t_d_u,demand,dt,dd,sps,spd,user_data=None):
     if user_data == None:
-        path=read_default_path()
-        endu=read_default_endu() 
-        dist=read_default_dist()
-        trans=read_default_trans()
-        terminal=read_default_terminal()
-        storage=read_default_storage()
-        user_data=(path,endu,dist,trans,terminal,storage)
+        delivery= misc.read_csv(docs_dir_default_transport + 'DefaultDelivery.csv')
+        path = misc.read_csv(docs_dir_default_transport + 'DefaultPath.csv')
+        end=misc.read_csv(docs_dir_default_transport + 'DefaultEnd.csv') 
+        terminal=misc.read_csv(docs_dir_default_transport + 'DefaultTerminal.csv')
+        storage=misc.read_csv(docs_dir_default_transport + 'DefaultStorage.csv')
+        user_data = (path,end,delivery,terminal,storage)
 
     i_t,i_d,i_u = i_t_d_u
     (path,_,_,_,_,_) = user_data
@@ -113,13 +109,12 @@ def mass_flow(i_t_d_u,demand,dt,dd,sps,spd,user_data=None):
 def main_fun(i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gefs,gefd,effps,effpd,h2p,hef,cts,ctd,
     cfdiesel=0.32,cfhfo=0.33,fpt=0.115,fps=0.0368,user_data=None,rand = None,localcarbon=False):
     if user_data == None:
-        trans = misc.read_csv(docs_dir_default_transport + 'DefaultTransmission.csv')
-        dist = misc.read_csv(docs_dir_default_transport + 'DefaultDistribution.csv')
+        delivery= misc.read_csv(docs_dir_default_transport + 'DefaultDelivery.csv')
         path = misc.read_csv(docs_dir_default_transport + 'DefaultPath.csv')
-        endu=misc.read_csv(docs_dir_default_transport + 'DefaultEndU.csv') 
+        end=misc.read_csv(docs_dir_default_transport + 'DefaultEnd.csv') 
         terminal=misc.read_csv(docs_dir_default_transport + 'DefaultTerminal.csv')
         storage=misc.read_csv(docs_dir_default_transport + 'DefaultStorage.csv')
-        user_data = (path,endu,dist,trans,terminal,storage)
+        user_data = (path,end,delivery,terminal,storage)
     
     if rand ==None:
         rn_et1,rn_ets,rn_et2,rn_et3 = 1,1,1,1
@@ -130,7 +125,7 @@ def main_fun(i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gefs,g
     else:
         (rn_et1,rn_ets,rn_et2,rn_et3,rn_it1,rn_its,rn_it2,rn_it3,rn_t,rn_d,rn_u) = rand
 
-    (path,endu,dist,trans,terminal,storage)= user_data
+    (path,end,delivery,terminal,storage)= user_data
 
     i_t,i_d,i_u = i_t_d_u
     i_ii_iii = i_t + '_' + i_d + '_' + i_u 
@@ -140,10 +135,10 @@ def main_fun(i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gefs,g
     # print(x1,xesa,xesb,x2,x3,xisa,xisb,x4,x5)
     # print(x1,x2,x3,x4,x5)
     et1_p,ets_p,et2_p,et3_p = get_tp_p(terminal,et1),get_s_p(storage,ets,sps),get_tp_p(terminal,et2),get_tp_p(terminal,et3)
-    t_fc = get_t_fc(trans,i_t,dt)
-    t_pc = get_t_pc(trans,i_t,dt)
+    t_fc = get_t_fc(delivery,i_t,dt)
+    t_pc = get_t_pc(delivery,i_t,dt)
     it1_p,its_p,it2_p,it3_p = get_tp_p(terminal,it1),get_s_p(storage,its,spd),get_tp_p(terminal,it2),get_tp_p(terminal,it3)
-    d_fc,u_p = get_d_fc(dist,i_d,dd),get_u_p(endu,i_u,i_d)
+    d_fc,u_p = get_d_fc(delivery,i_d,dd),get_u_p(end,i_u,i_d)
 
     eff=get_eff(i_u,demand,dt,dd,effps,effpd,
     x1,xesa,xesb,x2,x3,xisa,xisb,x4,x5,et1_p,ets_p,et2_p,et3_p,t_fc,t_pc,it1_p,its_p,it2_p,it3_p,d_fc,u_p)
@@ -163,13 +158,13 @@ def main_fun(i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gefs,g
     ets_c,_,_,_,_ = get_s_cdata(storage,ets,xesa,lfs,drs,ufs2,eps,sps,rn=rn_ets)
     et2_c,_,_,_,_ = get_tp_cdata(terminal,et2,xesb,lfs,drs,ufs2,eps,rn=rn_et2)
     et3_c,_,_,_,_ = get_tp_cdata(terminal,et3,x1,lfs,drs,ufs1,eps,rn=rn_et3)
-    t_c = get_t_cdata(trans,i_t,dt,fps,eps,ufs2,rn=rn_t)
+    t_c = get_t_cdata(delivery,i_t,dt,fps,eps,ufs2,rn=rn_t)
     it1_c,_,_,_,_ = get_tp_cdata(terminal,it1,x3,lfd,drd,ufd1,epd,rn=rn_it1)
     its_c,_,_,_,_ = get_s_cdata(storage,its,xisa,lfd,drd,ufd2,epd,spd,rn=rn_its)
     it2_c,_,_,_,_ = get_tp_cdata(terminal,it2,xisb,lfd,drd,ufd2,epd,rn=rn_it2)
     it3_c,_,_,_,_ = get_tp_cdata(terminal,it3,x3,lfd,drd,ufd1,epd,rn=rn_it3)
-    d_c = get_d_cdata(dist,i_d,dd,fpt,ufd2,rn=rn_d)
-    u_c = get_u_cdata(endu,i_u,i_d,lfd,epd,rn=rn_u)
+    d_c = get_d_cdata(delivery,i_d,dd,fpt,ufd2,rn=rn_d)
+    u_c = get_u_cdata(end,i_u,i_d,lfd,epd,rn=rn_u)
 
     cost,b_cost_1,b_cost_2 = get_cost(i_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gefs,gefd,effps,effpd,h2p,hef,cts,ctd,fpt,fps,cfdiesel,cfhfo,
     et1_c,ets_c,et2_c,et3_c,t_c,it1_c,its_c,it2_c,it3_c,d_c,u_c,carbon_s,carbon_t,carbon_d,
@@ -189,23 +184,23 @@ def get_pathways(path,i_ii_iii):
     
 def get_tp_loss(terminal,i_ii):    
     try:
-        return terminal.loc[i_ii,'losst']
+        return terminal.loc[i_ii,'loss']
     except KeyError:
         pass
 def get_tp_p(terminal,i_ii):    
     try:
-        return terminal.loc[i_ii,'powert']
+        return terminal.loc[i_ii,'power']
     except KeyError:
         return 0
 def get_tp_cdata(terminal,i_ii,tpd,lf,dr,uf,ep,rn=1):
     if i_ii != "None":
-        h2t = terminal.loc[i_ii,'h2t']
-        capext = terminal.loc[i_ii,'capext']
+        h2t = terminal.loc[i_ii,'ref']
+        capext = terminal.loc[i_ii,'capex']
         sf = terminal.loc[i_ii,'sf']
         b = terminal.loc[i_ii,'b']
-        fxopext = terminal.loc[i_ii,'fxopext']
-        powert = terminal.loc[i_ii,'powert']
-        # losst = terminal.loc[i_ii,'losst']
+        fxopext = terminal.loc[i_ii,'fxopex']
+        powert = terminal.loc[i_ii,'power']
+        # losst = terminal.loc[i_ii,'loss']
         # minc = terminal.loc[i_ii,'minc']
         maxc = terminal.loc[i_ii,'maxc']
         lt = terminal.loc[i_ii,'lt']
@@ -224,23 +219,23 @@ def get_tp_cdata(terminal,i_ii,tpd,lf,dr,uf,ep,rn=1):
         
 def get_s_loss(storage,i,sp):
     try:
-        return storage.loc[i,'losss']*sp
+        return storage.loc[i,'loss']*sp
     except KeyError:
         return 0
 def get_s_p(storage,i,sp):
     try:
-        return storage.loc[i,'powers']*sp
+        return storage.loc[i,'power']*sp
     except KeyError:
         return 0
 def get_s_cdata(storage,i,tpd,lf,dr,uf,ep,sp,rn=1):
     if i != "None":
-        h2s = storage.loc[i,'h2s']
-        capexs = storage.loc[i,'capexs']
+        h2s = storage.loc[i,'ref']
+        capexs = storage.loc[i,'capex']
         sf = storage.loc[i,'sf']
         b = storage.loc[i,'b']
-        fxopexs = storage.loc[i,'fxopexs']
-        powers = storage.loc[i,'powers']*sp
-        # losss = storage.loc[i,'losss']*sp
+        fxopexs = storage.loc[i,'fxopex']
+        powers = storage.loc[i,'power']*sp
+        # losss = storage.loc[i,'loss']*sp
         # minc = storage.loc[i,'minc']
         maxc = storage.loc[i,'maxc']
         lt = storage.loc[i,'lt']
@@ -256,81 +251,81 @@ def get_s_cdata(storage,i,tpd,lf,dr,uf,ep,sp,rn=1):
     else:
         return 0,0,0,0,0
         
-def get_t_loss(trans,i_t,dt):
-    bog=trans.loc[i_t,'bog']*dt/1000
-    ul=trans.loc[i_t,'ul']
+def get_t_loss(delivery,i_t,dt):
+    bog=delivery.loc[i_t,'bog']*dt/1000
+    ul=delivery.loc[i_t,'ul']
     return bog,ul
-def get_t_fc(trans,i_t,dt):
-    return trans.loc[i_t,'fuel']
-def get_t_pc(trans,i_t,dt):
-    t_pc  = trans.loc[i_t,'power']
+def get_t_fc(delivery,i_t,dt):
+    return delivery.loc[i_t,'fuel']
+def get_t_pc(delivery,i_t,dt):
+    t_pc  = delivery.loc[i_t,'power']
     if i_t =='CH70P': 
-        a = ((dt//160-1) * trans.loc[i_t,'power'])
-        b = (dt//160 * trans.loc[i_t,'power'])
+        a = ((dt//160-1) * delivery.loc[i_t,'power'])
+        b = (dt//160 * delivery.loc[i_t,'power'])
         t_pc = np.where(dt%160 > 0, b, a)
     return t_pc 
 
-def get_t_cdata(trans,i_t,dt,fps,eps,ufs,rn=1):
+def get_t_cdata(delivery,i_t,dt,fps,eps,ufs,rn=1):
     if i_t != 'CH70P':
-        sfc = (trans.loc[i_t,'sfc'])*rn   
-        t_fc = trans.loc[i_t,'fuel']
-        speed,unloadt,loadt = trans.loc[i_t,'speed'],trans.loc[i_t,'unloadt'],trans.loc[i_t,'loadt']
+        sfc = (delivery.loc[i_t,'sfc'])*rn   
+        t_fc = delivery.loc[i_t,'fuel']
+        speed,unloadt,loadt = delivery.loc[i_t,'speed'],delivery.loc[i_t,'unloadt'],delivery.loc[i_t,'loadt']
         t_c = (t_fc*dt/1000*2*fps+sfc/1000*(2*dt/speed+unloadt+loadt)) 
     elif i_t =='CH70P':
         # t_c = (0.5564 *(dt/1000)**1.2005 /ufs)*rn
-        t_pc = get_t_pc(trans,i_t,dt)
+        t_pc = get_t_pc(delivery,i_t,dt)
         t_c = (0.396 *(dt/1000)**1.0768 /ufs)*rn + t_pc*eps/1000
     return t_c
 
-def get_d_loss(dist,i_d,dd):
-    bog=dist.loc[i_d,'bog']*dd/1000
-    ul=dist.loc[i_d,'ul']
+def get_d_loss(delivery,i_d,dd):
+    bog=delivery.loc[i_d,'bog']*dd/1000
+    ul=delivery.loc[i_d,'ul']
     return bog,ul
-def get_d_fc(dist,i_d,dd):
-    return dist.loc[i_d,'fuel']
-def get_d_cdata(dist,i_d,dd,fpt,ufd,rn=1):
+def get_d_fc(delivery,i_d,dd):
+    return delivery.loc[i_d,'fuel']
+def get_d_cdata(delivery,i_d,dd,fpt,ufd,rn=1):
     if i_d != 'CH40P' and i_d !='LNH3P':
-        sfc = (dist.loc[i_d,'sfc'])*rn   
-        d_fc = dist.loc[i_d,'fuel']
-        speed,unloadt,loadt = dist.loc[i_d,'speed'],dist.loc[i_d,'unloadt'],dist.loc[i_d,'loadt']
+        sfc = (delivery.loc[i_d,'sfc'])*rn   
+        d_fc = delivery.loc[i_d,'fuel']
+        speed,unloadt,loadt = delivery.loc[i_d,'speed'],delivery.loc[i_d,'unloadt'],delivery.loc[i_d,'loadt']
         d_c = (d_fc*dd/1000*2*fpt+sfc/1000*(2*dd/speed+unloadt+loadt)) 
 
     elif i_d == 'CH40P':
         d_c = (0.0002 * ((dd)**1.1609) / ufd)*rn 
     elif i_d == 'LNH3P':
-        sfc = (dist.loc[i_d,'sfc'])*rn   
+        sfc = (delivery.loc[i_d,'sfc'])*rn   
         d_c = (sfc/1000*dd) 
     return d_c
 
-def get_u_loss(endu,i_u,i_d):
+def get_u_loss(end,i_u,i_d):
     i_ii = i_d + '_' + i_u
     if i_u =='CH700':
-        return endu.loc[i_ii,'lossrs']
+        return end.loc[i_ii,'loss']
     else:
         return 0
 
-def get_u_p(endu,i_u,i_d):
+def get_u_p(end,i_u,i_d):
     i_ii = i_d + '_' + i_u
     if i_u =='CH700':
-        return endu.loc[i_ii,'powerrs']
+        return end.loc[i_ii,'power']
     else:
         return 0
-def get_u_cdata(endu,i_u,i_d,lf,ep,rn=1):
+def get_u_cdata(end,i_u,i_d,lf,ep,rn=1):
     i_ii = i_d + '_' + i_u
     if i_u =='CH700':
-        powerrs = endu.loc[i_ii,'powerrs']
-        # lossrs = endu.loc[i_ii,'lossrs']
-        sfc = (endu.loc[i_ii,'sfc'])*rn        
-        u_c = (powerrs*ep/1000+lf*sfc) #/(1-lossrs)     
+        powerrs = end.loc[i_ii,'power']
+        # loss = end.loc[i_ii,'loss']
+        sfc = (end.loc[i_ii,'sfc'])*rn        
+        u_c = (powerrs*ep/1000+lf*sfc) #/(1-loss)     
         return u_c
     else: 
         return 0
 
 def h2_d_f(it1,its,it2,it3,i_d,i_u,demand,spd,dd,user_data):
-    (_,endu,dist,_,terminal,storage)= user_data
-    u_loss = get_u_loss(endu,i_u,i_d)
+    (_,end,delivery,terminal,storage)= user_data
+    u_loss = get_u_loss(end,i_u,i_d)
     x5 =  demand/(1-u_loss)
-    d_bog,d_ul = get_d_loss(dist,i_d,dd)
+    d_bog,d_ul = get_d_loss(delivery,i_d,dd)
     x4 = x5/(1-d_bog-d_ul)
     if get_tp_loss(terminal,it3) == None:
         it2_loss= get_tp_loss(terminal,it2)
@@ -347,8 +342,8 @@ def h2_d_f(it1,its,it2,it3,i_d,i_u,demand,spd,dd,user_data):
     return x3,xisa,xisb,x4,x5
 
 def h2_s_f(et1,ets,et2,et3,i_t,x3,sps,dt,user_data):
-    (_,_,_,trans,terminal,storage)= user_data
-    t_bog,t_ul = get_t_loss(trans,i_t,dt)
+    (_,_,delivery,terminal,storage)= user_data
+    t_bog,t_ul = get_t_loss(delivery,i_t,dt)
     x2 = x3/(1-t_bog-t_ul)
     if get_tp_loss(terminal,et3) == None:
         et2_loss= get_tp_loss(terminal,et2)
@@ -512,12 +507,10 @@ x1,xesa,xesb,x2,x3,xisa,xisb,x4,x5,et1_p,ets_p,et2_p,et3_p,t_fc,it1_p,its_p,it2_
 
 # literature
 # path=read_default_path()
-# endu=read_default_endu() 
-# dist=read_default_dist()
-# trans=read_default_trans()
+# end=read_default_end() 
 # terminal=read_default_terminal()
 # storage=read_default_storage()
-# user_data=(path,endu,dist,trans,terminal,storage)
+# user_data=(path,end,delivery,terminal,storage)
 # eff,carbon,cost,b_cost_1,b_cost_2 =main_fun(i_u='CH20',i_t='LH2S',i_d='CH40P',demand=380,dt=23407,dd=0,lfs=1.3,lfd=1.23,ufs=0.90,ufd=0.90,sps=35,spd=66,drs=0.075,drd=0.075,eps=46,epd=160,gefs=0.016,gefd=0.367,effps=0.45,effpd=0.45,h2p=2,hef=0.5,cts=0.0,ctd=0.0,fpt=0.115,fps=0.0527,user_data=user_data)#12*1.1*1.11/(1000000/3600)
 # print('Efficiency:',eff,'Carbon:',carbon,'Cost:',cost)
 # print('Breakdown by processes:',b_cost_1)

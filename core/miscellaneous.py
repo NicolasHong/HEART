@@ -212,6 +212,30 @@ def round_df(df,d):
         df = df.round(d)
     return df
 
+def search_default_lf(user_df,index_list,default_df,user_lf,default_val):
+    columns_list = default_df.columns.tolist()
+    if user_df.empty != True: #user_df.values != []
+        diff = list(set(user_df.index.tolist()).difference(set(index_list)))
+        user_df = user_df.drop(diff,axis=0)    
+    new_index = list(set(index_list).difference(set(user_df.index.tolist())))
+    for n in new_index:
+        temp =tuple(n.split('_'))
+        g = temp[0]
+        i_ii = temp[1]
+        if len(temp)>2:
+            for k in temp[2:]:
+                i_ii = i_ii + '_' + k
+        lf = user_lf.loc[g,'lf'] 
+        lfnp = get_lf_ndarray(columns_list,lf)
+        try:
+            teda = default_df.loc[i_ii]
+            user_df = user_df.append(pd.Series(teda*lfnp,name=n),ignore_index=False)   
+        except KeyError:
+            user_df = user_df.append(pd.Series(np.ones(len(columns_list))*default_val,index=columns_list,name=n),ignore_index=False)   
+            text =  n + ' is not in "Terminal" data bank. Please provide"'
+            messagebox.showinfo('Warning',text)    
+    return user_df
+
 def search_default(user_df,index_list,default_df,columns_list,default_val,index_name):
     """
     Serach data for user_df 's index_list from default_df.
@@ -273,6 +297,27 @@ def update_by_columns(user_df,to_add,default_df,default_val):
         fill_val.fillna(default_val)
         user_df = user_df.T.fillna(fill_val.to_dict()).T  # Currently only can fill with dict/Series column by column
     return user_df  
+
+def list_to_df(l,name='indexname'):
+    df = pd.DataFrame(columns=[name])
+    df.set_index(name,inplace=True)  
+    for m in l:
+        newpd = pd.DataFrame({name:[m]})
+        newpd.set_index(name,inplace=True)   
+        df = df.append(newpd)
+    return df
+
+def i_ii_dict(i_ii):
+    r_dict = {}
+    for m in i_ii:
+        i,ii = m.split('_')
+        if i not in r_dict:
+            r_dict[i] = [ii]
+        else:
+            temp = r_dict[i]
+            temp.append(ii)
+            r_dict[i] = temp
+    return r_dict
 
 def remove_none(arr):
     """
