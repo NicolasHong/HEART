@@ -643,11 +643,9 @@ class AppGUI(tk.Tk):
 
         default1 = pd.DataFrame(columns=['HSC','Production','ExportT','Transmission','ImportT','Distribution','EndUser','Production1','ExportT1','Transmission1','ImportT1','Distribution1','EndUser1'])
         default1.set_index('HSC',inplace=True)
-        self.user_hsc_cost = misc.read_csv(self.user_dir_transport + 'user_hsc_cos.csv',default = default1) 
+        self.user_hsc_cost = misc.read_csv(self.user_dir_transport + 'user_hsc_cost.csv',default = default1) 
         # self.user_hsc = self.user_hsc_cost.index.tolist()
-
-        self.user_hsc = misc.read_csv(self.user_dir_transport + 'user_usc.csv',default=default1).index.tolist() 
-        
+        self.user_hsc = misc.read_csv(self.user_dir_transport + 'user_hsc.csv',default=default1).index.tolist() 
     def optimization_data(self):
         pass
 
@@ -781,8 +779,8 @@ class Basic_Information(ttk.Frame):
       
         self.FM_frame_gc = misc.FrameTreeButton(self.frame_main,width=400,height=170,text='Selected Locations') 
         self.FM_frame_gc.place(x=490,y=0,anchor="nw") 
-        self.FM_tree_gc = self.FM_frame_gc.tree
-        self.FM_tree_gc.bind('<<TreeviewSelect>>',lambda event:self.FM_tree_cg_selected(event,controller))    
+        self.FMGC_tree = self.FM_frame_gc.tree
+        self.FMGC_tree.bind('<<TreeviewSelect>>',lambda event:self.FM_tree_cg_selected(event,controller))    
 
         #frame LF
         self.frame_lf = misc.FrameTreeButton(self.scrollable_frame,width=300,height=200,text='Financial',import_c=lambda:self.import_file_lf(controller)) 
@@ -870,7 +868,7 @@ class Basic_Information(ttk.Frame):
         self.loading_from_project(controller)
 
     def loading_from_project(self,controller):
-        tree.treeview_show(self.FM_tree_gc,controller.user_gcountry,200,200)
+        tree.treeview_show(self.FMGC_tree,controller.user_gcountry,200,200)
         self.refresh_tables(controller)
         # update clocation
         self.update_clocation(controller)
@@ -1101,7 +1099,7 @@ class Basic_Information(ttk.Frame):
         self.FM_cbb_location.delete(0, "end") 
         controller.user_locations.append(location)
         controller.user_gcountry.loc[location] = country
-        tree.treeview_show(self.FM_tree_gc,controller.user_gcountry,200,200)
+        tree.treeview_show(self.FMGC_tree,controller.user_gcountry,200,200)
         controller.user_gcountry.to_csv(controller.user_dir_basic+'user_gcountry.csv')
         controller.user_countries = list(set(controller.user_gcountry.loc[:,'country']))
 
@@ -1121,13 +1119,13 @@ class Basic_Information(ttk.Frame):
         self.update_user_locations_pages(controller)        
 
     def user_locations_delete(self,controller):
-        selected = tree.treeview_current_selection(self.FM_tree_gc)
+        selected = tree.treeview_current_selection(self.FMGC_tree)
         selected.reverse()
         for i in selected:
             controller.user_locations.pop(i)
         to_drop =list(set(controller.user_gcountry.index.tolist()).difference(set(controller.user_locations)))
         controller.user_gcountry= controller.user_gcountry.drop(index=to_drop)
-        tree.treeview_show(self.FM_tree_gc,controller.user_gcountry,200,200)
+        tree.treeview_show(self.FMGC_tree,controller.user_gcountry,200,200)
         controller.user_gcountry.to_csv(controller.user_dir_basic+'user_gcountry.csv')
         controller.user_countries = list(set(controller.user_gcountry.loc[:,'country']))
         # update clocation
@@ -1143,7 +1141,7 @@ class Basic_Information(ttk.Frame):
     def user_locations_clear(self,controller):
         controller.user_locations = []
         controller.user_gcountry= controller.user_gcountry.drop(index=controller.user_gcountry.index)
-        tree.treeview_show(self.FM_tree_gc,controller.user_gcountry,200,200)
+        tree.treeview_show(self.FMGC_tree,controller.user_gcountry,200,200)
         controller.user_gcountry.to_csv(controller.user_dir_basic+'user_gcountry.csv')
         controller.user_countries = list(set(controller.user_gcountry.loc[:,'country']))
         controller.user_clocation = {}
@@ -1159,7 +1157,7 @@ class Basic_Information(ttk.Frame):
         if self.display_option.get() ==3:
             pass
         else:
-            self.refresh_tables(controller,selected=tree.treeview_current_selection(self.FM_tree_gc))
+            self.refresh_tables(controller,selected=tree.treeview_current_selection(self.FMGC_tree))
 
     def update_clocation(self,controller):
         controller.user_clocation={}
@@ -1339,8 +1337,8 @@ class H2_Production(ttk.Frame):
 
         self.FM_frame_gpei = misc.FrameTreeButton(self.frame_main,width=400,height=310,text='Selected Production') 
         self.FM_frame_gpei.place(x=800,y=0,anchor="nw") 
-        self.FM_tree_gpei = self.FM_frame_gpei.tree
-        self.FM_tree_gpei.bind('<<TreeviewSelect>>',lambda event:self.FM_tree_gpei_selected(controller))    
+        self.FMGPEI_tree = self.FM_frame_gpei.tree
+        self.FMGPEI_tree.bind('<<TreeviewSelect>>',lambda event:self.FMGPEI_tree_selected(controller))    
 
         # self.display_option = tk.IntVar()
         # self.display_option.set(3)
@@ -1356,7 +1354,7 @@ class H2_Production(ttk.Frame):
         self.FM_frame_ted.place(x=10,y=70,anchor="nw",width=780, height =230)
         self.FM_FTEDP_canvas = tk.Canvas(self.FM_frame_ted)
         self.FM_FTEDP_scrollbar = ttk.Scrollbar(self.FM_frame_ted, orient="vertical", command=self.FM_FTEDP_canvas.yview)
-        self.FM_FTEDP_scrollable_frame = ttk.Frame(self.FM_FTEDP_canvas,width=780,height=600,style='SgEC.TFrame')#
+        self.FM_FTEDP_scrollable_frame = ttk.Frame(self.FM_FTEDP_canvas,width=780,height=200,style='SgEC.TFrame')#
         self.FM_FTEDP_scrollable_frame.bind(
             "<Configure>",
             lambda e: self.FM_FTEDP_canvas.configure(
@@ -1368,7 +1366,7 @@ class H2_Production(ttk.Frame):
         self.FM_FTEDP_canvas.place(x=0,y=0,width=780,height=200)#
         self.FM_FTEDP_scrollbar.pack(side="right", fill="y")
         self.FM_FTEDP_frame = ttk.Frame(self.FM_FTEDP_scrollable_frame,style='SgEC.TFrame')
-        self.FM_FTEDP_frame.place(x=0,y=0,anchor="nw",width=780, height =600) 
+        self.FM_FTEDP_frame.place(x=0,y=0,anchor="nw",width=780, height =200) 
 
         self.labels = {}
         self.entry = {}
@@ -1387,7 +1385,8 @@ class H2_Production(ttk.Frame):
         'mincf':'Minimum operating capacity factor',
         'maxcf':'Minimum operating capacity factor'
         }
-
+        self.FM_FTEDP_scrollable_frame.configure(height =5+30*len(self.terms))
+        self.FM_FTEDP_frame.configure(height =5+30*len(self.terms))
         i = 0
         for term in self.terms:
             name = self.terms[term] + ' (' +  term  +')'
@@ -1454,7 +1453,7 @@ class H2_Production(ttk.Frame):
         self.loading_from_project(controller)
 
     def loading_from_project(self,controller):
-        tree.treeview_show(self.FM_tree_gpei,misc.list_to_df(controller.user_production,'location_production_energy_form'),400,100)
+        tree.treeview_show(self.FMGPEI_tree,misc.list_to_df(controller.user_production,'location_production_energy_form'),400,100)
         #update
         # self.search_default_h2p_tedp(controller)                            
         self.update_production_location(controller)
@@ -1475,8 +1474,8 @@ class H2_Production(ttk.Frame):
         self.FM_cbb_energy['values']= temp    
         self.FM_cbb_energy.current(0)   
         
-    def FM_tree_gpei_selected(self,controller):
-        selected = tree.treeview_current_selection(self.FM_tree_gpei)
+    def FMGPEI_tree_selected(self,controller):
+        selected = tree.treeview_current_selection(self.FMGPEI_tree)
         if len(selected)==1:
             (g,p,e,i)=tuple(controller.user_production[selected[0]].split('_'))
             self.refresh_ted_current(location=g,technology=p,energy=e,form=i,controller=controller)
@@ -1517,7 +1516,7 @@ class H2_Production(ttk.Frame):
         # self.FM_cbb_form.delete(0, "end") 
         ## readonly cannot be deleted
         controller.user_production.append(self.current_gpei)          
-        tree.treeview_show(self.FM_tree_gpei,misc.list_to_df(controller.user_production,'location_production_energy_form'),400,100)
+        tree.treeview_show(self.FMGPEI_tree,misc.list_to_df(controller.user_production,'location_production_energy_form'),400,100)
         #update
         self.search_default_h2p_tedp(controller)                            
         self.update_production_location(controller)
@@ -1534,11 +1533,11 @@ class H2_Production(ttk.Frame):
         self.refresh_ted_current(location,technology,energy,form,controller=controller)
 
     def user_production_delete(self,controller):
-        selected = tree.treeview_current_selection(self.FM_tree_gpei)
+        selected = tree.treeview_current_selection(self.FMGPEI_tree)
         selected.reverse()
         for i in selected:
             controller.user_production.pop(i)
-        tree.treeview_show(self.FM_tree_gpei,misc.list_to_df(controller.user_production,'location_production_energy_form'),400,100)
+        tree.treeview_show(self.FMGPEI_tree,misc.list_to_df(controller.user_production,'location_production_energy_form'),400,100)
         #update
         self.search_default_h2p_tedp(controller)                            
         self.update_production_location(controller)
@@ -1556,7 +1555,7 @@ class H2_Production(ttk.Frame):
     
     def user_production_clear(self,controller):
         controller.user_production = []
-        tree.treeview_show(self.FM_tree_gpei,controller.user_production,'location_production_energy_form',400,100)
+        tree.treeview_show(self.FMGPEI_tree,controller.user_production,'location_production_energy_form',400,100)
         #update
         self.search_default_h2p_tedp(controller)                            
         self.update_production_location(controller)
@@ -2229,28 +2228,37 @@ class H2_Transport(ttk.Frame):
         self.FM_line_dg = self.FM_canvas.create_line(1110,50,1150,50,1150,60,arrow=tk.LAST,width=3)
 
         self.FM_button_add_t = ttk.Button(self.frame_main,text='Add Terminal',style='SgEC3.TButton',command=lambda:self.add_terminal_cbb(controller))   
-        self.FM_button_add_t.place(x=300,y=100,anchor="nw",width=120) 
+        self.FM_button_add_t.place(x=200,y=100,anchor="nw",width=120) 
         self.FM_button_delete_t = ttk.Button(self.frame_main,text='Delete Terminal',style='SgEC3.TButton',command=lambda:self.delete_terminal_cbb(controller))   
         self.FM_button_delete_t.place(x=450,y=100,anchor="nw",width=120) 
 
         self.FM_button_add_sc = ttk.Button(self.frame_main,text='Add HSC',style='SgEC3.TButton',command=lambda:self.user_hsc_add(controller))   
-        self.FM_button_add_sc.place(x=650,y=100,anchor="nw",width=100) 
+        self.FM_button_add_sc.place(x=600,y=100,anchor="nw",width=100) 
         self.FM_button_delete_sc = ttk.Button(self.frame_main,text='Delete HSC',style='SgEC3.TButton',command=lambda:self.user_hsc_delete(controller))   
-        self.FM_button_delete_sc.place(x=780,y=100,anchor="nw",width=100) 
+        self.FM_button_delete_sc.place(x=730,y=100,anchor="nw",width=100) 
         self.FM_button_clear_sc = ttk.Button(self.frame_main,text='Delete All',style='SgEC3.TButton',command=lambda:self.user_hsc_clear(controller))   
-        self.FM_button_clear_sc.place(x=900,y=100,anchor="nw",width=100) 
-
+        self.FM_button_clear_sc.place(x=860,y=100,anchor="nw",width=100) 
 
         self.FM_frame_hsc = misc.FrameTreeButton(self.frame_main,width=600,height=310,text='Selected HSC') 
         self.FM_frame_hsc.place(x=600,y=150,anchor="nw") 
         self.FMHSC_tree = self.FM_frame_hsc.tree
-        # self.FMHSC_tree.bind('<<TreeviewSelect>>',lambda event:self.FMHSC_tree_selected(controller))    
+        self.FMHSC_tree.bind('<<TreeviewSelect>>',lambda event:self.FMHSC_tree_selected(controller))    
 
+        self.display_option = tk.IntVar()
+        self.display_option.set(3)
+        self.FM_rb_1 = ttk.Radiobutton(self.frame_main, text='Single', variable=self.display_option,value=1,style='SgEC.TCheckbutton')
+        self.FM_rb_1.place(x=800,y=145,anchor="nw") 
+        self.FM_rb_2 = ttk.Radiobutton(self.frame_main, text='Multiple', variable=self.display_option,value=2,style='SgEC.TCheckbutton')
+        self.FM_rb_2.place(x=900,y=145,anchor="nw") 
+        self.FM_rb_3 = ttk.Radiobutton(self.frame_main, text='Dispaly All', variable=self.display_option,value=3,style='SgEC.TCheckbutton')
+        self.FM_rb_3.place(x=1000,y=145,anchor="nw") 
+        self.FM_rb_3.bind('<Button-1>', lambda event:self.refresh_tables(controller,selected=None))   
+      
         self.FM_frame_ted = ttk.LabelFrame(self.frame_main, text='Data for current selection',style='SgEC.TLabelframe')
         self.FM_frame_ted.place(x=10,y=150,anchor="nw",width=580, height =310)
         self.FM_FTED_canvas = tk.Canvas(self.FM_frame_ted)
         self.FM_FTED_scrollbar = ttk.Scrollbar(self.FM_frame_ted, orient="vertical", command=self.FM_FTED_canvas.yview)
-        self.FM_FTED_scrollable_frame = ttk.Frame(self.FM_FTED_canvas,width=580,height=800,style='SgEC.TFrame')#
+        self.FM_FTED_scrollable_frame = ttk.Frame(self.FM_FTED_canvas,width=580,height=600,style='SgEC.TFrame')#
         self.FM_FTED_scrollable_frame.bind(
             "<Configure>",
             lambda e: self.FM_FTED_canvas.configure(
@@ -2262,7 +2270,7 @@ class H2_Transport(ttk.Frame):
         self.FM_FTED_canvas.place(x=0,y=0,width=580,height=280)#
         self.FM_FTED_scrollbar.pack(side="right", fill="y")
         self.FM_FTED_frame = ttk.Frame(self.FM_FTED_scrollable_frame,style='SgEC.TFrame')
-        self.FM_FTED_frame.place(x=0,y=0,anchor="nw",width=580, height =800) 
+        self.FM_FTED_frame.place(x=0,y=0,anchor="nw",width=580, height =280) 
 
         #frame5
         self.frame5 = misc.FrameTreeButton(self.scrollable_frame,width=1220, height =300, text='Transport Cost Breakdown')
@@ -2334,14 +2342,36 @@ class H2_Transport(ttk.Frame):
 
 
         self.terminal_terms= {
-            'ref':'Reference capacity, TPD',
-            'capex':'Capital cost, M$',
-            'sf':'Scaling factor',
+        'ref':'Reference capacity, TPD',
+        'capex':'Captial cost for reference capacity, Million $',
+        'sf':'Scalling factor of capital cost',
+        'b':'Capital cost for reference capacity, Million $',
+        'fxopex':'Fixed operating cost factor (of capital cost)',
+        'power':'Power consumption, kWh/kg H2',
+        'loss': 'H2 loss during process, %',
+        'eco2':'Emitted CO2, kg CO2/kg H2',
+        'cco2':'Capttured CO2, kg CO2/kg H2',
+        'lt':'Plant lifetime, year',
+        'minc':'Minimum capacity, TPD',
+        'maxc':'Maximum capacity, TPD',
+        'mincf':'Minimum operating capacity factor',
+        'maxcf':'Minimum operating capacity factor',
+        'type':'Terminal type'        
         }
         self.storage_terms = {
-            'ref':'Reference capacity, TPD',
-            'capex':'Capital cost, M$',
-            'sf':'Scaling factor',
+        'ref':'Reference capacity, TPD',
+        'capex':'Captial cost for reference capacity, Million $',
+        'sf':'Scalling factor of capital cost',
+        'b':'Capital cost for reference capacity, Million $',
+        'fxopex':'Fixed operating cost factor (of capital cost)',
+        'power':'Power consumption, kWh/kg H2',
+        'stt':'Storage time, days',
+        'loss':'H2 loss during process, %',
+        'lt':'Plant lifetime, year',
+        'minc':'Minimum capacity, TPD',
+        'maxc':'Maximum capacity, TPD',
+        'mincf':'Minimum operating capacity factor',
+        'maxcf':'Minimum operating capacity factor'    
         }
         self.delivery_terms = {
             'bog':'Boil-off gas',
@@ -2349,9 +2379,21 @@ class H2_Transport(ttk.Frame):
             'sfc':'Specific cost',
         }
         self.end_terms = {
-            'sfc':'Specific cost',
-            'power':'Power consumption',
-            'loss':'Loss',            
+        'sfc':'Specific fixed cost, $/kg H2',
+        'ref':'Reference capacity, TPD',
+        'capex':'Captial cost for reference capacity, Million $',
+        'sf':'Scalling factor of capital cost',
+        'b':'Capital cost for reference capacity, Million $',
+        'fxopex':'Fixed operating cost factor (of capital cost)',
+        'power':'Power consumption, kWh/kg H2',
+        'loss': 'H2 loss during process, %',
+        'eco2':'Emitted CO2, kg CO2/kg H2',
+        'cco2':'Capttured CO2, kg CO2/kg H2',
+        'lt':'Plant lifetime, year',
+        'minc':'Minimum capacity, TPD',
+        'maxc':'Maximum capacity, TPD',
+        'mincf':'Minimum operating capacity factor',
+        'maxcf':'Minimum operating capacity factor'           
         }  
         self.terms = {
         'terminal':self.terminal_terms,
@@ -2398,7 +2440,6 @@ class H2_Transport(ttk.Frame):
         self.update_terminal_storage_etc(controller)
         # update
         self.refresh_tables(controller)
-        self.save_to_csv(controller)
         controller.update_steps_done()
         # self.transport_calculate(controller)
 
@@ -2492,7 +2533,11 @@ class H2_Transport(ttk.Frame):
             if  self.current_which =='' or self.current_which != which: 
                 for child in self.FM_FTED_frame.winfo_children():
                     child.destroy()
-
+                new_h = (len(self.terms[which]))*30+5
+                if new_h > 280:
+                    self.FM_FTED_frame.configure(height=new_h)
+                    self.FM_FTED_scrollable_frame.configure(height=new_h)
+                                    
                 i = 0
                 for term in self.terms[which]:
                     name = self.terms[which][term] + ' (' +  term  +')'
@@ -2503,7 +2548,7 @@ class H2_Transport(ttk.Frame):
                     entry = ttk.Entry(self.FM_FTED_frame,textvariable=var,font=self.c_style.f3, width=10)      
                     entry.place(x=10+440,y=5 + i*30,anchor="nw") 
                     i = i + 1
-                    # entry.bind('<Return>', lambda event,term=term:self.revise_setting_current(controller,term))    
+                    entry.bind('<Return>', lambda event,term=term,which=which,select=select,user_df=user_df:self.revise_ted_current(controller,term,which,select,user_df))    
                     self.labels[which][term] = label
                     self.entry[which][term] = entry 
                     self.entry_var[which][term] = var
@@ -2515,13 +2560,18 @@ class H2_Transport(ttk.Frame):
         for term in self.terms[which]:
             self.entry_var[which][term].set(str(self.current[term])) 
 
-    def revise_ted_current(self,controller,term):
-        pass
-        # self.selected_proj_set.loc[self.current_cd,term] = float(self.entry_var[term].get())
-        # controller.user_proj_set.loc[self.current_cd,term] = float(self.entry_var[term].get())
-        # controller.user_proj_set.to_csv(controller.user_dir_demand+'user_proj_set.csv')
-        # tree.treeview_show(self.FMFS_tree,self.selected_proj_set.iloc[:,1:],150,60,sort_col=False)
+    def revise_ted_current(self,controller,term,which,select,user_df):
+        
+        user_df.loc[select,term] = float(self.entry_var[which][term].get())
+        # controller.user_h2p_tedp.to_csv(controller.user_dir_transport+'user_h2p_tedp.csv')
+        self.save_to_csv(controller)
+        self.refresh_tables(controller)
 
+    def FMHSC_tree_selected(self,controller):
+        if self.display_option.get() ==3:
+            pass
+        else:
+            self.refresh_tables(controller,selected=tree.treeview_current_selection(self.FMHSC_tree))
 
     # def transport_calculate(self,controller):
     #     # col_p1,col_et1,col_t1,col_it1,col_d1,col_eu1,col_p2,col_et2,col_t2,col_it2,col_d2,col_eu2,col, = [],[],[],[],[],[],[],[],[],[],[],[],[]
@@ -2566,7 +2616,7 @@ class H2_Transport(ttk.Frame):
 
     #     controller.user_hsc_cost = controller.user_hsc_cost.round(2)
     #     tree.treeview_show(self.F5_tree1,controller.user_hsc_cost,500,100)
-    #     controller.user_hsc_cost.to_csv(controller.user_dir_transport+'user_hsc_cos.csv')
+    #     controller.user_hsc_cost.to_csv(controller.user_dir_transport+'user_hsc_cost.csv')
     #     self.plot_h2cost(controller)
            
     # def plot_h2cost(self,controller):
@@ -2757,13 +2807,13 @@ class H2_Transport(ttk.Frame):
         controller.user_end = df if b == True else controller.user_end
         tree.treeview_show(self.FEN_tree,controller.user_end,250,100)
 
-    def refresh_tables(self,controller):
-        tree.treeview_show(self.FMHSC_tree,misc.list_to_df(controller.user_hsc,'location_form_location_form'),600,100)
-        tree.treeview_show(self.FEN_tree,controller.user_end,250,100)
-        tree.treeview_show(self.FD_tree,controller.user_delivery,100,100)
-        tree.treeview_show(self.FS_tree,controller.user_storage,150,100)
-        tree.treeview_show(self.FT_tree,controller.user_terminal,250,100)
-        tree.treeview_show(self.FDD_tree,controller.user_dd,200,100)
+    def refresh_tables(self,controller,selected=None):
+        tree.treeview_show(self.FMHSC_tree,misc.list_to_df(controller.user_hsc,'location_form_location_form'),600,100,None)
+        tree.treeview_show(self.FEN_tree,controller.user_end,250,100,selected)
+        tree.treeview_show(self.FD_tree,controller.user_delivery,100,100,selected)
+        tree.treeview_show(self.FS_tree,controller.user_storage,150,100,selected)
+        tree.treeview_show(self.FT_tree,controller.user_terminal,250,100,selected)
+        tree.treeview_show(self.FDD_tree,controller.user_dd,200,100,selected)
                   
     def save_to_csv(self,controller):
         misc.list_to_df(controller.user_hsc,'location_form_location_form').to_csv(controller.user_dir_transport+'user_hsc.csv')
