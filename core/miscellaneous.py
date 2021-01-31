@@ -272,6 +272,31 @@ def search_default(user_df,index_list,default_df,columns_list,default_val,index_
             user_df = user_df.append(new_df,ignore_index=False)
     return user_df  
 
+
+def copy_default(user_df,index_list,gcountry,clocation):
+    """
+    Cope data for user_df 's index_list from 
+    """
+    #find new index
+    diff = list(set(index_list).difference(set(user_df.index.tolist())))
+    diff_t =diff[0].split('_')
+    if len(diff_t)>1:
+        g = diff_t[0]
+        k = diff_t[1]
+    else:
+        g = diff_t[0]
+    country = gcountry.loc[g,'country']
+    location = clocation[country][0]
+    
+    if len(diff_t)>1:
+        g_k = location + '_' + k 
+    else:
+        g_k = location
+    ref = user_df.loc[g_k] # ref is a Serie
+    ref = ref.rename(diff[0])
+    user_df = user_df.append(ref,ignore_index=False)
+    return user_df  
+
 def update_by_columns(user_df,to_add,default_df,default_val):
     """ 
     update user_df for new columns (to_add) from default_df.

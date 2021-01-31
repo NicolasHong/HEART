@@ -875,7 +875,9 @@ class Basic_Information(ttk.Frame):
         #update
         self.update_selected_energy(controller)
         #update tables
-        # self.update_tables(controller)
+        # self.search_default_data(controller)
+        # self.save_to_csv(controller)
+        # self.refresh_tables(controller)
         # self.update_energyp_all(controller)
         #update page
         self.update_user_locations_pages(controller)
@@ -939,7 +941,7 @@ class Basic_Information(ttk.Frame):
         controller.user_eftf.loc[row,column] = float(new_value)
         controller.user_eftf.to_csv(controller.user_dir_basic+'user_eftf.csv')
 
-    def update_tables(self,controller):
+    def search_default_data(self,controller):
         self.search_default_lf(controller)
         self.search_default_gridp(controller)
         self.search_default_gridef(controller)
@@ -954,8 +956,20 @@ class Basic_Information(ttk.Frame):
         self.search_default_eftf(controller)
         self.search_default_efsf(controller)
 
-        self.save_to_csv(controller)
-        self.refresh_tables(controller)
+    def copy_default_data(self,controller):
+        controller.user_lf = misc.copy_default(controller.user_lf,controller.user_locations,controller.user_gcountry,controller.user_clocation)
+        controller.user_gridp = misc.copy_default(controller.user_gridp,controller.user_locations,controller.user_gcountry,controller.user_clocation)
+        controller.user_gridef = misc.copy_default(controller.user_gridef,controller.user_locations,controller.user_gcountry,controller.user_clocation)
+        controller.user_ct = misc.copy_default(controller.user_ct,controller.user_locations,controller.user_gcountry,controller.user_clocation)        
+        controller.user_energyp_ng = misc.copy_default(controller.user_energyp_ng,self.selected_energy_ng,controller.user_gcountry,controller.user_clocation) 
+        controller.user_energyp_coal = misc.copy_default(controller.user_energyp_coal,self.selected_energy_coal,controller.user_gcountry,controller.user_clocation) 
+        controller.user_energyp_biomass = misc.copy_default(controller.user_energyp_biomass,self.selected_energy_biomass,controller.user_gcountry,controller.user_clocation) 
+        controller.user_energyp_lcoe = misc.copy_default(controller.user_energyp_lcoe,self.selected_energy_lcoe,controller.user_gcountry,controller.user_clocation) 
+        controller.user_co2ds = misc.copy_default(controller.user_co2ds,controller.user_locations,controller.user_gcountry,controller.user_clocation) 
+        controller.user_fps = misc.copy_default(controller.user_fps,controller.user_locations,controller.user_gcountry,controller.user_clocation) 
+        controller.user_fpt = misc.copy_default(controller.user_fpt,controller.user_locations,controller.user_gcountry,controller.user_clocation) 
+        controller.user_efsf = misc.copy_default(controller.user_efsf,controller.user_locations,controller.user_gcountry,controller.user_clocation) 
+        controller.user_eftf = misc.copy_default(controller.user_eftf,controller.user_locations,controller.user_gcountry,controller.user_clocation) 
 
     def search_default_lf(self,controller):
         controller.user_lf = misc.search_default(controller.user_lf,controller.user_locations,controller.default_lf,['lf','rate'],[1,0.08],'location')
@@ -1094,8 +1108,13 @@ class Basic_Information(ttk.Frame):
         if location in controller.user_locations:
             messagebox.showinfo('Warning','Exists! Please select another one')
             return
+        ind = 0
         if location not in controller.default_g:
-            messagebox.showinfo('Warning',location + ' is not in Databank! Default data is adopted. Please check and revise!')
+            if country not in controller.user_countries:
+                messagebox.showinfo('Warning',location + ' is not in Databank! Default data is adopted. Please check and revise!')
+            else:
+                ind = 1
+                messagebox.showinfo('Warning',location + ' is not in Databank! Default data as location in the same country is adopted. Please check and revise!')
         self.FM_cbb_location.delete(0, "end") 
         controller.user_locations.append(location)
         controller.user_gcountry.loc[location] = country
@@ -1113,7 +1132,12 @@ class Basic_Information(ttk.Frame):
         #update
         self.update_selected_energy(controller)
         #update tables
-        self.update_tables(controller)
+        if ind ==1:
+            self.copy_default_data(controller)
+        else:
+            self.search_default_data(controller)
+        self.save_to_csv(controller)
+        self.refresh_tables(controller)
         self.update_energyp_all(controller)
         #update page
         self.update_user_locations_pages(controller)        
@@ -1133,7 +1157,9 @@ class Basic_Information(ttk.Frame):
         #update
         self.update_selected_energy(controller)
         #update tables
-        self.update_tables(controller)
+        self.search_default_data(controller)
+        self.save_to_csv(controller)
+        self.refresh_tables(controller)
         self.update_energyp_all(controller)
         #update page
         self.update_user_locations_pages(controller)        
@@ -1148,7 +1174,7 @@ class Basic_Information(ttk.Frame):
         #update
         self.update_selected_energy(controller)
         #update tables
-        self.update_tables(controller)
+        self.search_default_data(controller)
         self.update_energyp_all(controller)
         #update page
         self.update_user_locations_pages(controller)  
@@ -1354,7 +1380,7 @@ class H2_Production(ttk.Frame):
         self.FM_frame_ted.place(x=10,y=70,anchor="nw",width=780, height =230)
         self.FM_FTEDP_canvas = tk.Canvas(self.FM_frame_ted)
         self.FM_FTEDP_scrollbar = ttk.Scrollbar(self.FM_frame_ted, orient="vertical", command=self.FM_FTEDP_canvas.yview)
-        self.FM_FTEDP_scrollable_frame = ttk.Frame(self.FM_FTEDP_canvas,width=780,height=200,style='SgEC.TFrame')#
+        self.FM_FTEDP_scrollable_frame = ttk.Frame(self.FM_FTEDP_canvas,width=780,height=600,style='SgEC.TFrame')#
         self.FM_FTEDP_scrollable_frame.bind(
             "<Configure>",
             lambda e: self.FM_FTEDP_canvas.configure(
@@ -1366,7 +1392,7 @@ class H2_Production(ttk.Frame):
         self.FM_FTEDP_canvas.place(x=0,y=0,width=780,height=200)#
         self.FM_FTEDP_scrollbar.pack(side="right", fill="y")
         self.FM_FTEDP_frame = ttk.Frame(self.FM_FTEDP_scrollable_frame,style='SgEC.TFrame')
-        self.FM_FTEDP_frame.place(x=0,y=0,anchor="nw",width=780, height =200) 
+        self.FM_FTEDP_frame.place(x=0,y=0,anchor="nw",width=780, height =600) 
 
         self.labels = {}
         self.entry = {}
@@ -2270,7 +2296,7 @@ class H2_Transport(ttk.Frame):
         self.FM_FTED_canvas.place(x=0,y=0,width=580,height=280)#
         self.FM_FTED_scrollbar.pack(side="right", fill="y")
         self.FM_FTED_frame = ttk.Frame(self.FM_FTED_scrollable_frame,style='SgEC.TFrame')
-        self.FM_FTED_frame.place(x=0,y=0,anchor="nw",width=580, height =280) 
+        self.FM_FTED_frame.place(x=0,y=0,anchor="nw",width=580, height =600) 
 
         #frame5
         self.frame5 = misc.FrameTreeButton(self.scrollable_frame,width=1220, height =300, text='Transport Cost Breakdown')
