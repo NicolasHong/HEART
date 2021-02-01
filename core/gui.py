@@ -2366,6 +2366,11 @@ class H2_Transport(ttk.Frame):
             'bog':'Boil-off gas',
             'ul':'Unloading loss',
             'sfc':'Specific cost',
+            'fuel':'Fuel consumption',
+            'speed':'Delivery speed',
+            'unloadt':'Unloading time',
+            'loadt':'Loading time',
+            'power':'Power consumption'
         }
         self.end_terms = {
         'sfc':'Specific fixed cost, $/kg H2',
