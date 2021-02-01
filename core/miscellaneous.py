@@ -212,6 +212,14 @@ def round_df(df,d):
         df = df.round(d)
     return df
 
+def delivery_mode(form):
+    if form.endswith('S'):
+        return 'ship'
+    elif form.endswith('P'):
+        return 'pipe' 
+    elif form.endswith('T'):
+        return 'truck'
+
 def search_default_lf(user_df,index_list,default_df,user_lf,default_val):
     columns_list = default_df.columns.tolist()
     if user_df.empty != True: #user_df.values != []
