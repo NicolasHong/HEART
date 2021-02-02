@@ -216,6 +216,7 @@ class AppGUI(tk.Tk):
         self.tabControl = ttk.Notebook(self,style='SgEC1.TNotebook')     # Create Tab Control 
         self.tabs = {}
         self.tabControl.place(x=0,y=40,anchor="nw",width=1280,height=760)
+        # self.tabControl.place(x=0,y=40,anchor="nw",relwidth=1,relheight=1)
 
     @misc.logit
     def add_page(self,page):
@@ -661,7 +662,8 @@ class Welcome(ttk.Frame):
         ttk.Frame.__init__(self,parent,style='SgEC.TFrame')
                       
         self.lable1 = ttk.Label(self,text='H2SC Structure...',style='SgEC1.TLabel')    
-        self.lable1.place(x=320,y=40,anchor="n")        
+        self.lable1.place(x=320,y=40,anchor="n")     
+        # self.lable1.place(relx=320/1280,y=40,anchor="n")       
         self.structure_file = tk.PhotoImage(file=docs_dir_figure + 'Structure2.png') 
         self.structure = ttk.Label(self,image=self.structure_file)  #, bd=0height=40,width=280,bg='white',
         self.structure.place(x=320,y=80,anchor="n")
@@ -1302,6 +1304,11 @@ class Basic_Information(ttk.Frame):
         try:
             controller.tabs['H2_Production'].FM_cbb_location["values"]= controller.user_locations
         except KeyError:
+            pass
+        try:
+            for i in controller.tabs['H2_Transport'].FM_cbb_tg:
+                controller.tabs['H2_Transport'].FM_cbb_tg[i]["values"]= controller.user_locations
+        except KeyError: # KeyError if 'H2_Transport' tab does not exists. 
             pass
         try:
             controller.tabs['H2_Demand'].FM_cbb["values"]= controller.user_countries   

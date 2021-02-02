@@ -100,9 +100,8 @@ class AppGUI_tool(tk.Tk,tk.Toplevel):
 
                 self.default_pathway = misc.read_csv(docs_dir_default_transport + 'DefaultPathway.csv') 
                 self.default_path = misc.read_csv(docs_dir_default_transport + 'DefaultPath.csv') 
-                self.default_endu = misc.read_csv(docs_dir_default_transport + 'DefaultEndU.csv') 
-                self.default_dist = misc.read_csv(docs_dir_default_transport + 'DefaultDistribution.csv') 
-                self.default_trans =  misc.read_csv(docs_dir_default_transport + 'DefaultTransmission.csv') 
+                self.default_end = misc.read_csv(docs_dir_default_transport + 'DefaultEnd.csv') 
+                self.default_delivery = misc.read_csv(docs_dir_default_transport + 'DefaultDelivery.csv')
                 self.default_terminal = misc.read_csv(docs_dir_default_transport + 'DefaultTerminal.csv') 
                 self.default_storage = misc.read_csv(docs_dir_default_transport + 'DefaultStorage.csv') 
 
@@ -944,7 +943,7 @@ class Transport_Sensitivity(ttk.Frame):
         lfs,ufs,sps,drs,eps,gefs,effps,cts= [self.parameters[i] for i in ['lfs','ufs','sps','drs','eps','gefs','effps','cts']]
         ngp,ngef,ngefc,gp,gef,gefc = [self.parameters[i] for i in ['ngp','ngef','ngefc','gp','gef','gefc']]
 
-        user_data = (controller.default_path,controller.default_endu,controller.default_dist,controller.default_trans,controller.default_terminal,controller.default_storage)
+        user_data = (controller.default_path,controller.default_end,controller.default_delivery,controller.default_terminal,controller.default_storage)
         
         self.pathway_cost = pd.DataFrame(columns=['pathway','Landed Cost','HSC penalty, %','Carbon Emissions','Carbon Avoidance','Carbon Avoidance Cost','Production','Export T','Transmission','Import T','Distribution','End-User','H2 Required'])
         self.pathway_cost.set_index('pathway',inplace=True)
@@ -1058,7 +1057,7 @@ class Transport_Sensitivity(ttk.Frame):
         
         self.pathway_sen = pd.DataFrame(columns=['pathway'])
         self.pathway_sen.set_index('pathway',inplace=True)
-        user_data = (controller.default_path,controller.default_endu,controller.default_dist,controller.default_trans,controller.default_terminal,controller.default_storage)
+        user_data = (controller.default_path,controller.default_end,controller.default_delivery,controller.default_terminal,controller.default_storage)
 
         for p in pathway:
             path_list = controller.default_pathway.loc[p].values.tolist()
@@ -1112,7 +1111,7 @@ class Transport_Sensitivity(ttk.Frame):
         ngp,ngef,ngefc,gp,gef,gefc = [self.parameters[i] for i in ['ngp','ngef','ngefc','gp','gef','gefc']]
                 
         self.pathway_sen = {}
-        user_data = (controller.default_path,controller.default_endu,controller.default_dist,controller.default_trans,controller.default_terminal,controller.default_storage)
+        user_data = (controller.default_path,controller.default_end,controller.default_delivery,controller.default_terminal,controller.default_storage)
         result_p=False
         for p in pathway:
             path_list = controller.default_pathway.loc[p].values.tolist()
@@ -1165,7 +1164,7 @@ class Transport_Sensitivity(ttk.Frame):
         data = {}
         x = {}
         y = {}
-        user_data = (controller.default_path,controller.default_endu,controller.default_dist,controller.default_trans,controller.default_terminal,controller.default_storage)
+        user_data = (controller.default_path,controller.default_end,controller.default_delivery,controller.default_terminal,controller.default_storage)
         for k in pathway_dict:
             pathway_sen = {}
             for p in pathway_dict[k]:
