@@ -46,27 +46,6 @@ def af(lt,rate=0.08):
     af = (rate*(1+rate)**lt)/((1+rate)**lt-1)
     return af
 
-def read_default_path():
-    default_path=pd.read_csv(docs_dir_default_transport + 'DefaultPath.csv') 
-    default_path = default_path.set_index('i_ii_iii',drop=True)
-    return default_path
-def read_default_end():
-    default_end=pd.read_csv(docs_dir_default_transport + 'DefaultEnd.csv')    
-    default_end = default_end.set_index('i_ii',drop=True)
-    return default_end
-def read_default_delivery():
-    default_delivery=pd.read_csv(docs_dir_default_transport + 'DefaultDelivery.csv')    
-    default_delivery = default_delivery.set_index('i',drop=True)
-    return default_delivery
-def read_default_terminal():
-    default_terminal=pd.read_csv(docs_dir_default_transport + 'DefaultTerminal.csv')    
-    default_terminal = default_terminal.set_index('i_ii',drop=True)
-    return default_terminal
-def read_default_storage():
-    default_storage=pd.read_csv(docs_dir_default_transport + 'DefaultStorage.csv')    
-    default_storage = default_storage.set_index('i',drop=True)
-    return default_storage
-
 '''
 demand: TPD H2 in demand side
 i_u: CH20/LNH3 for power/industry, CH700 for refueling stations
@@ -133,7 +112,7 @@ def main_fun(i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gefs,g
     x3,xisa,xisb,x4,x5 = h2_d_f(it1,its,it2,it3,i_d,i_u,demand,spd,dd,user_data) 
     x1,xesa,xesb,x2 = h2_s_f(et1,ets,et2,et3,i_t,x3,sps,dt,user_data) 
     # print(x1,xesa,xesb,x2,x3,xisa,xisb,x4,x5)
-    # print(x1,x2,x3,x4,x5)
+
     et1_p,ets_p,et2_p,et3_p = get_tp_p(terminal,et1),get_s_p(storage,ets,sps),get_tp_p(terminal,et2),get_tp_p(terminal,et3)
     t_fc = get_t_fc(delivery,i_t,dt)
     t_pc = get_t_pc(delivery,i_t,dt)
@@ -380,33 +359,22 @@ x1,xesa,xesb,x2,x3,xisa,xisb,x4,x5,et1_p,ets_p,et2_p,et3_p,t_fc,t_pc,it1_p,its_p
         carbon_s = carbon_s/29.66*33.3 
         carbon_t = carbon_t/29.66*33.3 
         carbon_d = carbon_d/29.66*33.3 
-
-    # carbon = (x1*hef+(x1*et3_p)*gefs+x2*t_fc*dt/1000*2*cfhfo+(x3*it3_p+x5*u_p)*gefd+x4*d_fc*dd/1000*2*cfdiesel)/demand     
-    # carbon_s = (x1*hef+(x1*et3_p)*gefs)/demand
-    # carbon_t = (x2*t_fc*dt/1000*2*cfhfo)/demand
-    # carbon_d = ((x3*it3_p+x5*u_p)*gefd+x4*d_fc*dd/1000*2*cfdiesel)/demand          
+  
     return carbon,carbon_s,carbon_t,carbon_d
 
 def get_cost(i_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gefs,gefd,effps,effpd,h2p,hef,cts,ctd,fpt,fps,cfdiesel,cfhfo,
 et1_c,ets_c,et2_c,et3_c,t_c,it1_c,its_c,it2_c,it3_c,d_c,u_c,carbon_s,carbon_t,carbon_d,
 x1,xesa,xesb,x2,x3,xisa,xisb,x4,x5,et1_p,ets_p,et2_p,et3_p,t_fc,it1_p,its_p,it2_p,it3_p,d_fc,u_p):   
 
-    # x1*h2p+(x1*et1_p+xesa*ets_p+xesb*et2_p)*eps/1000+x2*t_fc*dt/1000*2*fps+(x3*it1_p+xisa*its_p+xisb*it2_p+x5*u_p)*epd/1000+x4*d_fc*dd*2*fpt
-    # cost = (x1*h2p+x1*et1_c+xesa*ets_c+xesb*et2_c+x2*t_c+x3*it1_c+xisa*its_c+xisb*it2_c+x4*d_c+x5*u_c)/demand \
-    # +carbon_s*cts + carbon_t*(cts+ctd)/2 + carbon_d *ctd 
-    
     cost = (x1*h2p+x1*hef*cts   + x1*et1_c+x1*et1_p*gefs*cts   +xesa*ets_c+xesa*ets_p*gefs*cts +xesb*et2_c+xesb*et2_p*gefs*cts + x1*et3_c+x1*et3_p*gefs*cts\
         +x2*t_c+x2*t_fc*dt/1000*2*cfhfo*(cts+ctd)/2\
         +x3*it1_c+x3*it1_p*gefd*ctd   +xisa*its_c+xisa*its_p*gefd*ctd   +xisb*it2_c+xisb*it2_p*gefd*ctd    +x3*it3_c+x3*it3_p*gefd*ctd\
         +x4*d_c+x4*d_fc*dd/1000*2*cfdiesel*ctd   +x5*u_c+x5*u_p*gefd*ctd)/demand 
     
-    # b_cost_1 = [h2p,et1_c,ets_c,et2_c,t_c,it1_c,its_c,it2_c,d_c,u_c]
-    # b_cost_1 = [h2p,et1_c+ets_c+et2_c,t_c,it1_c+its_c+it2_c,d_c,u_c]       
+    # b_cost_1 = [h2p,et1_c,ets_c,et2_c,t_c,it1_c,its_c,it2_c,d_c,u_c]  
     # b_cost_2 = [x1*h2p/demand,x1*et1_c/demand,xesa*ets_c/demand,xesb*et2_c/demand,x2*t_c/demand,x3*it1_c/demand,xisa*its_c/demand,xisb*it2_c/demand,x4*d_c/demand,x5*u_c/demand]  
-    # b_cost_2 = [x1*h2p/demand,x1*et1_c/demand+xesa*ets_c/demand+xesb*et2_c/demand,x2*t_c/demand,x3*it1_c/demand+xisa*its_c/demand+xisb*it2_c/demand,x4*d_c/demand,x5*u_c/demand]  
-
+    
     cost_x1 = (x1*h2p+x1*hef*cts)/x1 
-
     # cost_xesa = (x1*h2p+x1*hef*cts   + x1*et1_c+x1*et1_p*gefs*cts)/xesa
     # cost_xesb = (x1*h2p+x1*hef*cts   + x1*et1_c+x1*et1_p*gefs*cts   +xesa*ets_c+xesa*ets_p*gefs*cts)/xesb 
     cost_x2 =   (x1*h2p+x1*hef*cts   + x1*et1_c+x1*et1_p*gefs*cts   +xesa*ets_c+xesa*ets_p*gefs*cts +xesb*et2_c+xesb*et2_p*gefs*cts  +x1*et3_c+x1*et3_p*gefs*cts)/x2  - cost_x1
@@ -423,93 +391,376 @@ x1,xesa,xesb,x2,x3,xisa,xisb,x4,x5,et1_p,ets_p,et2_p,et3_p,t_fc,it1_p,its_p,it2_
         +x2*t_c+x2*t_fc*dt/1000*2*cfhfo*(cts+ctd)/2   +x3*it1_c+x3*it1_p*gefd*ctd  +xisa*its_c+xisa*its_p*gefd*ctd +xisb*it2_c+xisb*it2_p*gefd*ctd  +x3*it3_c+x3*it3_p*gefd*ctd+x4*d_c+x4*d_fc*dd/1000*2*cfdiesel*ctd)/x5  -cost_x4 -cost_x3 -cost_x2 -cost_x1
     cost_x6 = cost - cost_x5 - cost_x4 -cost_x3 -cost_x2 -cost_x1
 
-
     b_cost_1 = [cost_x1,cost_x2,cost_x3,cost_x4,cost_x5,cost_x6]
     b_cost_2 = [0,0,0,0,0,0]
     if i_u == 'LNH3':
         cost = cost/29.66*33.3
         b_cost_1 = [cost_x1/29.66*33.3,cost_x2/29.66*33.3,cost_x3/29.66*33.3,cost_x4/29.66*33.3,cost_x5/29.66*33.3,cost_x6/29.66*33.3]
 
-
-    # # cost = (x1*h2p+x1*et3_c+x2*t_c+x3*it3_c+x4*d_c+x5*u_c)/demand \
-    # # +carbon_s*cts + carbon_t*(cts+ctd)/2 + carbon_d *ctd
-
-    # cost = (x1*h2p+x1*hef*cts   + x1*et3_c+x1*et3_p*gefs*cts \
-    #     +x2*t_c+x2*t_fc*dt/1000*2*cfhfo*(cts+ctd)/2\
-    #     +x3*it3_c+x3*it3_p*gefd*ctd   +x4*d_c+x4*d_fc*dd/1000*2*cfdiesel*ctd   +x5*u_c+x5*u_p*gefd*ctd)/demand 
-    
-    # # b_cost_1 = h2p,et3_c,t_c,it3_c,d_c,u_c
-    # # b_cost_2 = x1*h2p/demand,x1*et3_c/demand,x2*t_c/demand,x3*it3_c/demand,x4*d_c/demand,x5*u_c/demand
-
-
-    # cost_x1 = (x1*h2p+x1*hef*cts)/x1 
-
-    # cost_x2 =   (x1*h2p+x1*hef*cts   + x1*et3_c+x1*et3_p*gefs*cts  )/x2  - cost_x1
-    # cost_x3 =   (x1*h2p+x1*hef*cts   + x1*et3_c+x1*et3_p*gefs*cts   +x2*t_c+x2*t_fc*dt/1000*2*cfhfo*(cts+ctd)/2)/x3  -cost_x2 -cost_x1
-    # cost_x4 =   (x1*h2p+x1*hef*cts   + x1*et3_c+x1*et3_p*gefs*cts   +x2*t_c+x2*t_fc*dt/1000*2*cfhfo*(cts+ctd)/2   +x3*it3_c+x3*it3_p*gefd*ctd)/x4 -cost_x3 -cost_x2 -cost_x1
-    # cost_x5 =   (x1*h2p+x1*hef*cts   + x1*et3_c+x1*et3_p*gefs*cts   +x2*t_c+x2*t_fc*dt/1000*2*cfhfo*(cts+ctd)/2   +x3*it3_c+x3*it3_p*gefd*ctd  +x4*d_c+x4*d_fc*dd/1000*2*cfdiesel*ctd)/x5  -cost_x4 -cost_x3 -cost_x2 -cost_x1
-    # cost_x6 = cost - cost_x5 - cost_x4 -cost_x3 -cost_x2 -cost_x1
-    # b_cost_1 = [cost_x1,cost_x2,cost_x3,cost_x4,cost_x5,cost_x6]
-    # b_cost_2 = [0,0,0,0,0,0]
-
     return cost,b_cost_1,b_cost_2   
 
 
+    """
+    New version to calculate cost, carbon, etc. 
+    """    
+    # length = len(i_t_d_u)
+    # t_d_e_list = []
+    # for i in range(length):
+    #     if i < len(i_t_d_u) - 1 :
+    #         i_ii = [i_t_d_u[i],i_t_d_u[i+1]]
+    #         t_d_e_list.append(i_ii)
+    #     if i>0 and i < len(i_t_d_u) - 1:
+    #         t_d_e_list.append(i_t_d_u[i])  
+def hsc_m(i_t_d_u):
+    
+    return 
+
+def hsc_metrics(i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gefs,gefd,effps,effpd,h2p,hef,cts,ctd,
+    cfdiesel=0.32,cfhfo=0.33,fpt=0.115,fps=0.0368,user_data=None,rand = None,localcarbon=False):
+
+    if user_data == None:
+        delivery= misc.read_csv(docs_dir_default_transport + 'DefaultDelivery.csv')
+        terminal_path = misc.read_csv(docs_dir_default_transport + 'DefaultTerminalPath.csv')
+        end=misc.read_csv(docs_dir_default_transport + 'DefaultEnd.csv') 
+        terminal=misc.read_csv(docs_dir_default_transport + 'DefaultTerminal.csv')
+        storage=misc.read_csv(docs_dir_default_transport + 'DefaultStorage.csv')
+    else:
+        (terminal_path,end,delivery,terminal,storage) = user_data 
+    
+    if rand ==None:
+        rn_et1,rn_ets,rn_et2,rn_et3 = 1,1,1,1
+        rn_it1,rn_its,rn_it2,rn_it3 = 1,1,1,1
+        rn_t = 1
+        rn_d = 1
+        rn_e = 1
+    else:
+        (rn_et1,rn_ets,rn_et2,rn_et3,rn_it1,rn_its,rn_it2,rn_it3,rn_t,rn_d,rn_e) = rand
+    i_t,i_d,i_u = i_t_d_u
+    
+    [e_in,e_out],[penalty_e,_] = end_metrics(ted_end=end,g='',i_in=i_d,i_out=i_u,x_in='',x_out=demand,effp=effpd)
+    [dist_in,dist_out],[penalty_dist,_]= delivery_metrics(ted_delivery=delivery,g='',i=i_d,x_in='',x_out=e_in,distance=dd,effp=effpd)
+    [it_in,_,_,_,it_out],[penalty_it,_] = terminal_metrics(ted_terminal=terminal,ted_t_storage=storage,terminal_path=terminal_path,
+        g='',i_in=i_t,i_out=i_d,x_in='',x_out=dist_in,sp=spd,effp=effpd)
+    [tran_in,tran_out],[penalty_tran,_]= delivery_metrics(ted_delivery=delivery,g='',i=i_t,x_in='',x_out=it_in,distance=dt,effp=effps)
+    [et_in,_,_,_,et_out],[penalty_et,_]= terminal_metrics(ted_terminal=terminal,ted_t_storage=storage,terminal_path=terminal_path,
+        g='',i_in='CH20P',i_out=i_t,x_in='',x_out=tran_in,sp=sps,effp=effps)
+    
+    x_list = [et_in,tran_in,it_in,dist_in,e_in,e_out]
+    
+    penalty = (penalty_e*e_out + penalty_dist*dist_out + penalty_it*it_out + penalty_tran*tran_out + penalty_et*et_out)/e_out*100
+    eff = e_out/(e_out + penalty_e*e_out + penalty_dist*dist_out + penalty_it*it_out + penalty_tran*tran_out + penalty_et*et_out)*100
+    if i_u == 'LNH3':
+        penalty = ((33.3-29.66)/33.3*e_out + penalty_e*e_out + penalty_dist*dist_out + penalty_it*it_out + penalty_tran*tran_out + penalty_et*et_out)/(e_out*29.66/33.3)*100
+        eff = eff * 29.66/33.3
+
+    
+    cost_p = h2p 
+    ef_p = hef
+    _,_,[ef_et],[cost_et,_] = terminal_metrics(ted_terminal=terminal,ted_t_storage=storage,terminal_path=terminal_path,
+        g='',i_in='CH20P',i_out=i_t,x_in=et_in,x_out='',sp=sps,effp=effps,
+        ef_in=ef_p,c_in=cost_p,lf=lfs,uf=ufs,dr=drs,ep=eps,gef=gefs,ct=cts,rand=[rn_et1,rn_ets,rn_et2,rn_et3])
+    _,_,[ef_tran],[cost_tran,_] = delivery_metrics(ted_delivery=delivery,g='',i=i_t,x_in=tran_in,x_out='',distance=dt,effp=effps,
+        ef_in=ef_et,c_in=cost_et,uf=ufs,dr=drs,ep=eps,gef=gefs,ct=cts,fp=fps,ef=cfhfo,rand=rn_t)
+    _,_,[ef_it],[cost_it,_] = terminal_metrics(ted_terminal=terminal,ted_t_storage=storage,terminal_path=terminal_path,
+        g='',i_in=i_t,i_out=i_d,x_in=it_in,x_out='',sp=spd,effp=effpd,
+        ef_in=ef_tran,c_in=cost_tran,lf=lfd,uf=ufd,dr=drd,ep=epd,gef=gefd,ct=ctd,rand=[rn_it1,rn_its,rn_it2,rn_it3])
+    _,_,[ef_dist],[cost_dist,_] = delivery_metrics(ted_delivery=delivery,g='',i=i_d,x_in=dist_in,x_out='',distance=dd,effp=effpd,
+        ef_in=ef_it,c_in=cost_it,uf=ufd,dr=drd,ep=epd,gef=gefd,ct=ctd,fp=fpt,ef=cfdiesel,rand=rn_d)
+    _,_,[ef_end],[cost_end,_] = end_metrics(ted_end=end,g='',i_in=i_d,i_out=i_u,x_in=e_in,x_out='',effp=effpd,
+        ef_in=ef_dist,c_in=cost_dist,lf=lfd,uf=ufd,dr=drd,ep=epd,gef=gefd,ct=ctd,rand=rn_e)
+    
+    # b_cost_2 = [cost_p,cost_et,cost_tran,cost_it,cost_dist,cost_end]
+    b_cost_1 = [cost_p,cost_et-cost_p,cost_tran-cost_et,cost_it-cost_tran,cost_dist-cost_it,cost_end-cost_dist]
+    # b_carbon_2 = [ef_p,ef_et,ef_tran,ef_it,ef_dist,ef_end]
+    b_carbon_1 = [ef_p,ef_et-ef_p,ef_tran-ef_et,ef_it-ef_tran,ef_dist-ef_it,ef_end-ef_dist]
+
+    cost = cost_end
+    carbon = ef_end
+    if i_u == 'LNH3':
+        cost = cost/29.66*33.3
+        b_cost_1 = [i/29.66*33.3 for i in b_cost_1] 
+        # b_cost_2 = [i/29.66*33.3 for i in b_cost_2] 
+        carbon = carbon/29.66*33.3
+        b_carbon_1 = [i/29.66*33.3 for i in b_carbon_1] 
+        # b_carbon_2 = [i/29.66*33.3 for i in b_carbon_2] 
+
+    if localcarbon ==False:
+        return eff,carbon,cost,b_cost_1,x_list
+    if localcarbon ==True:
+        return eff,carbon,cost,b_cost_1,x_list
+
+def delivery_metrics(ted_delivery,g,i,x_in,x_out,distance,effp=0.45,**kwargs):
+    """
+    If x_in is given, then start with x_in
+    """
+    
+    LHV = 33.3
+
+    def get_d_loss(ted_delivery,i,distance):
+        bog=ted_delivery.loc[i,'bog']*distance/1000
+        ul=ted_delivery.loc[i,'ul']
+        return bog,ul
+    bog,ul = get_d_loss(ted_delivery,i,distance)
+    if x_in != '':
+        x_out = x_in * (1-bog-ul)
+    else:
+        x_in = x_out / (1-bog-ul)
+  
+    d_power = get_d_power(ted_delivery,i,distance)
+    fuel = ted_delivery.loc[i,'fuel']*distance/1000*2
+    # energy penalty   
+    penalty = ((x_in*d_power)/effp + x_in*fuel + (x_in-x_out)*LHV)/(x_out*LHV)
+    penalty_2 = ((x_in*d_power)/effp + x_in*fuel)/(x_out*LHV)    # power and fuel energy penalty 
+      
+    if kwargs == {}:
+        return [x_in,x_out],[penalty,penalty_2]
+    else:    
+        ef_in = kwargs['ef_in']
+        c_in = kwargs['c_in']
+        uf,dr,ep,gef = kwargs['uf'],kwargs['dr'],kwargs['ep'],kwargs['gef']
+        ct,fp,ef,rand = kwargs['ct'],kwargs['fp'],kwargs['ef'],kwargs['rand']
+        # carbon footprint kg CO2/kg H2 output
+        # cost as $/kg H2 output
+        carbon =(x_in * ef_in + (x_in*d_power)*gef + x_in*fuel*ef)/x_out
+        cost_d = get_d_cost(ted_delivery,i,distance,fp,ep,uf,rn=rand) + ct*(d_power*gef + fuel*ef)
+        cost = (c_in*x_in + cost_d*x_in)/x_out #Base on output
+        cost_2 = (c_in*x_in + cost_d*x_in)/x_in # Base on input
+        return [x_in,x_out],[penalty,penalty_2],[carbon],[cost,cost_2]
+
+def get_d_cost(ted_delivery,i,distance,fp,ep,uf,rn=1):
+    if i != 'CH70P' and i != 'CH40P' and i !='LNH3P':
+        sfc = (ted_delivery.loc[i,'sfc'])*rn   
+        fuel = ted_delivery.loc[i,'fuel']
+        speed,unloadt,loadt = ted_delivery.loc[i,'speed'],ted_delivery.loc[i,'unloadt'],ted_delivery.loc[i,'loadt']
+        cost = (fuel*distance/1000*2*fp+sfc/1000*(2*distance/speed+unloadt+loadt)) 
+    elif i =='CH70P':
+        # cost = (0.5564 *(distance/1000)**1.2005 /ufs)*rn
+        t_pc = get_d_power(ted_delivery,i,distance)
+        cost = (0.396 *(distance/1000)**1.0768/uf)*rn + t_pc*ep/1000
+    elif i == 'CH40P':
+        cost = (0.0002 * ((distance)**1.1609) / uf)*rn 
+    elif i == 'LNH3P':
+        sfc = (ted_delivery.loc[i,'sfc'])*rn   
+        cost = (sfc/1000*distance) 
+    else:
+        cost = 0
+    return cost
+
+def get_d_power(ted_delivery,i,distance):
+    power  = ted_delivery.loc[i,'power']
+    if i =='CH70P': 
+        a = ((distance//160-1) * ted_delivery.loc[i,'power'])
+        b = (distance//160 * ted_delivery.loc[i,'power'])
+        power = np.where(distance%160 > 0, b, a)
+    return power   
+
+def end_metrics(ted_end,g,i_in,i_out,x_in,x_out,effp=0.45,**kwargs):
+    """
+    If x_in is given, then start with x_in
+    """
+    LHV = 33.3
+    i_ii = i_in + '_' + i_out 
+    if g != '':
+        i_ii = g + '_' + i_ii
+    e_loss = ted_end.loc[i_ii,'loss']
+    if x_in != '':
+        x_out = x_in * (1-e_loss)
+    else:
+        x_in = x_out / (1-e_loss)
+    
+    e_power = ted_end.loc[i_ii,'power']
+
+    # energy penalty 
+    penalty = ((x_in*e_power)/effp + (x_in-x_out)*LHV)/(x_out*LHV)
+    penalty_2 = ((x_in*e_power)/effp)/(x_out*LHV)    # power energy penalty 
+      
+    # carbon footprint kg CO2/kg H2 output
+    if kwargs =={}:
+        return [x_in,x_out],[penalty,penalty_2]
+    else:
+        ef_in = kwargs['ef_in']
+        c_in = kwargs['c_in']
+        lf,uf,dr,ep,gef = kwargs['lf'],kwargs['uf'],kwargs['dr'],kwargs['ep'],kwargs['gef']
+        ct,rand = kwargs['ct'],kwargs['rand']
+
+        carbon = (x_in * ef_in + (x_in*e_power)*gef)/x_out 
+        # cost as $/kg H2 output
+        cost_e = get_e_cost(ted_end,i_ii,x_in,lf,dr,uf,ep,rn=rand)[0] + ct*e_power*gef
+        cost = (c_in*x_in + cost_e*x_in)/x_out #Base on output
+        cost_2 = (c_in*x_in + cost_e*x_in)/x_in # Base on input
+
+        return [x_in,x_out],[penalty,penalty_2],[carbon],[cost,cost_2]
+    
+
+def terminal_metrics(ted_terminal,ted_t_storage,terminal_path,g,i_in,i_out,x_in,x_out,sp='',effp=0.45,**kwargs):
+    """
+    If x_in is given, then start with t1, else start from t3.
+    x_1 is the output flowrate of terminal process 1
+    x_s is the output flowrate of storage
+    x_2 is the output flowrate of terminal process 2
+
+    """
+    LHV = 33.3
+    i_ii = i_in + '_' + i_out 
+    t1,t2,t3,ts = terminal_path.loc[i_ii,'t1'],terminal_path.loc[i_ii,'t2'],terminal_path.loc[i_ii,'t3'],terminal_path.loc[i_ii,'s']
+    if g != '':
+        t1,t2,t3,ts = g + '_' + str(t1), g + '_' + str(t2), g + '_' + str(t3), g + '_' + str(ts), 
+    t1_loss,ts_loss,t2_loss,t3_loss = 0,0,0,0
+    t1_power,ts_power,t2_power,t3_power = 0,0,0,0
+    def get_loss(df,_t): # df is the dataframe, _t is the process or storage
+        try:
+            return df.loc[_t,'loss']
+        except KeyError:
+            return 0
+    t1_loss = get_loss(ted_terminal,t1)
+    t2_loss = get_loss(ted_terminal,t2)
+    t3_loss = get_loss(ted_terminal,t3)   
+    if sp == '':
+        try:
+            sp = ted_t_storage.loc[ts,'stt']
+        except KeyError:
+            sp = 0
+    ts_loss = get_loss(ted_t_storage,ts)*sp
+    
+    # Mass balance to get input and output of each process and storage. 
+    if x_in != '':
+        x_1 = x_in * (1-t1_loss)
+        x_s = x_1 *(1-ts_loss)
+        x_2 = x_s * (1-t2_loss)
+        x_out = x_2 * (1-t3_loss)
+    else:
+        x_2 =x_out / (1-t3_loss)
+        x_s = x_2 / (1-t2_loss)
+        x_1 = x_s /(1-ts_loss)
+        x_in = x_1 / (1-t1_loss)
+    
+    def get_power(df,_t):
+        try:
+            return df.loc[_t,'power']
+        except KeyError:
+            return 0
+    
+    t1_power = get_power(ted_terminal,t1)
+    t2_power = get_power(ted_terminal,t2)
+    t3_power = get_power(ted_terminal,t3) 
+    ts_power = get_power(ted_t_storage,ts)*sp
+    #energy penalty
+    penalty = ((x_in*t1_power + x_1*ts_power + x_s*t2_power + x_2*t3_power)/effp + (x_in-x_out)*LHV)/(x_out*LHV)
+    penalty_2 = ((x_in*t1_power + x_1*ts_power + x_s*t2_power + x_2*t3_power)/effp)/(x_out*LHV)    # power energy penalty 
 
 
+    if kwargs =={}:
+        return [x_in,x_1,x_s,x_2,x_out],[penalty,penalty_2]
+    else:
+        ef_in = kwargs['ef_in']
+        c_in = kwargs['c_in']
+        lf,uf,dr,ep,gef = kwargs['lf'],kwargs['uf'],kwargs['dr'],kwargs['ep'],kwargs['gef']
+        ct,rand = kwargs['ct'],kwargs['rand']
+        # carbon footprint kg CO2/kg H2 output
+        carbon = (x_in*ef_in + (x_in*t1_power + x_1*ts_power + x_s*t2_power + x_2*t3_power)*gef)/x_out 
+        cost_t1 = get_t_cost(ted_terminal,t1,x_in,lf,dr,uf,ep,rn=rand[0])[0] + ct*t1_power*gef
+        cost_ts = get_s_cost(ted_t_storage,ts,x_1,lf,dr,uf,ep,sp,rn=rand[1])[0] + ct*ts_power*gef   
+        cost_t2 = get_t_cost(ted_terminal,t2,x_s,lf,dr,uf,ep,rn=rand[2])[0] + ct*t2_power*gef
+        cost_t3 = get_t_cost(ted_terminal,t3,x_2,lf,dr,uf,ep,rn=rand[3])[0] + ct*t3_power*gef
+        # cost as $/kg H2 output
+        # print(cost_t1,cost_t2,cost_t3,cost_ts)
+        cost = (c_in*x_in + cost_t1*x_in + cost_ts*x_1 + cost_t2*x_s + cost_t3*x_2)/x_out #Base on output
+        cost_2 = (c_in*x_in + cost_t1*x_in + cost_ts*x_1 + cost_t2*x_s + cost_t3*x_2)/x_in # Base on input
 
+        return [x_in,x_1,x_s,x_2,x_out],[penalty,penalty_2],[carbon],[cost,cost_2]
+    
+def get_t_cost(df,t,tpd,lf,dr,uf,ep,rn=1):
+    # return unit cost as $/kg H2 input
+    if t != "None" and t == t: # when t = nan, np.nan != np.nan   nan is a inf
+        ref = df.loc[t,'ref']
+        capex = df.loc[t,'capex']
+        sf = df.loc[t,'sf']
+        b = df.loc[t,'b']
+        fxopex = df.loc[t,'fxopex']
+        power = df.loc[t,'power']
+        loss = df.loc[t,'loss']
+        # minc = df.loc[t,'minc']
+        maxc = df.loc[t,'maxc']
+        lt = df.loc[t,'lt']
+        co2 = df.loc[t,'cco2']
+        design_tpd = tpd/uf
+        unit = np.ceil(design_tpd/maxc)
+        single_tpd = design_tpd/unit
+        CAPEX = (lf*unit*capex*(single_tpd/ref)**sf+b)*rn
+        ACAPEX = af(lt,dr)*CAPEX 
+        FXOPEX = CAPEX * fxopex
+        VAOPEX = (power*ep/1000+co2)*tpd*365*1000/10**6
+        cost = (ACAPEX + FXOPEX + VAOPEX)*10**6/(tpd*365*1000) 
+        cost_output = (ACAPEX + FXOPEX + VAOPEX)*10**6/(tpd*365*1000*(1-loss)) 
+        return cost,cost_output,CAPEX,ACAPEX,FXOPEX,VAOPEX
+    else:
+        return 0,0,0,0,0,0
 
+def get_s_cost(df,s,tpd,lf,dr,uf,ep,sp,rn=1):
+    # return unit cost as $/kg H2 input
+    if s != "None"and s == s: # when t = nan, np.nan != np.nan   nan is a inf
+        ref = df.loc[s,'ref']
+        capex = df.loc[s,'capex']
+        sf = df.loc[s,'sf']
+        b = df.loc[s,'b']
+        fxopex = df.loc[s,'fxopex']
+        if sp == '':
+            sp = df.loc[s,'stt']
+        power = df.loc[s,'power']*sp
+        loss = df.loc[s,'loss']*sp
+        # minc = df.loc[s,'minc']
+        maxc = df.loc[s,'maxc']
+        lt = df.loc[s,'lt']
+        if uf == '':
+            uf = df.loc[s,'maxcf']
+        design_tpd = tpd*sp/uf
+        unit = np.ceil(design_tpd/maxc)
+        single_tpd = design_tpd/unit
+        CAPEX = (lf*unit*capex*(single_tpd/ref)**sf+b)*rn
+        ACAPEX = af(lt,dr)*CAPEX 
+        FXOPEX = CAPEX * fxopex
+        VAOPEX = power*tpd*365*1000*ep/1000/10**6
+        cost = (ACAPEX + FXOPEX + VAOPEX)*10**6/(tpd*365*1000) #*(1-loss)
+        cost_output = (ACAPEX + FXOPEX + VAOPEX)*10**6/(tpd*365*1000*(1-loss)) 
+        return cost,cost_output,CAPEX,ACAPEX,FXOPEX,VAOPEX
+    else:
+        return 0,0,0,0,0,0
 
+def get_e_cost(df,i_ii,tpd,lf,dr,uf,ep,rn=1): 
+    if i_ii != None:
+        ref = df.loc[i_ii,'ref']
+        capex = df.loc[i_ii,'capex']
+        sf = df.loc[i_ii,'sf']
+        b = df.loc[i_ii,'b']
+        fxopex = df.loc[i_ii,'fxopex']
+        power = df.loc[i_ii,'power']
+        loss = df.loc[i_ii,'loss']
+        # minc = df.loc[i_ii,'minc']
+        maxc = df.loc[i_ii,'maxc']
+        lt = df.loc[i_ii,'lt']
+        co2 = df.loc[i_ii,'cco2']
+        sfc = (df.loc[i_ii,'sfc']) 
+        
+        if capex != 0 and sfc ==0: # if capex is given and sfc is not given
+            design_tpd = tpd/uf
+            unit = np.ceil(design_tpd/maxc)
+            single_tpd = design_tpd/unit
+            CAPEX = (lf*unit*capex*(single_tpd/ref)**sf+b)*rn
+            ACAPEX = af(lt,dr)*CAPEX 
+            FXOPEX = CAPEX * fxopex
+            VAOPEX = (power*ep/1000+co2)*tpd*365*1000/10**6
+            cost = (ACAPEX + FXOPEX + VAOPEX)*10**6/(tpd*365*1000) 
+            cost_output = (ACAPEX + FXOPEX + VAOPEX)*10**6/(tpd*365*1000*(1-loss))             
+        else:
+            cost = (power*ep/1000+lf*sfc*rn) 
+            cost_output = (power*ep/1000+lf*sfc*rn)/(1-loss)    
+            CAPEX, ACAPEX, FXOPEX, VAOPEX=0,0,0,0
 
-
-
-
-
-
-# print(get_tp_cdata(terminal,'CH20P_LH2',200,0.08,0.9,100))
-# print(get_s_cdata(storage,'LH2',200,0.08,0.9,100,14))
-
-# eff,carbon,cost,b_cost_1,b_cost_2 =main_fun(i_u='CH20',i_t='LH2S',i_d='CH40P',demand=1000,dt=10000,dd=20,lfs=1,lfd=1,ufs=0.95,ufd=0.95,sps=14,spd=14,drs=0.08,drd=0.08,eps=100,epd=140,gefs=0.42,gefd=0.42,effps=0.45,effpd=0.45,h2p=2,hef=0,cts=0.0,ctd=0.0,fpt=0.115,fps=0.0306)
-# print('Efficiency:',eff,'Carbon:',carbon,'Cost:',cost)
-# print('Breakdown by processes:',b_cost_1)
-# print('Breakdown by entities:',b_cost_2)
-
-# eff,carbon,cost,b_cost_1,b_cost_2 =main_fun(i_u='CH20',i_t='MCHS',i_d='CH40P',demand=1000,dt=10000,dd=20,lfs=1,lfd=1,ufs=0.95,ufd=0.95,sps=14,spd=14,drs=0.08,drd=0.08,eps=100,epd=140,gefs=0.42,gefd=0.42,effps=0.45,effpd=0.45,h2p=2,hef=0,cts=0.0,ctd=0.0,fpt=0.115,fps=0.0306)
-# print('Efficiency:',eff,'Carbon:',carbon,'Cost:',cost)
-# print('Breakdown by processes:',b_cost_1)
-# print('Breakdown by entities:',b_cost_2)
-
-# eff,carbon,cost,b_cost_1,b_cost_2 =main_fun(i_u='CH20',i_t='CH70P',i_d='CH40P',demand=1000,dt=10000,dd=20,lfs=1,lfd=1,ufs=0.95,ufd=0.95,sps=14,spd=14,drs=0.08,drd=0.08,eps=100,epd=140,gefs=0.42,gefd=0.42,effps=0.45,effpd=0.45,h2p=2,hef=0,cts=0.0,ctd=0.0,fpt=0.115,fps=0.0306)
-# print('Efficiency:',eff,'Carbon:',carbon,'Cost:',cost)
-# print('Breakdown by processes:',b_cost_1)
-# print('Breakdown by entities:',b_cost_2)
-
-# eff,carbon,cost,b_cost_1,b_cost_2 =main_fun(i_u='CH20',i_t='LNH3S',i_d='CH40P',demand=1000,dt=10000,dd=20,lfs=1,lfd=1,ufs=0.95,ufd=0.95,sps=14,spd=14,drs=0.08,drd=0.08,eps=100,epd=140,gefs=0.42,gefd=0.42,effps=0.45,effpd=0.45,h2p=2,hef=0,cts=0.0,ctd=0.0,fpt=0.115,fps=0.0306)
-# print('Efficiency:',eff,'Carbon:',carbon,'Cost:',cost)
-# print('Breakdown by processes:',b_cost_1)
-# print('Breakdown by entities:',b_cost_2)
-
-# eff,carbon,cost,b_cost_1,b_cost_2 =main_fun(i_u='LNH3',i_t='LNH3S',i_d='LNH3P',demand=1000,dt=10000,dd=20,lfs=1,lfd=1,ufs=0.95,ufd=0.95,sps=14,spd=14,drs=0.08,drd=0.08,eps=100,epd=140,gefs=0.42,gefd=0.42,effps=0.45,effpd=0.45,h2p=2,hef=0,cts=0.0,ctd=0.0,fpt=0.115,fps=0.0306)
-# print('Efficiency:',eff,'Carbon:',carbon,'Cost:',cost)
-# print('Breakdown by processes:',b_cost_1)
-# print('Breakdown by entities:',b_cost_2)
-
-# eff,carbon,cost,b_cost_1,b_cost_2 =main_fun(i_u='CH700',i_t='LH2S',i_d='LH2T',demand=1000,dt=10000,dd=20,lfs=1,lfd=1,ufs=0.95,ufd=0.95,sps=14,spd=14,drs=0.08,drd=0.08,eps=100,epd=140,gefs=0.42,gefd=0.42,effps=0.45,effpd=0.45,h2p=2,hef=0,cts=0.0,ctd=0.0,fpt=0.115,fps=0.0306)
-# eff,carbon,cost,b_cost_1,b_cost_2 =main_fun(i_u='CH700',i_t='MCHS',i_d='CH540T',demand=1000,dt=10000,dd=20,lfs=1,lfd=1,ufs=0.95,ufd=0.95,sps=14,spd=14,drs=0.08,drd=0.08,eps=100,epd=140,gefs=0.42,gefd=0.42,effps=0.45,effpd=0.45,h2p=2,hef=0,cts=0.0,ctd=0.0,fpt=0.115,fps=0.0306)
-# eff,carbon,cost,b_cost_1,b_cost_2 =main_fun(i_u='CH700',i_t='CH70P',i_d='CH40P',demand=1000,dt=10000,dd=20,lfs=1,lfd=1,ufs=0.95,ufd=0.95,sps=14,spd=14,drs=0.08,drd=0.08,eps=100,epd=140,gefs=0.42,gefd=0.42,effps=0.45,effpd=0.45,h2p=2,hef=0,cts=0.0,ctd=0.0,fpt=0.115,fps=0.0306)
-# eff,carbon,cost,b_cost_1,b_cost_2 = main_fun(i_u='CH700',i_t='LNH3S',i_d='CH540T',demand=1000,dt=10000,dd=20,lfs=1,lfd=1,ufs=0.95,ufd=0.95,sps=14,spd=14,drs=0.08,drd=0.08,eps=100,epd=140,gefs=0.42,gefd=0.42,effps=0.45,effpd=0.45,h2p=2,hef=0,cts=0.0,ctd=0.0,fpt=0.115,fps=0.0306)
-# print('Efficiency:',eff,'Carbon:',carbon,'Cost:',cost)
-# print('Breakdown by processes:',b_cost_1)
-# print('Breakdown by entities:',b_cost_2)
-
-
-
+        return cost,cost_output,CAPEX,ACAPEX,FXOPEX,VAOPEX
+    else:
+        return 0,0,0,0,0,0
 
 # literature
-# path=read_default_path()
-# end=read_default_end() 
-# terminal=read_default_terminal()
-# storage=read_default_storage()
 # user_data=(path,end,delivery,terminal,storage)
 # eff,carbon,cost,b_cost_1,b_cost_2 =main_fun(i_u='CH20',i_t='LH2S',i_d='CH40P',demand=380,dt=23407,dd=0,lfs=1.3,lfd=1.23,ufs=0.90,ufd=0.90,sps=35,spd=66,drs=0.075,drd=0.075,eps=46,epd=160,gefs=0.016,gefd=0.367,effps=0.45,effpd=0.45,h2p=2,hef=0.5,cts=0.0,ctd=0.0,fpt=0.115,fps=0.0527,user_data=user_data)#12*1.1*1.11/(1000000/3600)
 # print('Efficiency:',eff,'Carbon:',carbon,'Cost:',cost)

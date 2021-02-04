@@ -1337,26 +1337,26 @@ class H2_Production(ttk.Frame):
         self.FM_lable_location = ttk.Label(self.frame_main ,text='Location',style='SgEC2.TLabel')    
         self.FM_lable_location.place(x=10,y=5,anchor="nw")    
         self.FM_cbb_location = ttk.Combobox(self.frame_main ,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
-        self.FM_cbb_location.place(x=10,y=35,anchor="nw",width=100)          
+        self.FM_cbb_location.place(x=10,y=35,anchor="nw",width=120)          
         self.FM_cbb_location["values"]= controller.user_locations       
        
         self.FM_lable_technology = ttk.Label(self.frame_main ,text='Technology',style='SgEC2.TLabel')    
-        self.FM_lable_technology .place(x=120,y=5,anchor="nw")    
+        self.FM_lable_technology .place(x=140,y=5,anchor="nw")    
         self.FM_cbb_technology = ttk.Combobox(self.frame_main ,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
-        self.FM_cbb_technology.place(x=120,y=35,anchor="nw",width=100)          
+        self.FM_cbb_technology.place(x=140,y=35,anchor="nw",width=120)          
         self.FM_cbb_technology["values"]= controller.default_p     
         self.FM_cbb_technology.bind("<<ComboboxSelected>>",lambda event:self.refresh_cbb_energy(item=self.FM_cbb_technology.get(),controller=controller))
         # Cannot have two function for same operation
 
         self.FM_lable_energy = ttk.Label(self.frame_main ,text='Energy',style='SgEC2.TLabel')    
-        self.FM_lable_energy.place(x=230,y=5,anchor="nw")    
+        self.FM_lable_energy.place(x=270,y=5,anchor="nw")    
         self.FM_cbb_energy  = ttk.Combobox(self.frame_main ,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
-        self.FM_cbb_energy.place(x=230,y=35,anchor="nw",width=100)          
+        self.FM_cbb_energy.place(x=270,y=35,anchor="nw",width=80)          
            
         self.FM_lable_form = ttk.Label(self.frame_main ,text='H2 form',style='SgEC2.TLabel')    
-        self.FM_lable_form.place(x=340,y=5,anchor="nw")    
+        self.FM_lable_form.place(x=360,y=5,anchor="nw")    
         self.FM_cbb_form  = ttk.Combobox(self.frame_main ,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
-        self.FM_cbb_form.place(x=340,y=35,anchor="nw",width=100)          
+        self.FM_cbb_form.place(x=360,y=35,anchor="nw",width=80)          
         self.FM_cbb_form["values"]= ['CH20P'] 
         # self.FM_cbb_form.bind("<<ComboboxSelected>>",lambda event:self.refresh_ted_current(location=self.FM_cbb_location.get(),
         # technology=self.FM_cbb_technology.get(),energy = self.FM_cbb_energy.get(),form=self.FM_cbb_form.get(),controller=controller))
@@ -2210,87 +2210,136 @@ class H2_Transport(ttk.Frame):
 
         #frame main   
         self.frame_main = ttk.LabelFrame(self.scrollable_frame, text='Main',style='SgEC.TLabelframe')
-        self.frame_main.place(x=20,y=10,anchor="nw",width=1220,height =500)
+        self.frame_main.place(x=20,y=10,anchor="nw",width=1220,height =550)
 
-        self.FM_canvas= tk.Canvas(self.frame_main,highlightthickness=0,borderwidth=0,bg = 'white')#
-        self.FM_canvas.place(x=0,y=0,width=1210,height=140)#
+        self.FM_canvas= tk.Canvas(self.frame_main,highlightthickness=0,borderwidth=0)#,bg = 'white'
+        self.FM_canvas.place(x=0,y=0,width=1210,height=250)#
         
         self.FM_label_pg = ttk.Label(self.frame_main,text='Production',style='SgEC2.TLabel')    
         self.FM_label_pg.place(x=10,y=5,anchor="nw")    
         self.FM_cbb_pg = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
-        self.FM_cbb_pg.place(x=10,y=35,anchor="nw",width=100)        
-        self.FM_cbb_pg["values"]= controller.user_production_locations 
+        self.FM_cbb_pg.place(x=10,y=35,anchor="nw",width=120)        
+        self.FM_cbb_pg["values"]= ['None'] + controller.user_production_locations
         self.FM_cbb_pg.bind("<<ComboboxSelected>>",lambda event:self.update_after_pg(controller))    
         # self.FM_cbb_p = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
-        # self.FM_cbb_p.place(x=10,y=65,anchor="nw",width=100)  
-        self.FM_cbb_pi = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
-        self.FM_cbb_pi.place(x=10+100+10,y=60,anchor="nw",width=80)        
-        self.FM_cbb_pi["values"]= ['CH20P']
-        
+        # self.FM_cbb_p.place(x=10,y=65,anchor="nw",width=120)  
+        self.FM_cbb_pi = ttk.Combobox(self.frame_main,font=self.c_style.f5,style='SgEC.TCombobox',state = 'readonly') 
+        self.FM_cbb_pi.place(x=10+120+10,y=60,anchor="nw",width=60)        
+        self.FM_cbb_pi.bind("<<ComboboxSelected>>",lambda event:self.update_after_pi(controller))   
+        # self.FM_cbb_pi["values"]= ['CH20P']
+        self.FM_entry_p_dtt_var = tk.StringVar()
+        self.FM_entry_p_dtt_var.set('km')
+        self.FM_entry_p_dtt = ttk.Entry(self.frame_main,textvariable=self.FM_entry_p_dtt_var,font=self.c_style.f5,justify=tk.RIGHT)      
+        self.FM_entry_p_dtt.place(x=10+120+10,y=15,anchor="nw",width=60) 
+    
+        self.FM_entry_p_cost_out_var = tk.StringVar()
+        self.FM_entry_p_cost_out_var.set('')
+        self.FM_entry_p_cost_out = ttk.Entry(self.frame_main,textvariable=self.FM_entry_p_cost_out_var,font=self.c_style.f5,justify=tk.RIGHT)      
+        self.FM_entry_p_cost_out.place(x=10+120-50,y=100,anchor="nw",width=60) 
+        self.FM_entry_p_ef_out_var = tk.StringVar()
+        self.FM_entry_p_ef_out_var.set('')
+        self.FM_entry_p_ef_out = ttk.Entry(self.frame_main,textvariable=self.FM_entry_p_ef_out_var,font=self.c_style.f5,justify=tk.RIGHT)      
+        self.FM_entry_p_ef_out.place(x=10+120-50,y=130,anchor="nw",width=60) 
+        self.FM_entry_p_x_out_var = tk.StringVar()
+        self.FM_entry_p_x_out_var.set('')
+        self.FM_entry_p_x_out = ttk.Entry(self.frame_main,textvariable=self.FM_entry_p_x_out_var,font=self.c_style.f5,justify=tk.RIGHT)      
+        self.FM_entry_p_x_out.place(x=10+120-50,y=160,anchor="nw",width=60) 
+
+        self.FM_label_cost = ttk.Label(self.frame_main,text='Cost',style='SgEC2.TLabel')    
+        self.FM_label_cost.place(x=10,y=100,anchor="nw")    
+        self.FM_label_ef = ttk.Label(self.frame_main,text='GHG',style='SgEC2.TLabel')    
+        self.FM_label_ef.place(x=10,y=130,anchor="nw")    
+        self.FM_label_x = ttk.Label(self.frame_main,text='TPD',style='SgEC2.TLabel')    
+        self.FM_label_x.place(x=10,y=160,anchor="nw")    
+
         self.FM_label_tg = {}
         self.FM_cbb_tg ={}
-        self.FM_line_tg = {}
+        self.FM_cbb_ti ={}        
         self.FM_entry_dtt_var = {}
         self.FM_entry_dtt = {}
-        self.FM_cbb_ti ={}
+        self.FM_entry_cost_in_var = {}
+        self.FM_entry_cost_in = {}
+        self.FM_entry_ef_in_var = {}
+        self.FM_entry_ef_in = {}
+        self.FM_entry_x_in_var = {}
+        self.FM_entry_x_in = {}
+        self.FM_entry_cost_out_var = {}
+        self.FM_entry_cost_out = {}
+        self.FM_entry_ef_out_var = {}
+        self.FM_entry_ef_out = {}
+        self.FM_entry_x_out_var = {}
+        self.FM_entry_x_out = {}
 
-        self.FM_label_tg[0] = ttk.Label(self.frame_main,text='Terminal',style='SgEC2.TLabel')    
-        self.FM_label_tg[0].place(x=210,y=5,anchor="nw")    
-        self.FM_cbb_tg[0] = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
-        self.FM_cbb_tg[0].place(x=210,y=35,anchor="nw",width=100)         
-        self.FM_cbb_tg[0]["values"]= controller.user_locations 
-        self.FM_cbb_ti[0] = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
-        self.FM_cbb_ti[0].place(x=210+100+10,y=60,anchor="nw",width=80)        
-        self.FM_cbb_ti[0]["values"]= controller.default_delivery_i
-        self.FM_cbb_ti[0].bind("<<ComboboxSelected>>",lambda event:self.update_after_ti(controller,0))
-        self.FM_entry_dtt_var[0] = tk.StringVar()
-        self.FM_entry_dtt_var[0].set('km')
-        self.FM_entry_dtt[0] = ttk.Entry(self.frame_main,textvariable=self.FM_entry_dtt_var[0],font=self.c_style.f3,justify=tk.RIGHT)      
-        self.FM_entry_dtt[0].place(x=210+100+10,y=15,anchor="nw",width=80) 
-
-        self.FM_line_tg[0] = self.FM_canvas.create_line(110,50,210,50,arrow=tk.LAST,width=3)
-        self.FM_line_tg[1] = self.FM_canvas.create_line(310,50,1010,50,arrow=tk.LAST,width=3)
-
+        self.add_terminal_cbb(controller)
+        
         self.FM_label_dg = ttk.Label(self.frame_main,text='Demand',style='SgEC2.TLabel')    
         self.FM_label_dg.place(x=1010,y=5,anchor="nw")    
         self.FM_cbb_dg = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
-        self.FM_cbb_dg.place(x=1010,y=35,anchor="nw",width=100) #,height=30        
+        self.FM_cbb_dg.place(x=1010,y=35,anchor="nw",width=120) #,height=30        
         self.FM_cbb_dg["values"]= controller.user_demand_locations 
         self.FM_cbb_dg.bind("<<ComboboxSelected>>",lambda event:self.update_after_dg(controller))
-        self.FM_cbb_di = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
-        self.FM_cbb_di.place(x=1010+100+10,y=60,anchor="nw",width=80)        
+        self.FM_cbb_di = ttk.Combobox(self.frame_main,font=self.c_style.f5,style='SgEC.TCombobox',state = 'readonly') 
+        self.FM_cbb_di.place(x=1010+120+10,y=60,anchor="nw",width=60)        
         self.FM_cbb_di["values"]= controller.default_end_i
+
+        self.FM_line_tg = self.FM_canvas.create_line(110,50,1010,50,arrow=tk.LAST,width=3)
         self.FM_line_dg = self.FM_canvas.create_line(1110,50,1150,50,1150,60,arrow=tk.LAST,width=3)
 
+        self.FM_entry_e_cost_in_var = tk.StringVar()
+        self.FM_entry_e_cost_in_var.set('')
+        self.FM_entry_e_cost_in = ttk.Entry(self.frame_main,textvariable=self.FM_entry_e_cost_in_var,font=self.c_style.f5,justify=tk.RIGHT)      
+        self.FM_entry_e_cost_in.place(x=1010-10,y=100,anchor="nw",width=60) 
+        self.FM_entry_e_ef_in_var = tk.StringVar()
+        self.FM_entry_e_ef_in_var.set('')
+        self.FM_entry_e_ef_in = ttk.Entry(self.frame_main,textvariable=self.FM_entry_e_ef_in_var,font=self.c_style.f5,justify=tk.RIGHT)      
+        self.FM_entry_e_ef_in.place(x=1010-10,y=130,anchor="nw",width=60) 
+        self.FM_entry_e_x_in_var = tk.StringVar()
+        self.FM_entry_e_x_in_var.set('')
+        self.FM_entry_e_x_in = ttk.Entry(self.frame_main,textvariable=self.FM_entry_e_x_in_var,font=self.c_style.f5,justify=tk.RIGHT)      
+        self.FM_entry_e_x_in.place(x=1010-10,y=160,anchor="nw",width=60) 
+        self.FM_entry_e_cost_out_var = tk.StringVar()
+        self.FM_entry_e_cost_out_var.set('')
+        self.FM_entry_e_cost_out = ttk.Entry(self.frame_main,textvariable=self.FM_entry_e_cost_out_var,font=self.c_style.f5,justify=tk.RIGHT)      
+        self.FM_entry_e_cost_out.place(x=1010+120-50,y=100,anchor="nw",width=60) 
+        self.FM_entry_e_ef_out_var = tk.StringVar()
+        self.FM_entry_e_ef_out_var.set('')
+        self.FM_entry_e_ef_out = ttk.Entry(self.frame_main,textvariable=self.FM_entry_e_ef_out_var,font=self.c_style.f5,justify=tk.RIGHT)      
+        self.FM_entry_e_ef_out.place(x=1010+120-50,y=130,anchor="nw",width=60) 
+        self.FM_entry_e_x_out_var = tk.StringVar()
+        self.FM_entry_e_x_out_var.set('')
+        self.FM_entry_e_x_out = ttk.Entry(self.frame_main,textvariable=self.FM_entry_e_x_out_var,font=self.c_style.f5,justify=tk.RIGHT)      
+        self.FM_entry_e_x_out.place(x=1010+120-50,y=160,anchor="nw",width=60) 
         self.FM_button_add_t = ttk.Button(self.frame_main,text='Add Terminal',style='SgEC3.TButton',command=lambda:self.add_terminal_cbb(controller))   
-        self.FM_button_add_t.place(x=200,y=100,anchor="nw",width=120) 
+        self.FM_button_add_t.place(x=200,y=210,anchor="nw",width=120) 
         self.FM_button_delete_t = ttk.Button(self.frame_main,text='Delete Terminal',style='SgEC3.TButton',command=lambda:self.delete_terminal_cbb(controller))   
-        self.FM_button_delete_t.place(x=350,y=100,anchor="nw",width=120) 
+        self.FM_button_delete_t.place(x=350,y=210,anchor="nw",width=120) 
 
         self.FM_button_add_sc = ttk.Button(self.frame_main,text='Add HSC',style='SgEC3.TButton',command=lambda:self.user_hsc_add(controller))   
-        self.FM_button_add_sc.place(x=600,y=100,anchor="nw",width=100) 
+        self.FM_button_add_sc.place(x=600,y=210,anchor="nw",width=100) 
         self.FM_button_delete_sc = ttk.Button(self.frame_main,text='Delete HSC',style='SgEC3.TButton',command=lambda:self.user_hsc_delete(controller))   
-        self.FM_button_delete_sc.place(x=730,y=100,anchor="nw",width=100) 
+        self.FM_button_delete_sc.place(x=730,y=210,anchor="nw",width=100) 
         self.FM_button_clear_sc = ttk.Button(self.frame_main,text='Delete All',style='SgEC3.TButton',command=lambda:self.user_hsc_clear(controller))   
-        self.FM_button_clear_sc.place(x=860,y=100,anchor="nw",width=100) 
+        self.FM_button_clear_sc.place(x=860,y=210,anchor="nw",width=100) 
+        self.FM_button_clear_sc = ttk.Button(self.frame_main,text='Calculate',style='SgEC3.TButton',command=lambda:self.user_hsc_clear(controller))   
+        self.FM_button_clear_sc.place(x=990,y=210,anchor="nw",width=100) 
 
-        self.FM_frame_hsc = misc.FrameTreeButton(self.frame_main,width=600,height=310,text='Selected HSC') 
-        self.FM_frame_hsc.place(x=600,y=150,anchor="nw") 
+        self.FM_frame_hsc = misc.FrameTreeButton(self.frame_main,width=600,height=250,text='Selected HSC') 
+        self.FM_frame_hsc.place(x=600,y=260,anchor="nw") 
         self.FMHSC_tree = self.FM_frame_hsc.tree
         self.FMHSC_tree.bind('<<TreeviewSelect>>',lambda event:self.FMHSC_tree_selected(controller))    
 
         self.display_option = tk.IntVar()
         self.display_option.set(3)
         self.FM_rb_1 = ttk.Radiobutton(self.frame_main, text='Single', variable=self.display_option,value=1,style='SgEC.TCheckbutton')
-        self.FM_rb_1.place(x=800,y=145,anchor="nw") 
+        self.FM_rb_1.place(x=800,y=255,anchor="nw") 
         self.FM_rb_2 = ttk.Radiobutton(self.frame_main, text='Multiple', variable=self.display_option,value=2,style='SgEC.TCheckbutton')
-        self.FM_rb_2.place(x=900,y=145,anchor="nw") 
+        self.FM_rb_2.place(x=900,y=255,anchor="nw") 
         self.FM_rb_3 = ttk.Radiobutton(self.frame_main, text='Dispaly All', variable=self.display_option,value=3,style='SgEC.TCheckbutton')
-        self.FM_rb_3.place(x=1000,y=145,anchor="nw") 
+        self.FM_rb_3.place(x=1000,y=255,anchor="nw") 
         self.FM_rb_3.bind('<Button-1>', lambda event:self.refresh_tables(controller,selected=None))   
       
         self.FM_frame_ted = ttk.LabelFrame(self.frame_main, text='Data for current selection',style='SgEC.TLabelframe')
-        self.FM_frame_ted.place(x=10,y=150,anchor="nw",width=580, height =310)
+        self.FM_frame_ted.place(x=10,y=260,anchor="nw",width=580, height =250)
         self.FM_FTED_canvas = tk.Canvas(self.FM_frame_ted)
         self.FM_FTED_scrollbar = ttk.Scrollbar(self.FM_frame_ted, orient="vertical", command=self.FM_FTED_canvas.yview)
         self.FM_FTED_scrollable_frame = ttk.Frame(self.FM_FTED_canvas,width=580,height=600,style='SgEC.TFrame')#
@@ -2302,38 +2351,38 @@ class H2_Transport(ttk.Frame):
         )
         self.FM_FTED_canvas.create_window((0, 0), window=self.FM_FTED_scrollable_frame, anchor="nw")
         self.FM_FTED_canvas.configure(yscrollcommand=self.FM_FTED_scrollbar.set)
-        self.FM_FTED_canvas.place(x=0,y=0,width=580,height=280)#
+        self.FM_FTED_canvas.place(x=0,y=0,width=580,height=220)#
         self.FM_FTED_scrollbar.pack(side="right", fill="y")
         self.FM_FTED_frame = ttk.Frame(self.FM_FTED_scrollable_frame,style='SgEC.TFrame')
         self.FM_FTED_frame.place(x=0,y=0,anchor="nw",width=580, height =600) 
 
         #frame terminal
         self.frame_terminal = misc.FrameTreeButton(self.scrollable_frame,width=600, height =300, text='Techno-economic data of terminal',import_c=lambda:self.import_file_terminal(controller))
-        self.frame_terminal.place(x=20,y=530,anchor="nw") 
+        self.frame_terminal.place(x=20,y=580,anchor="nw") 
         self.FT_tree=self.frame_terminal.tree   
         self.FT_tree.bind('<<TreeviewSelect>>',lambda event:self.tree_selected(self.FT_tree,controller.user_terminal,'terminal',controller))    
 
         #frame storage
         self.frame_storage = misc.FrameTreeButton(self.scrollable_frame,width=600, height =300, text='Techno-economic data of storage',style='SgEC.TLabelframe',import_c=lambda:self.import_file_storage(controller))
-        self.frame_storage.place(x=640,y=530,anchor="nw") 
+        self.frame_storage.place(x=640,y=580,anchor="nw") 
         self.FS_tree=self.frame_storage.tree 
         self.FS_tree.bind('<<TreeviewSelect>>',lambda event:self.tree_selected(self.FS_tree,controller.user_storage,'storage',controller))    
 
         #frame delivery
         self.frame_delivery = misc.FrameTreeButton(self.scrollable_frame,width=600, height =300, text='Delivery',import_c=lambda:self.import_file_delivery(controller))
-        self.frame_delivery.place(x=20,y=850,anchor="nw") 
+        self.frame_delivery.place(x=20,y=900,anchor="nw") 
         self.FD_tree=self.frame_delivery.tree 
         self.FD_tree.bind('<<TreeviewSelect>>',lambda event:self.tree_selected(self.FD_tree,controller.user_delivery,'delivery',controller))    
 
         #frame end node
         self.frame_endnode = misc.FrameTreeButton(self.scrollable_frame,width=600, height =300, text='End Node',import_c=lambda:self.import_file_end(controller))
-        self.frame_endnode.place(x=640,y=850,anchor="nw") 
+        self.frame_endnode.place(x=640,y=900,anchor="nw") 
         self.FEN_tree = self.frame_endnode.tree  
         self.FEN_tree.bind('<<TreeviewSelect>>',lambda event:self.tree_selected(self.FEN_tree,controller.user_end,'end',controller))    
 
         #frame distance 
         self.frame_distance = misc.FrameTreeButton(self.scrollable_frame,width=600, height =300, text='Distance',import_c=lambda:self.import_file_dd(controller))
-        self.frame_distance.place(x=20,y=1170,anchor="nw") 
+        self.frame_distance.place(x=20,y=1220,anchor="nw") 
         self.FDD_tree = self.frame_distance.tree
         self.FDD_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.FDD_tree,300,100,self.revise_dd,controller))                        
 
@@ -2481,12 +2530,19 @@ class H2_Transport(ttk.Frame):
         # self.transport_calculate(controller)
 
     def update_after_pg(self,controller):
-        self.FM_cbb_pi.current(0)
-        self.FM_cbb_tg[0].set(self.FM_cbb_pg.get())
-        try:
-            self.FM_cbb_ti[0]['values'] = controller.tp_dict[self.FM_cbb_pi.get()]
-        except KeyError:
-            self.FM_cbb_ti[0]['values'] = ''
+        if self.FM_cbb_pg.get() != 'None':
+            self.FM_cbb_pi['values'] = ['CH20P']
+            self.FM_cbb_tg[0].set(self.FM_cbb_pg.get())
+            self.FM_entry_p_dtt_var.set('0km')
+            self.FM_cbb_pi.current(0)
+            self.update_after_pi(controller)
+        else:
+            self.FM_cbb_pi['values'] = controller.default_delivery_i
+            self.FM_entry_p_dtt_var.set('0km')
+            self.FM_entry_p_cost_out_var.set('2')
+            self.FM_entry_p_ef_out_var.set('2')
+            self.FM_entry_p_x_out_var.set('')
+        
         # self.available_p_e = []
         # p_country = self.FM_cbb_pg.get()
         # for item in controller.user_production:
@@ -2495,13 +2551,21 @@ class H2_Transport(ttk.Frame):
         #         item2 = item[1] + '_' + item[2]  
         #         self.available_p_e.append(item2)          
         # self.F1_cbb3['values']=self.available_p_e
+    def update_after_pi(self,controller):
+        try:
+            self.FM_cbb_ti[0]['values'] = controller.tp_dict[self.FM_cbb_pi.get()]
+            self.FM_cbb_ti[0].set('')
+        except KeyError:
+            self.FM_cbb_ti[0]['values'] = ''
+            self.FM_cbb_ti[0].set('')
 
     def update_after_tg(self,controller,i):
         if i!=0:
             for m in range(i):
                 if self.FM_cbb_tg[m].get() == self.FM_cbb_tg[i].get():
                     messagebox.showinfo('Warning','Please choose differnt terminals!')
-                    return        
+                    return
+            self.update_after_titgdg(controller,i-1)        
         self.update_after_titgdg(controller,i)
 
     def update_after_ti(self,controller,i):
@@ -2510,11 +2574,13 @@ class H2_Transport(ttk.Frame):
                 self.FM_cbb_ti[i+1]['values'] = controller.tp_dict[self.FM_cbb_ti[i].get()]
             except KeyError:
                 self.FM_cbb_ti[i+1]['values'] = ''
+            self.FM_cbb_ti[i+1].set('')
         else:
             try:
                 self.FM_cbb_di['values'] = controller.e_dict[self.FM_cbb_ti[i].get()]
             except KeyError:
                 self.FM_cbb_di['values'] = ''
+            self.FM_cbb_di.set('')
         self.update_after_titgdg(controller,i)
 
     def update_after_dg(self,controller):
@@ -2538,7 +2604,9 @@ class H2_Transport(ttk.Frame):
             self.FM_entry_dtt_var[i].set( distance +'km')
 
     def add_terminal_cbb(self,controller):
-        if 1 not in self.FM_label_tg:
+        if 0 not in self.FM_label_tg:
+            number = 0
+        elif 1 not in self.FM_label_tg:
             number = 1
         elif 2 not in self.FM_label_tg:
             number = 2
@@ -2550,19 +2618,47 @@ class H2_Transport(ttk.Frame):
         self.FM_label_tg[number] = ttk.Label(self.frame_main,text='Terminal',style='SgEC2.TLabel')    
         self.FM_label_tg[number].place(x=10+200*(number+1),y=5,anchor="nw")    
         self.FM_cbb_tg[number] = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
-        self.FM_cbb_tg[number].place(x=10+200*(number+1),y=35,anchor="nw",width=100)         
+        self.FM_cbb_tg[number].place(x=10+200*(number+1),y=35,anchor="nw",width=120)         
         self.FM_cbb_tg[number]["values"]= controller.user_locations
         self.FM_cbb_tg[number].bind("<<ComboboxSelected>>",lambda event:self.update_after_tg(controller,number)) 
-        self.FM_cbb_ti[number] = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
-        self.FM_cbb_ti[number].place(x=10+200*(number+1)+100+10,y=60,anchor="nw",width=80)        
+        self.FM_cbb_ti[number] = ttk.Combobox(self.frame_main,font=self.c_style.f5,style='SgEC.TCombobox',state = 'readonly') 
+        self.FM_cbb_ti[number].place(x=10+200*(number+1)+120+10,y=60,anchor="nw",width=60)        
         self.FM_cbb_ti[number]["values"]= controller.default_delivery_i
         self.FM_cbb_ti[number].bind("<<ComboboxSelected>>",lambda event:self.update_after_ti(controller,number))
         self.FM_entry_dtt_var[number] = tk.StringVar()
         self.FM_entry_dtt_var[number].set('km')
-        self.FM_entry_dtt[number] = ttk.Entry(self.frame_main,textvariable=self.FM_entry_dtt_var[number],font=self.c_style.f3,justify=tk.RIGHT)      
-        self.FM_entry_dtt[number].place(x=10+200*(number+1)+100+10,y=15,anchor="nw",width=80) 
+        self.FM_entry_dtt[number] = ttk.Entry(self.frame_main,textvariable=self.FM_entry_dtt_var[number],font=self.c_style.f5,justify=tk.RIGHT)      
+        self.FM_entry_dtt[number].place(x=10+200*(number+1)+120+10,y=15,anchor="nw",width=60) 
 
-        self.update_after_ti(controller,number-1)
+        self.FM_entry_cost_in_var[number] = tk.StringVar()
+        self.FM_entry_cost_in_var[number].set('')
+        self.FM_entry_cost_in[number] = ttk.Entry(self.frame_main,textvariable=self.FM_entry_cost_in_var[number],font=self.c_style.f5,justify=tk.RIGHT)      
+        self.FM_entry_cost_in[number].place(x=10+200*(number+1)-10,y=100,anchor="nw",width=60) 
+        self.FM_entry_ef_in_var[number] = tk.StringVar()
+        self.FM_entry_ef_in_var[number].set('')
+        self.FM_entry_ef_in[number] = ttk.Entry(self.frame_main,textvariable=self.FM_entry_ef_in_var[number],font=self.c_style.f5,justify=tk.RIGHT)      
+        self.FM_entry_ef_in[number].place(x=10+200*(number+1)-10,y=130,anchor="nw",width=60) 
+        self.FM_entry_x_in_var[number] = tk.StringVar()
+        self.FM_entry_x_in_var[number].set('')
+        self.FM_entry_x_in[number] = ttk.Entry(self.frame_main,textvariable=self.FM_entry_x_in_var[number],font=self.c_style.f5,justify=tk.RIGHT)      
+        self.FM_entry_x_in[number].place(x=10+200*(number+1)-10,y=160,anchor="nw",width=60) 
+        self.FM_entry_cost_out_var[number] = tk.StringVar()
+        self.FM_entry_cost_out_var[number].set('')
+        self.FM_entry_cost_out[number] = ttk.Entry(self.frame_main,textvariable=self.FM_entry_cost_out_var[number],font=self.c_style.f5,justify=tk.RIGHT)      
+        self.FM_entry_cost_out[number].place(x=10+200*(number+1)+120-50,y=100,anchor="nw",width=60) 
+        self.FM_entry_ef_out_var[number] = tk.StringVar()
+        self.FM_entry_ef_out_var[number].set('')
+        self.FM_entry_ef_out[number] = ttk.Entry(self.frame_main,textvariable=self.FM_entry_ef_out_var[number],font=self.c_style.f5,justify=tk.RIGHT)      
+        self.FM_entry_ef_out[number].place(x=10+200*(number+1)+120-50,y=130,anchor="nw",width=60) 
+        self.FM_entry_x_out_var[number] = tk.StringVar()
+        self.FM_entry_x_out_var[number].set('')
+        self.FM_entry_x_out[number] = ttk.Entry(self.frame_main,textvariable=self.FM_entry_x_out_var[number],font=self.c_style.f5,justify=tk.RIGHT)      
+        self.FM_entry_x_out[number].place(x=10+200*(number+1)+120-50,y=160,anchor="nw",width=60) 
+        
+        if number>0:
+            self.update_after_ti(controller,number-1)
+        else:
+            self.update_after_pi(controller)
 
     def delete_terminal_cbb(self,controller):
         if 3 in self.FM_label_tg:
@@ -2571,6 +2667,8 @@ class H2_Transport(ttk.Frame):
             number = 2
         elif 1 in self.FM_label_tg:
             number = 1
+        # elif 0 in self.FM_label_tg:
+        #     number = 0
         else:
             return
 
@@ -2578,11 +2676,23 @@ class H2_Transport(ttk.Frame):
         self.FM_label_tg[number].destroy() 
         self.FM_cbb_ti[number].destroy()
         self.FM_entry_dtt[number].destroy()
+        self.FM_entry_cost_in[number].destroy()
+        self.FM_entry_ef_in[number].destroy()
+        self.FM_entry_x_in[number].destroy()
+        self.FM_entry_cost_out[number].destroy()
+        self.FM_entry_ef_out[number].destroy()
+        self.FM_entry_x_out[number].destroy()
         del self.FM_label_tg[number]    
         del self.FM_cbb_tg[number]
         del self.FM_cbb_ti[number]
         del self.FM_entry_dtt[number]
         del self.FM_entry_dtt_var[number]
+        del self.FM_entry_cost_in_var[number]
+        del self.FM_entry_ef_in_var[number]
+        del self.FM_entry_x_in_var[number]
+        del self.FM_entry_cost_out_var[number]
+        del self.FM_entry_ef_out_var[number]
+        del self.FM_entry_x_out_var[number]
 
     def tree_selected(self,tv,user_df,which,controller):
         
@@ -2594,7 +2704,7 @@ class H2_Transport(ttk.Frame):
                 for child in self.FM_FTED_frame.winfo_children():
                     child.destroy()
                 new_h = (len(self.terms[which]))*30+5
-                if new_h > 280:
+                if new_h > 220:
                     self.FM_FTED_frame.configure(height=new_h)
                     self.FM_FTED_scrollable_frame.configure(height=new_h)
                                     
@@ -2621,9 +2731,7 @@ class H2_Transport(ttk.Frame):
             self.entry_var[which][term].set(str(self.current[term])) 
 
     def revise_ted_current(self,controller,term,which,select,user_df):
-        
         user_df.loc[select,term] = float(self.entry_var[which][term].get())
-        # controller.user_h2p_tedp.to_csv(controller.user_dir_transport+'user_h2p_tedp.csv')
         self.save_to_csv(controller)
         self.refresh_tables(controller)
 
@@ -2698,7 +2806,36 @@ class H2_Transport(ttk.Frame):
     #     # self.figure_h2cost2.draw()
     #     # self.figure_h2cost2.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH,expand=1)
 
-    def user_hsc_add(self,controller,event=None):
+    def hsc_calculation(self,controller,hsc):
+        hsc_list = self.break_hsc(hsc)
+        hsc_list.reverse()
+        x_list = [1000]
+        for i in hsc_list:
+            if "_" in i:
+                if i in controller.user_geii:
+                    g,i_in,i_out = i.split('_')
+                    [x_in,_],_ = transport.end_metrics(controller.user_end,g=g,i_in=i_in,i_out=i_out,x_in='',x_out=x_list[-1])
+                else:
+                    g,i_in,i_out = i.split('_')
+                    [x_in,_,_,_,_],_ = transport.terminal_metrics(controller.user_terminal,controller.user_storage,controller.default_terminalpath,
+                        g=g,i_in=i_in,i_out=i_out,x_in='',x_out=x_list[-1],sp='')
+            else:
+                [x_in,_],_ = transport.delivery_metrics(controller.user_delivery,g='',i=i,x_in='',x_out=x_list[-1],distance=0)
+            x_list.append(x_in)
+        return x_list
+
+    def break_hsc(self,hsc):
+        hsc_tuple = tuple(hsc.split('_'))
+        result = []
+        for i in range(len(hsc_tuple)):
+            if i !=0 and i!=len(hsc_tuple)-1 and i%2 == 0 :
+                result.append(hsc_tuple[i])
+            elif i !=0 and i!=len(hsc_tuple)-1:
+                ii = hsc_tuple[i] + '_' + hsc_tuple[i-1] + '_' + hsc_tuple[i+1] 
+                result.append(ii)
+        return result
+
+    def user_hsc_add(self,controller):
         production_g =self.FM_cbb_pg.get()
         # production_pe = self.FM_cbb_p.get()
         production_i = self.FM_cbb_pi.get()
@@ -2714,7 +2851,7 @@ class H2_Transport(ttk.Frame):
             if self.FM_cbb_tg[key].get()=='' or self.FM_cbb_ti[key].get()=='' or self.FM_entry_dtt[key].get().strip('km')=='':
                 messagebox.showinfo('Warning','Not completed!')
                 return 
-        hsc = hsc + demand_g + '_' + demand_i
+        hsc = production_i + '_' + hsc + demand_g + '_' + demand_i
 
         if hsc in controller.user_hsc:
             messagebox.showinfo('Warning','HSC exists!')
@@ -2778,6 +2915,8 @@ class H2_Transport(ttk.Frame):
         self.save_to_csv(controller)
         controller.update_steps_done()
         # self.transport_calculate(controller)
+        print(self.break_hsc(hsc))
+        print(self.hsc_calculation(controller,hsc))
 
     def user_hsc_delete(self,controller):
         selected = tree.treeview_current_selection(self.FMHSC_tree)
@@ -2844,16 +2983,16 @@ class H2_Transport(ttk.Frame):
 
     def search_default_terminal(self,controller): 
         controller.user_terminal = misc.search_default_lf(controller.user_terminal,controller.user_gtii,controller.default_terminal,controller.user_lf,0)
-
+        controller.user_terminal = misc.round_df(controller.user_terminal,2)
     def search_default_storage(self,controller):
         controller.user_storage = misc.search_default_lf(controller.user_storage,controller.user_gsi,controller.default_storage,controller.user_lf,0)      
-
+        controller.user_storage = misc.round_df(controller.user_storage,2)
     def search_default_delivery(self,controller):
         controller.user_delivery = misc.search_default(controller.user_delivery,controller.user_delivery_i,controller.default_delivery,controller.default_delivery.columns.tolist(),0,'form')      
         
     def search_default_end(self,controller):
         controller.user_end = misc.search_default_lf(controller.user_end,controller.user_geii,controller.default_end,controller.user_lf,0)      
-        
+        controller.user_end = misc.round_df(controller.user_end,2)
     def import_file_dd(self,controller): 
         b,df = misc.import_file(controller.user_dir_transport,'user_dd.csv')
         controller.user_dd = df if b == True else controller.user_dd
