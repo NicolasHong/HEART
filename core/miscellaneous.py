@@ -212,6 +212,12 @@ def round_df(df,d):
         df = df.round(d)
     return df
 
+def list_index(l,sub_l):
+    res = []
+    for i in sub_l:
+        res.append(l.index(i))
+    return res
+
 def delivery_mode(form):
     if form.endswith('S'):
         return 'ship'

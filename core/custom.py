@@ -56,6 +56,7 @@ class C_Style(object):
         self.customed_style.configure('SgEC4.TLabel',font=self.f2, foreground='red',background='light gray') 
         self.customed_style.configure('SgEC5.TLabel',font=self.f2, foreground='navy',background='white') 
 
+        self.customed_style.configure('SgEC1.TEntry',font=self.f5, foreground='red',background='red',borderwidth=5) 
         # self.customed_style.configure('SgEC1.TButton',font=self.f3, foreground='black',background='white') 
         # self.customed_style.configure('SgEC2.TButton',font=self.f4, foreground='black',background='white') 
         # self.customed_style.configure('SgEC3.TButton',font=self.f5, foreground='black',background='white') 

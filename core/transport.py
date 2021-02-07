@@ -60,7 +60,7 @@ gefs/gefd: grid emissions factor of supply/demand side, as kg/kWh
 effps/effpd: electricity generation efficiency
 h2p: h2 price at the gate of export terminal, as $/kg
 hef: hydrogen emissions factor, as kg/kg
-cts/ctd: carbon tax, as $/kg
+cts/ctd: carbon tax, as $/kg 
 fpt/fps: fuel price of trucking and shipping, as 
 rand: random numbers for capital cost of all process
 '''
@@ -68,9 +68,9 @@ def mass_flow(i_t_d_u,demand,dt,dd,sps,spd,user_data=None):
     if user_data == None:
         delivery= misc.read_csv(docs_dir_default_transport + 'DefaultDelivery.csv')
         path = misc.read_csv(docs_dir_default_transport + 'DefaultPath.csv')
-        end=misc.read_csv(docs_dir_default_transport + 'DefaultEnd.csv') 
-        terminal=misc.read_csv(docs_dir_default_transport + 'DefaultTerminal.csv')
-        storage=misc.read_csv(docs_dir_default_transport + 'DefaultStorage.csv')
+        end=misc.read_csv(docs_dir_default_transport + 'DefaultH2E_TEDE.csv') 
+        terminal=misc.read_csv(docs_dir_default_transport + 'DefaultH2T_TEDT.csv')
+        storage=misc.read_csv(docs_dir_default_transport + 'DefaultH2S_TEDS.csv')
         user_data = (path,end,delivery,terminal,storage)
 
     i_t,i_d,i_u = i_t_d_u
@@ -90,9 +90,9 @@ def main_fun(i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gefs,g
     if user_data == None:
         delivery= misc.read_csv(docs_dir_default_transport + 'DefaultDelivery.csv')
         path = misc.read_csv(docs_dir_default_transport + 'DefaultPath.csv')
-        end=misc.read_csv(docs_dir_default_transport + 'DefaultEnd.csv') 
-        terminal=misc.read_csv(docs_dir_default_transport + 'DefaultTerminal.csv')
-        storage=misc.read_csv(docs_dir_default_transport + 'DefaultStorage.csv')
+        end=misc.read_csv(docs_dir_default_transport + 'DefaultH2E_TEDE.csv') 
+        terminal=misc.read_csv(docs_dir_default_transport + 'DefaultH2T_TEDT.csv')
+        storage=misc.read_csv(docs_dir_default_transport + 'DefaultH2S_TEDS.csv')
         user_data = (path,end,delivery,terminal,storage)
     
     if rand ==None:
@@ -232,7 +232,7 @@ def get_s_cdata(storage,i,tpd,lf,dr,uf,ep,sp,rn=1):
         
 def get_t_loss(delivery,i_t,dt):
     bog=delivery.loc[i_t,'bog']*dt/1000
-    ul=delivery.loc[i_t,'ul']
+    ul=delivery.loc[i_t,'loss']
     return bog,ul
 def get_t_fc(delivery,i_t,dt):
     return delivery.loc[i_t,'fuel']
@@ -258,7 +258,7 @@ def get_t_cdata(delivery,i_t,dt,fps,eps,ufs,rn=1):
 
 def get_d_loss(delivery,i_d,dd):
     bog=delivery.loc[i_d,'bog']*dd/1000
-    ul=delivery.loc[i_d,'ul']
+    ul=delivery.loc[i_d,'loss']
     return bog,ul
 def get_d_fc(delivery,i_d,dd):
     return delivery.loc[i_d,'fuel']
@@ -400,9 +400,29 @@ x1,xesa,xesb,x2,x3,xisa,xisb,x4,x5,et1_p,ets_p,et2_p,et3_p,t_fc,it1_p,its_p,it2_
     return cost,b_cost_1,b_cost_2   
 
 
-    """
-    New version to calculate cost, carbon, etc. 
-    """    
+"""
+New version to calculate cost, carbon, etc. 
+"""    
+'''
+demand: TPD H2 in demand side
+i_u: CH20/LNH3 for power/industry, CH700 for refueling stations
+i_t/i_d: hydrogen form, transmission/distribution
+dt/dd: distance of transmission/distribtuion, as km
+lfs/lfd: location factor of supply/demand side
+ufs/ufd: average utilization factor of facility of supply/demand side 
+sps/spd: storage period of supply/demand side, as days
+drs/drd: discount rate of supply/demand side
+eps/epd: grid electricity price of supply/demand side, as $/MWh
+gefs/gefd: grid emissions factor of supply/demand side, as kg/kWh 
+effps/effpd: electricity generation efficiency
+h2p: h2 price at the gate of export terminal, as $/kg
+hef: hydrogen emissions factor, as kg/kg
+cts/ctd: carbon tax, as $/t
+fpt/fps: fuel price of trucking/shipping, as $/kWh
+eftf/efsf: emission factor of trucking/shipping fuel, as kg CO2 
+rand: random numbers for capital cost of all process
+''' 
+def hsc_m(i_t_d_u):
     # length = len(i_t_d_u)
     # t_d_e_list = []
     # for i in range(length):
@@ -410,9 +430,7 @@ x1,xesa,xesb,x2,x3,xisa,xisb,x4,x5,et1_p,ets_p,et2_p,et3_p,t_fc,it1_p,its_p,it2_
     #         i_ii = [i_t_d_u[i],i_t_d_u[i+1]]
     #         t_d_e_list.append(i_ii)
     #     if i>0 and i < len(i_t_d_u) - 1:
-    #         t_d_e_list.append(i_t_d_u[i])  
-def hsc_m(i_t_d_u):
-    
+    #         t_d_e_list.append(i_t_d_u[i])     
     return 
 
 def hsc_metrics(i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gefs,gefd,effps,effpd,h2p,hef,cts,ctd,
@@ -421,9 +439,9 @@ def hsc_metrics(i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gef
     if user_data == None:
         delivery= misc.read_csv(docs_dir_default_transport + 'DefaultDelivery.csv')
         terminal_path = misc.read_csv(docs_dir_default_transport + 'DefaultTerminalPath.csv')
-        end=misc.read_csv(docs_dir_default_transport + 'DefaultEnd.csv') 
-        terminal=misc.read_csv(docs_dir_default_transport + 'DefaultTerminal.csv')
-        storage=misc.read_csv(docs_dir_default_transport + 'DefaultStorage.csv')
+        end=misc.read_csv(docs_dir_default_transport + 'DefaultH2E_TEDE.csv') 
+        terminal=misc.read_csv(docs_dir_default_transport + 'DefaultH2T_TEDT.csv')
+        storage=misc.read_csv(docs_dir_default_transport + 'DefaultH2S_TEDS.csv')
     else:
         (terminal_path,end,delivery,terminal,storage) = user_data 
     
@@ -498,16 +516,16 @@ def delivery_metrics(ted_delivery,g,i,x_in,x_out,distance,effp=0.45,**kwargs):
 
     def get_d_loss(ted_delivery,i,distance):
         bog=ted_delivery.loc[i,'bog']*distance/1000
-        ul=ted_delivery.loc[i,'ul']
-        return bog,ul
-    bog,ul = get_d_loss(ted_delivery,i,distance)
+        loss=ted_delivery.loc[i,'loss']
+        return bog,loss
+    bog,loss = get_d_loss(ted_delivery,i,distance)
     if x_in != '':
-        x_out = x_in * (1-bog-ul)
+        x_out = x_in * (1-bog-loss)
     else:
-        x_in = x_out / (1-bog-ul)
+        x_in = x_out / (1-bog-loss)
   
     d_power = get_d_power(ted_delivery,i,distance)
-    fuel = ted_delivery.loc[i,'fuel']*distance/1000*2
+    fuel = ted_delivery.loc[i,'fuel']*distance/1000*2 
     # energy penalty   
     penalty = ((x_in*d_power)/effp + x_in*fuel + (x_in-x_out)*LHV)/(x_out*LHV)
     penalty_2 = ((x_in*d_power)/effp + x_in*fuel)/(x_out*LHV)    # power and fuel energy penalty 
@@ -518,16 +536,22 @@ def delivery_metrics(ted_delivery,g,i,x_in,x_out,distance,effp=0.45,**kwargs):
         ef_in = kwargs['ef_in']
         c_in = kwargs['c_in']
         uf,dr,ep,gef = kwargs['uf'],kwargs['dr'],kwargs['ep'],kwargs['gef']
-        ct,fp,ef,rand = kwargs['ct'],kwargs['fp'],kwargs['ef'],kwargs['rand']
+        ct,fp,ef= kwargs['ct'],kwargs['fp'],kwargs['ef']
+        try:
+            rand =kwargs['rand']
+        except KeyError:
+            rand = 1
         # carbon footprint kg CO2/kg H2 output
         # cost as $/kg H2 output
         carbon =(x_in * ef_in + (x_in*d_power)*gef + x_in*fuel*ef)/x_out
-        cost_d = get_d_cost(ted_delivery,i,distance,fp,ep,uf,rn=rand) + ct*(d_power*gef + fuel*ef)
+        cost_d = get_d_cost(ted_delivery,i,distance,fp,ep,uf,rn=rand) + ct/1000*(d_power*gef + fuel*ef)
         cost = (c_in*x_in + cost_d*x_in)/x_out #Base on output
         cost_2 = (c_in*x_in + cost_d*x_in)/x_in # Base on input
         return [x_in,x_out],[penalty,penalty_2],[carbon],[cost,cost_2]
 
 def get_d_cost(ted_delivery,i,distance,fp,ep,uf,rn=1):
+    if uf == '':
+        uf =0.9 #ted_delivery.loc[i,'maxcf']
     if i != 'CH70P' and i != 'CH40P' and i !='LNH3P':
         sfc = (ted_delivery.loc[i,'sfc'])*rn   
         fuel = ted_delivery.loc[i,'fuel']
@@ -538,7 +562,7 @@ def get_d_cost(ted_delivery,i,distance,fp,ep,uf,rn=1):
         t_pc = get_d_power(ted_delivery,i,distance)
         cost = (0.396 *(distance/1000)**1.0768/uf)*rn + t_pc*ep/1000
     elif i == 'CH40P':
-        cost = (0.0002 * ((distance)**1.1609) / uf)*rn 
+        cost = (0.0002 * ((distance)**1.1609) /uf)*rn 
     elif i == 'LNH3P':
         sfc = (ted_delivery.loc[i,'sfc'])*rn   
         cost = (sfc/1000*distance) 
@@ -580,12 +604,15 @@ def end_metrics(ted_end,g,i_in,i_out,x_in,x_out,effp=0.45,**kwargs):
     else:
         ef_in = kwargs['ef_in']
         c_in = kwargs['c_in']
-        lf,uf,dr,ep,gef = kwargs['lf'],kwargs['uf'],kwargs['dr'],kwargs['ep'],kwargs['gef']
-        ct,rand = kwargs['ct'],kwargs['rand']
+        lf,uf,dr,ep,gef,ct = kwargs['lf'],kwargs['uf'],kwargs['dr'],kwargs['ep'],kwargs['gef'],kwargs['ct']
+        try:
+            rand =kwargs['rand']
+        except KeyError:
+            rand = 1
 
         carbon = (x_in * ef_in + (x_in*e_power)*gef)/x_out 
         # cost as $/kg H2 output
-        cost_e = get_e_cost(ted_end,i_ii,x_in,lf,dr,uf,ep,rn=rand)[0] + ct*e_power*gef
+        cost_e = get_e_cost(ted_end,i_ii,x_in,lf,dr,uf,ep,rn=rand)[0] + ct/1000*e_power*gef
         cost = (c_in*x_in + cost_e*x_in)/x_out #Base on output
         cost_2 = (c_in*x_in + cost_e*x_in)/x_in # Base on input
 
@@ -654,14 +681,17 @@ def terminal_metrics(ted_terminal,ted_t_storage,terminal_path,g,i_in,i_out,x_in,
     else:
         ef_in = kwargs['ef_in']
         c_in = kwargs['c_in']
-        lf,uf,dr,ep,gef = kwargs['lf'],kwargs['uf'],kwargs['dr'],kwargs['ep'],kwargs['gef']
-        ct,rand = kwargs['ct'],kwargs['rand']
+        lf,uf,dr,ep,gef,ct = kwargs['lf'],kwargs['uf'],kwargs['dr'],kwargs['ep'],kwargs['gef'],kwargs['ct']
+        try:
+            rand =kwargs['rand']
+        except KeyError:
+            rand = [1,1,1,1]
         # carbon footprint kg CO2/kg H2 output
         carbon = (x_in*ef_in + (x_in*t1_power + x_1*ts_power + x_s*t2_power + x_2*t3_power)*gef)/x_out 
-        cost_t1 = get_t_cost(ted_terminal,t1,x_in,lf,dr,uf,ep,rn=rand[0])[0] + ct*t1_power*gef
-        cost_ts = get_s_cost(ted_t_storage,ts,x_1,lf,dr,uf,ep,sp,rn=rand[1])[0] + ct*ts_power*gef   
-        cost_t2 = get_t_cost(ted_terminal,t2,x_s,lf,dr,uf,ep,rn=rand[2])[0] + ct*t2_power*gef
-        cost_t3 = get_t_cost(ted_terminal,t3,x_2,lf,dr,uf,ep,rn=rand[3])[0] + ct*t3_power*gef
+        cost_t1 = get_t_cost(ted_terminal,t1,x_in,lf,dr,uf,ep,rn=rand[0])[0] + ct/1000*t1_power*gef
+        cost_ts = get_s_cost(ted_t_storage,ts,x_1,lf,dr,uf,ep,sp,rn=rand[1])[0] + ct/1000*ts_power*gef   
+        cost_t2 = get_t_cost(ted_terminal,t2,x_s,lf,dr,uf,ep,rn=rand[2])[0] + ct/1000*t2_power*gef
+        cost_t3 = get_t_cost(ted_terminal,t3,x_2,lf,dr,uf,ep,rn=rand[3])[0] + ct/1000*t3_power*gef
         # cost as $/kg H2 output
         # print(cost_t1,cost_t2,cost_t3,cost_ts)
         cost = (c_in*x_in + cost_t1*x_in + cost_ts*x_1 + cost_t2*x_s + cost_t3*x_2)/x_out #Base on output
@@ -671,7 +701,7 @@ def terminal_metrics(ted_terminal,ted_t_storage,terminal_path,g,i_in,i_out,x_in,
     
 def get_t_cost(df,t,tpd,lf,dr,uf,ep,rn=1):
     # return unit cost as $/kg H2 input
-    if t != "None" and t == t: # when t = nan, np.nan != np.nan   nan is a inf
+    if "None" not in t: # when t = nan, np.nan != np.nan   nan is a inf
         ref = df.loc[t,'ref']
         capex = df.loc[t,'capex']
         sf = df.loc[t,'sf']
@@ -682,6 +712,8 @@ def get_t_cost(df,t,tpd,lf,dr,uf,ep,rn=1):
         # minc = df.loc[t,'minc']
         maxc = df.loc[t,'maxc']
         lt = df.loc[t,'lt']
+        if uf == '':
+            uf = df.loc[t,'maxcf']
         co2 = df.loc[t,'cco2']
         design_tpd = tpd/uf
         unit = np.ceil(design_tpd/maxc)
@@ -698,7 +730,7 @@ def get_t_cost(df,t,tpd,lf,dr,uf,ep,rn=1):
 
 def get_s_cost(df,s,tpd,lf,dr,uf,ep,sp,rn=1):
     # return unit cost as $/kg H2 input
-    if s != "None"and s == s: # when t = nan, np.nan != np.nan   nan is a inf
+    if 'None' not in s: # s != "None"and s == swhen t = nan, np.nan != np.nan   nan is a inf
         ref = df.loc[s,'ref']
         capex = df.loc[s,'capex']
         sf = df.loc[s,'sf']
@@ -727,7 +759,7 @@ def get_s_cost(df,s,tpd,lf,dr,uf,ep,sp,rn=1):
         return 0,0,0,0,0,0
 
 def get_e_cost(df,i_ii,tpd,lf,dr,uf,ep,rn=1): 
-    if i_ii != None:
+    if "None" not in i_ii:
         ref = df.loc[i_ii,'ref']
         capex = df.loc[i_ii,'capex']
         sf = df.loc[i_ii,'sf']
@@ -738,6 +770,8 @@ def get_e_cost(df,i_ii,tpd,lf,dr,uf,ep,rn=1):
         # minc = df.loc[i_ii,'minc']
         maxc = df.loc[i_ii,'maxc']
         lt = df.loc[i_ii,'lt']
+        if uf == '':
+            uf = df.loc[i_ii,'maxcf']
         co2 = df.loc[i_ii,'cco2']
         sfc = (df.loc[i_ii,'sfc']) 
         

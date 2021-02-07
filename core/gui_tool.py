@@ -100,10 +100,10 @@ class AppGUI_tool(tk.Tk,tk.Toplevel):
 
                 self.default_pathway = misc.read_csv(docs_dir_default_transport + 'DefaultPathway.csv') 
                 self.default_path = misc.read_csv(docs_dir_default_transport + 'DefaultPath.csv') 
-                self.default_end = misc.read_csv(docs_dir_default_transport + 'DefaultEnd.csv') 
+                self.default_end = misc.read_csv(docs_dir_default_transport + 'DefaultH2E_TEDE.csv') 
                 self.default_delivery = misc.read_csv(docs_dir_default_transport + 'DefaultDelivery.csv')
-                self.default_terminal = misc.read_csv(docs_dir_default_transport + 'DefaultTerminal.csv') 
-                self.default_storage = misc.read_csv(docs_dir_default_transport + 'DefaultStorage.csv') 
+                self.default_terminal = misc.read_csv(docs_dir_default_transport + 'DefaultH2T_TEDT.csv') 
+                self.default_storage = misc.read_csv(docs_dir_default_transport + 'DefaultH2S_TEDS.csv') 
 
             tab = F(self.tabControl,controller)
             self.tabControl.add(tab, text=F.__name__.replace('_',' '))

@@ -117,11 +117,11 @@ def read_gams_result(t1):
 
     return TC
 
-def export_gdx(controller,category=''):
+def export_gdx(controller,dir,category=''):
     if len(sys.argv) > 1:        
         ws = GamsWorkspace(system_directory = sys.argv[1])
     else:
-        ws = GamsWorkspace(docs_dir_gams)
+        ws = GamsWorkspace(dir)
     db = ws.add_database()
     
     # Define Sets first
@@ -252,7 +252,58 @@ def export_gdx(controller,category=''):
         db.export("H2SCDataH2DE.gdx")
 
     if category == 'H2TH2S':
+        indext = db.add_set("indext", 1, "index")
+        for item in controller.user_h2t_tedt.columns.tolist():
+            indext.add_record(item)  
 
+        tedt = db.add_parameter_dc("tedt", [g,i,i,indext], "Techno-economic data of terminal process")
+        for item in controller.user_h2t_tedt.index.tolist():
+            for index in controller.user_h2t_tedt.columns.tolist():
+                (location,form,form2) = tuple(item.split('_'))
+                tedt.add_record([location,form,form2,index]).value = float(controller.user_h2t_tedt.loc[item,index])
+        #crft eft
+
+        indexs = db.add_set("indexs", 1, "index")
+        for item in controller.user_h2s_teds.columns.tolist():
+            indexs.add_record(item)  
+
+        teds = db.add_parameter_dc("teds", [g,i,indexs], "Techno-economic data of storage")
+        for item in controller.user_h2s_teds.index.tolist():
+            for index in controller.user_h2s_teds.columns.tolist():
+                (location,form) = tuple(item.split('_'))
+                teds.add_record([location,form,index]).value = float(controller.user_h2s_teds.loc[item,index])
+        #crfs
+
+        indexe = db.add_set("indexe", 1, "index")
+        for item in controller.user_h2e_tede.columns.tolist():
+            indexe.add_record(item)  
+
+        tede = db.add_parameter_dc("tede", [g,i,i,indexe], "Techno-economic data of end node")
+        for item in controller.user_h2e_tede.index.tolist():
+            for index in controller.user_h2e_tede.columns.tolist():
+                (location,form,form2) = tuple(item.split('_'))
+                tede.add_record([location,form,form2,index]).value = float(controller.user_h2e_tede.loc[item,index])
+        # crfe avecfe
+
+        indexd = db.add_set("indexd", 1, "index")
+        for item in controller.user_delivery.columns.tolist():
+            indexd.add_record(item)  
+
+        tedd = db.add_parameter_dc("tedd", [i,indexd], "Techno-economic data of delivery tool")
+        for item in controller.user_delivery.index.tolist():
+            for index in controller.user_delivery.columns.tolist():
+                tedd.add_record([item,index]).value = float(controller.user_delivery.loc[item,index])
+        #crfe avecfe
+
+        indexdi = db.add_set("indexdi", 1, "index")
+        for item in controller.user_dd.columns.tolist():
+            indexdi.add_record(item)  
+
+        distance = db.add_parameter_dc("distance", [g,g,indexdi], "Delivery distance by i")
+        for item in controller.user_dd.index.tolist():
+            for index in controller.user_dd.columns.tolist():
+                (location,location2) = tuple(item.split('_'))
+                distance.add_record([location,location2,index]).value = float(controller.user_dd.loc[item,index])
 
         db.export("H2SCDataH2TH2S.gdx")
 
