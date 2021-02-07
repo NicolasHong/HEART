@@ -540,6 +540,7 @@ class AppGUI(tk.Tk):
         self.default_proj_set_c = self.default_proj_set_c.rename_axis('country_sector') # for loading
 
         #default transport related data
+        self.default_pathway = misc.read_csv(docs_dir_default_transport + 'DefaultPathway.csv') 
         self.default_terminalpath =  misc.read_csv(docs_dir_default_transport + 'DefaultTerminalPath.csv')
         self.tp_dict = misc.i_ii_dict(self.default_terminalpath.index.tolist())
         
@@ -553,7 +554,7 @@ class AppGUI(tk.Tk):
         self.default_end_i = list(np.unique(self.default_path.iloc[:,10].values))     
         self.e_dict = misc.i_ii_dict(self.default_h2e_tede.index.tolist())
 
-        self.default_h2t_tedt=misc.read_csv(docs_dir_default_transport + 'DefaultH2T_TED.csv')
+        self.default_h2t_tedt=misc.read_csv(docs_dir_default_transport + 'DefaultH2T_TEDT.csv')
         self.default_h2t_tedt_g = self.default_h2t_tedt.rename_axis('location_form_form')
         self.default_h2s_teds=misc.read_csv(docs_dir_default_transport + 'DefaultH2S_TEDS.csv')
         self.default_h2s_teds_g = self.default_h2s_teds.rename_axis('location_form')

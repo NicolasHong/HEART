@@ -308,7 +308,6 @@ def export_gdx(controller,dir,category=''):
         db.export("H2SCDataH2TH2S.gdx")
 
     if category == 'Others':
-
         
         db.export("H2SCDataOthers.gdx")
 

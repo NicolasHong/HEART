@@ -74,7 +74,7 @@ def mass_flow(i_t_d_u,demand,dt,dd,sps,spd,user_data=None):
         user_data = (path,end,delivery,terminal,storage)
 
     i_t,i_d,i_u = i_t_d_u
-    (path,_,_,_,_,_) = user_data
+    (path,_,_,_,_) = user_data
     i_ii_iii = i_t + '_' + i_d + '_' + i_u 
     [et1,ets,et2,et3],_,[it1,its,it2,it3],_,_ = get_pathways(path,i_ii_iii)# t = i_t, d = i_d, u = i_u
     x3,xisa,xisb,x4,x5 = h2_d_f(it1,its,it2,it3,i_d,i_u,demand,spd,dd,user_data) 
