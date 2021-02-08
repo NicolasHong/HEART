@@ -2520,6 +2520,7 @@ class H2_Transport(ttk.Frame):
             'loss':'Unloading loss, %',            
             'asr':'Average delivery speed (regional), km/h',
             'asl':'Average delivery speed (local), km/h',
+            'speed':'Speed, km/h',
             'power':'Power consumption, kWh/kg H2',
             'ac':'Power consumption, kWh/kg H2',
             'at':'Power consumption, kWh/kg H2',
@@ -2883,7 +2884,9 @@ class H2_Transport(ttk.Frame):
             return
         demand = float(self.FM_entry_e_x_out_var.get())
         x_list = self.hsc_calculation(controller,self.current_hsc,demand=demand)
-        self.find_p_cost(controller,tpd=round(x_list[0],1))
+        if self.FM_cbb_pg.get() != "None":
+            self.find_p_cost(controller,tpd=round(x_list[0],1))
+        
         h2p = float(self.FM_entry_p_cost_out_var.get())
         hef = float(self.FM_entry_p_ef_out_var.get())
         _,c_list,ef_list = self.hsc_calculation(controller,self.current_hsc,demand=demand,h2p=h2p,hef=hef)
@@ -3005,7 +3008,7 @@ class H2_Transport(ttk.Frame):
                 g = hsc_tuple[i]
                 i_ii = hsc_tuple[i-1] + '_' + hsc_tuple[i+1] 
                 #terminal process
-                try:
+                try:   
                     process = list(set(controller.default_terminalpath.loc[i_ii,['t1','t2','t3']].tolist()))#
                     storage = controller.default_terminalpath.loc[i_ii,'s']
                 except KeyError:

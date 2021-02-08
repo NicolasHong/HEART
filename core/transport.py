@@ -552,7 +552,7 @@ def delivery_metrics(ted_delivery,g,i,x_in,x_out,distance,effp=0.45,**kwargs):
 def get_d_cost(ted_delivery,i,distance,fp,ep,uf,rn=1):
     if uf == '':
         uf =0.9 #ted_delivery.loc[i,'maxcf']
-    if i != 'CH70P' and i != 'CH40P' and i !='LNH3P':
+    if i != 'CH70P' and i != 'CH40P' and i !='LNH3P' and i!='MCHP':
         sfc = (ted_delivery.loc[i,'sfc'])*rn   
         fuel = ted_delivery.loc[i,'fuel']
         speed,unloadt,loadt = ted_delivery.loc[i,'speed'],ted_delivery.loc[i,'unloadt'],ted_delivery.loc[i,'loadt']
@@ -564,6 +564,9 @@ def get_d_cost(ted_delivery,i,distance,fp,ep,uf,rn=1):
     elif i == 'CH40P':
         cost = (0.0002 * ((distance)**1.1609) /uf)*rn 
     elif i == 'LNH3P':
+        sfc = (ted_delivery.loc[i,'sfc'])*rn   
+        cost = (sfc/1000*distance) 
+    elif i == 'MCHP':
         sfc = (ted_delivery.loc[i,'sfc'])*rn   
         cost = (sfc/1000*distance) 
     else:
