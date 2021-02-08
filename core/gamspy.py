@@ -261,7 +261,16 @@ def export_gdx(controller,dir,category=''):
             for index in controller.user_h2t_tedt.columns.tolist():
                 (location,form,form2) = tuple(item.split('_'))
                 tedt.add_record([location,form,form2,index]).value = float(controller.user_h2t_tedt.loc[item,index])
-        #crft eft
+        crft = db.add_parameter_dc("crft", [i,i,t], "Cost reduction factor of terminal process")
+        for item in controller.user_h2t_crft.index.tolist():
+            for index in controller.user_h2t_crft.columns.tolist():
+                (form,form2) = tuple(item.split('_'))
+                crft.add_record([form,form2,index]).value = float(controller.user_h2t_crft.loc[item,index])
+        eft = db.add_parameter_dc("eft", [i,i,t], "Efficiency factor of terminal process")
+        for item in controller.user_h2t_eft.index.tolist():
+            for index in controller.user_h2t_eft.columns.tolist():
+                (form,form2) = tuple(item.split('_'))
+                eft.add_record([form,form2,index]).value = float(controller.user_h2t_eft.loc[item,index])
 
         indexs = db.add_set("indexs", 1, "index")
         for item in controller.user_h2s_teds.columns.tolist():
@@ -272,18 +281,30 @@ def export_gdx(controller,dir,category=''):
             for index in controller.user_h2s_teds.columns.tolist():
                 (location,form) = tuple(item.split('_'))
                 teds.add_record([location,form,index]).value = float(controller.user_h2s_teds.loc[item,index])
-        #crfs
+        crfs = db.add_parameter_dc("crfs", [i,t], "Cost reduction factor of storage")
+        for item in controller.user_h2s_crfs.index.tolist():
+            for index in controller.user_h2s_crfs.columns.tolist():
+                crfs.add_record([item,index]).value = float(controller.user_h2s_crfs.loc[item,index])
 
         indexe = db.add_set("indexe", 1, "index")
         for item in controller.user_h2e_tede.columns.tolist():
             indexe.add_record(item)  
 
-        tede = db.add_parameter_dc("tede", [g,i,i,indexe], "Techno-economic data of end node")
+        tede = db.add_parameter_dc("tede", [g,i,i,indexe], "Techno-economic data of end node operation")
         for item in controller.user_h2e_tede.index.tolist():
             for index in controller.user_h2e_tede.columns.tolist():
                 (location,form,form2) = tuple(item.split('_'))
                 tede.add_record([location,form,form2,index]).value = float(controller.user_h2e_tede.loc[item,index])
-        # crfe avecfe
+        crfe = db.add_parameter_dc("crfe", [i,i,t], "Cost reduction factor of end node operation")
+        for item in controller.user_h2e_crfe.index.tolist():
+            for index in controller.user_h2e_crfe.columns.tolist():
+                (form,form2) = tuple(item.split('_'))
+                crfe.add_record([form,form2,index]).value = float(controller.user_h2e_crfe.loc[item,index])
+        acfe = db.add_parameter_dc("acfe", [i,i,t], "Cost reduction factor of end node operation")
+        for item in controller.user_h2e_acfe.index.tolist():
+            for index in controller.user_h2e_acfe.columns.tolist():
+                (form,form2) = tuple(item.split('_'))
+                acfe.add_record([form,form2,index]).value = float(controller.user_h2e_acfe.loc[item,index])
 
         indexd = db.add_set("indexd", 1, "index")
         for item in controller.user_delivery.columns.tolist():
@@ -293,7 +314,6 @@ def export_gdx(controller,dir,category=''):
         for item in controller.user_delivery.index.tolist():
             for index in controller.user_delivery.columns.tolist():
                 tedd.add_record([item,index]).value = float(controller.user_delivery.loc[item,index])
-        #crfe avecfe
 
         indexdi = db.add_set("indexdi", 1, "index")
         for item in controller.user_dd.columns.tolist():
