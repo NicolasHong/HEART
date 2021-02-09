@@ -358,6 +358,36 @@ def i_ii_dict(i_ii):
             r_dict[i] = temp
     return r_dict
 
+def h2_eq_f(carrier):
+    if 'MCH' in carrier: #
+        return 0.178
+    elif 'NH3' in carrier:
+        return 0.061
+    elif 'CH3OH' in carrier:
+        return 0.126
+    else:
+        return 1
+        
+def h2_eq(h2,carrier):
+    if 'MCH' in carrier: #
+        new = h2 / 0.178
+    elif 'NH3' in carrier:
+        new = h2 / 0.061
+    elif 'CH3OH' in carrier:
+        new = h2 / 0.126
+    else:
+        new = h2
+    return new
+
+def remove_nan(l):
+    if isinstance(l,list):
+        arr = np.array(l)
+    else:
+        arr = l
+    new_arr = arr[~np.isnan(arr)]
+    new_l = new_arr.tolist()
+    return new_l
+
 def remove_none(arr):
     """
     remove 'None' from arr
