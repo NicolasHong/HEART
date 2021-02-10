@@ -1,0 +1,2 @@
+@echo off
+gmsgennt.cmd "c:\Users\chehx\OneDrive - National University of Singapore\1Research\SgEC H2Tool\Python App\HEART\docs_user\User\optimization\225a\" "c:\Users\chehx\OneDrive - National University of Singapore\1Research\SgEC H2Tool\Python App\HEART\docs_user\User\optimization\" %1 "c:\Users\chehx\OneDrive - National University of Singapore\1Research\SgEC H2Tool\Python App\HEART\docs_user\User\optimization\225a\gamscntr.dat" "C:\GAMS\win64\28.2\" "CPLEX"

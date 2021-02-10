@@ -622,15 +622,15 @@ class FrameTreeButton(ttk.LabelFrame):
         self.tree.place(x=0,y=0,anchor="nw",width=width,height = height-30)   
         try:
             search_c = kwargs['search_c']         
-            self.button1 = ttk.Button(self,text='Search',style='SgEC3.TButton',command=search_c)    
-            self.button1.place(x=width-5-60,y=5,anchor="se",width=60) 
+            self.button1 = ttk.Button(self,text='Search',style='SgEC2.TButton',command=search_c)    
+            self.button1.place(x=width-5-60,y=5,anchor="se",width=50) 
         except KeyError:
             pass
 
         try:
             import_c = kwargs['import_c']           
-            self.button2 = ttk.Button(self,text='Import',style='SgEC3.TButton',command=import_c)    
-            self.button2.place(x=width-5,y=5,anchor="se",width=60) 
+            self.button2 = ttk.Button(self,text='Import',style='SgEC2.TButton',command=import_c)    
+            self.button2.place(x=width-5,y=5,anchor="se",width=50) 
         except KeyError:
             pass
 

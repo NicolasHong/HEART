@@ -1,0 +1,322 @@
+--- Job H2SC.gms Start 02/10/21 19:45:00 28.2.0 r750fa45 WEX-WEI x86 64bit/MS Windows
+--- GAMS Parameters defined
+    Input C:\Users\chehx\OneDrive - National University of Singapore\1Research\SgEC H2Tool\Python App\HEART\docs_user\User\optimization\H2SC.gms
+    PageSize 0
+    ScrDir C:\Users\chehx\OneDrive - National University of Singapore\1Research\SgEC H2Tool\Python App\HEART\docs_user\User\optimization\225c\
+    SysDir C:\GAMS\win64\28.2\
+    LogOption 3
+    ErrMsg 1
+    ErrorLog 99
+    IDE 1
+    LstTitleLeftAligned 1
+GAMS 28.2.0   Copyright (C) 1987-2019 GAMS Development. All rights reserved
+Licensee: Medium MUD - 10 User License                   S181210:0837AO-GEN
+          National University of Singapore, Department of Chemical & DC2437
+          License for teaching and research at degree granting institutions
+          License Admin: Iftekhar Karimi, cheiak@nus.edu.sg                
+--- Starting compilation
+--- H2SC.gms(40) 3 Mb
+--- call GDXXRW H2SCData.xlsx output=H2SCDataSet.gdx @H2SCDataSet.txt
+--- H2SC.gms(41) 3 Mb
+--- H2SC.gms(42) 3 Mb
+
+--- GDXin=C:\Users\chehx\OneDrive - National University of Singapore\1Research\SgEC H2Tool\Python App\HEART\docs_user\User\optimization\H2SCDataSet.gdx
+--- H2SC.gms(101) 3 Mb
+--- GDXin=C:\Users\chehx\OneDrive - National University of Singapore\1Research\SgEC H2Tool\Python App\HEART\docs_user\User\optimization\H2SCDataBasic.gdx
+--- H2SC.gms(120) 3 Mb
+--- GDXin=C:\Users\chehx\OneDrive - National University of Singapore\1Research\SgEC H2Tool\Python App\HEART\docs_user\User\optimization\H2SCDataH2P.gdx
+--- H2SC.gms(134) 3 Mb
+--- GDXin=C:\Users\chehx\OneDrive - National University of Singapore\1Research\SgEC H2Tool\Python App\HEART\docs_user\User\optimization\H2SCDataH2DE.gdx
+--- H2SC.gms(173) 3 Mb
+--- GDXin=C:\Users\chehx\OneDrive - National University of Singapore\1Research\SgEC H2Tool\Python App\HEART\docs_user\User\optimization\H2SCDataH2TH2S.gdx
+--- H2SC.gms(2443) 3 Mb
+--- Starting execution: elapsed 0:00:01.651
+--- H2SC.gms(855) 29 Mb
+--- H2SC.gms(855) 68 Mb
+--- H2SC.gms(855) 79 Mb
+--- H2SC.gms(855) 124 Mb
+--- H2SC.gms(855) 137 Mb
+--- H2SC.gms(855) 182 Mb
+--- H2SC.gms(855) 197 Mb
+--- H2SC.gms(855) 243 Mb
+--- H2SC.gms(855) 257 Mb
+--- H2SC.gms(951) 308 Mb
+--- H2SC.gms(951) 322 Mb
+--- H2SC.gms(955) 369 Mb
+--- H2SC.gms(955) 379 Mb
+--- H2SC.gms(959) 424 Mb
+--- H2SC.gms(959) 434 Mb
+--- H2SC.gms(1080) 484 Mb
+--- H2SC.gms(1083) 507 Mb
+--- H2SC.gms(1165) 567 Mb
+--- H2SC.gms(1213) 578 Mb
+--- H2SC.gms(1213) 644 Mb
+--- H2SC.gms(1213) 664 Mb
+--- H2SC.gms(1225) 741 Mb
+--- H2SC.gms(1225) 760 Mb
+--- H2SC.gms(1229) 837 Mb
+--- H2SC.gms(1782) 847 Mb
+
+--- Generating MIP model H2SC
+--- H2SC.gms(1785) 849 Mb
+---   6,513 rows  4,550 columns  17,453 non-zeroes
+---   782 discrete-columns
+--- Executing CPLEX: elapsed 0:00:04.828
+
+IBM ILOG CPLEX   28.2.0 r750fa45 Released Aug 19, 2019 WEI x86 64bit/MS Window
+--- GAMS/Cplex Link licensed for continuous and discrete problems.
+Cplex 12.9.0.0
+
+Reading parameter(s) from "C:\Users\chehx\OneDrive - National University of Singapore\1Research\SgEC H2Tool\Python App\HEART\docs_user\User\optimization\cplex.opt"
+>>  threads 0
+>>  optcr 0.00
+Finished reading from "C:\Users\chehx\OneDrive - National University of Singapore\1Research\SgEC H2Tool\Python App\HEART\docs_user\User\optimization\cplex.opt"
+Reading data...
+Starting Cplex...
+Space for names approximately 0.49 Mb
+Use option 'names no' to turn use of names off
+CPXPARAM_Advance                                 0
+CPXPARAM_Parallel                                1
+CPXPARAM_MIP_Display                             4
+CPXPARAM_Simplex_Limits_Iterations               2000000000
+CPXPARAM_TimeLimit                               36000
+CPXPARAM_Tune_TimeLimit                          7200
+CPXPARAM_MIP_Tolerances_AbsMIPGap                0
+CPXPARAM_MIP_Tolerances_MIPGap                   0
+CPXPARAM_WorkDir                                 "C:\Users\chehx\OneDrive - National University of Singapore\1Research\SgEC H2Tool\Python App\HEART\docs_user\User\optimization\225c\"
+Tried aggregator 3 times.
+MIP Presolve eliminated 2647 rows and 1843 columns.
+MIP Presolve modified 1066 coefficients.
+Aggregator did 266 substitutions.
+Reduced MIP has 3600 rows, 2441 columns, and 9606 nonzeros.
+Reduced MIP has 567 binaries, 37 generals, 0 SOSs, and 0 indicators.
+Presolve time = 0.03 sec. (15.29 ticks)
+Probing fixed 2 vars, tightened 168 bounds.
+Probing time = 0.01 sec. (6.35 ticks)
+Cover probing fixed 0 vars, tightened 23 bounds.
+Tried aggregator 2 times.
+MIP Presolve eliminated 11 rows and 7 columns.
+MIP Presolve modified 40 coefficients.
+Aggregator did 1 substitutions.
+Reduced MIP has 3588 rows, 2433 columns, and 9576 nonzeros.
+Reduced MIP has 563 binaries, 37 generals, 0 SOSs, and 0 indicators.
+Presolve time = 0.02 sec. (15.50 ticks)
+Probing time = 0.02 sec. (2.67 ticks)
+Cover probing fixed 0 vars, tightened 4 bounds.
+Clique table members: 263.
+MIP emphasis: balance optimality and feasibility.
+MIP search method: dynamic search.
+Parallel mode: deterministic, using up to 32 threads.
+Parallel mode: deterministic, using up to 28 threads for concurrent optimization.
+Tried aggregator 1 time.
+LP Presolve eliminated 174 rows and 0 columns.
+Aggregator did 151 substitutions.
+Reduced LP has 3263 rows, 2282 columns, and 8926 nonzeros.
+Presolve time = 0.00 sec. (2.61 ticks)
+Initializing dual steep norms . . .
+
+Iteration log . . .
+Iteration:     1   Dual objective     =       -148016.744730
+Iteration:   195   Dual objective     =        -80122.640490
+Iteration:   375   Dual objective     =        -37709.429186
+Iteration:   519   Dual objective     =         -8807.839800
+Iteration:   700   Dual objective     =         21070.161463
+Iteration:   852   Dual objective     =         24776.291723
+Iteration:  1017   Dual objective     =         27448.063432
+Iteration:  1173   Dual objective     =         28103.343077
+Iteration:  1317   Dual objective     =         28273.315641
+Iteration:  1456   Dual objective     =         28707.991012
+Iteration:  1582   Dual objective     =         30080.605437
+Initializing dual steep norms . . .
+Initializing dual steep norms . . .
+
+Dual simplex solved model.
+
+
+Iteration log . . .
+Iteration:     1   Dual objective     =         30089.912700
+Root relaxation solution time = 0.16 sec. (38.03 ticks)
+
+        Nodes                                         Cuts/
+   Node  Left     Objective  IInf  Best Integer    Best Bound    ItCnt     Gap
+
+      0     0    30089.9127   123                  30089.9127     1639         
+      0     0    30519.5939    91                   Cuts: 487     1869         
+*     0+    0                        31908.1577    30519.5939             4.35%
+Found incumbent of value 31908.157667 after 0.83 sec. (299.12 ticks)
+      0     0    30783.2858    85    31908.1577      Cuts: 53     1974    3.53%
+      0     0    30879.2584    89    31908.1577      Cuts: 32     2079    3.22%
+      0     0    30880.6967    91    31908.1577      Cuts: 44     2095    3.22%
+      0     0    30902.6148    90    31908.1577       Cuts: 9     2120    3.15%
+*     0+    0                        31496.3113    30902.6148             1.88%
+Found incumbent of value 31496.311262 after 1.06 sec. (411.99 ticks)
+      0     0    30906.8235    93    31496.3113       Cuts: 5     2131    1.87%
+      0     0    30907.2365    93    31496.3113      Cuts: 10     2137    1.87%
+*     0+    0                        31285.5492    30907.2365             1.21%
+Found incumbent of value 31285.549162 after 1.31 sec. (559.90 ticks)
+      0     0    30909.2686    95    31285.5492    MIRcuts: 3     2155    1.20%
+*     0+    0                        31262.1781    30909.2686             1.13%
+Found incumbent of value 31262.178143 after 1.73 sec. (800.69 ticks)
+
+Repeating presolve.
+Tried aggregator 4 times.
+MIP Presolve eliminated 472 rows and 680 columns.
+MIP Presolve modified 14 coefficients.
+Aggregator did 31 substitutions.
+Reduced MIP has 3085 rows, 1722 columns, and 7931 nonzeros.
+Reduced MIP has 223 binaries, 35 generals, 0 SOSs, and 0 indicators.
+Presolve time = 0.02 sec. (11.37 ticks)
+Probing fixed 0 vars, tightened 49 bounds.
+Probing time = 0.00 sec. (3.54 ticks)
+Tried aggregator 1 time.
+MIP Presolve eliminated 883 rows and 450 columns.
+MIP Presolve modified 2 coefficients.
+Reduced MIP has 2202 rows, 1272 columns, and 5694 nonzeros.
+Reduced MIP has 223 binaries, 35 generals, 0 SOSs, and 0 indicators.
+Presolve time = 0.00 sec. (2.96 ticks)
+Probing time = 0.00 sec. (2.83 ticks)
+Tried aggregator 1 time.
+Reduced MIP has 2202 rows, 1272 columns, and 5694 nonzeros.
+Reduced MIP has 223 binaries, 35 generals, 0 SOSs, and 0 indicators.
+Presolve time = 0.00 sec. (3.35 ticks)
+Represolve time = 0.08 sec. (44.16 ticks)
+Probing time = 0.00 sec. (2.83 ticks)
+Clique table members: 81.
+MIP emphasis: balance optimality and feasibility.
+MIP search method: dynamic search.
+Parallel mode: deterministic, using up to 32 threads.
+Parallel mode: deterministic, using up to 32 threads for concurrent optimization.
+Tried aggregator 1 time.
+LP Presolve eliminated 104 rows and 0 columns.
+Aggregator did 84 substitutions.
+Reduced LP has 2132 rows, 1188 columns, and 8322 nonzeros.
+Presolve time = 0.00 sec. (1.81 ticks)
+Initializing dual steep norms . . .
+
+Iteration log . . .
+Iteration:     1   Dual objective     =       -129814.549747
+Iteration:   132   Dual objective     =        -61970.653584
+Iteration:   268   Dual objective     =           318.933559
+Iteration:   429   Dual objective     =         16520.701617
+Iteration:   559   Dual objective     =         16833.898926
+Iteration:   679   Dual objective     =         25690.323257
+Iteration:   801   Dual objective     =         28054.363173
+Iteration:   931   Dual objective     =         28194.000507
+Iteration:  1066   Dual objective     =         28951.462355
+Iteration:  1209   Dual objective     =         29034.357038
+Iteration:  1347   Dual objective     =         30428.508659
+Iteration:  1483   Dual objective     =         30808.048118
+Iteration:  1614   Dual objective     =         30908.241228
+Initializing dual steep norms . . .
+Initializing dual steep norms . . .
+
+Dual simplex solved model.
+
+Root relaxation solution time = 0.09 sec. (56.84 ticks)
+
+        Nodes                                         Cuts/
+   Node  Left     Objective  IInf  Best Integer    Best Bound    ItCnt     Gap
+
+*     0+    0                        31262.1781    30909.2686             1.13%
+Found incumbent of value 31262.178143 after 2.06 sec. (931.37 ticks)
+      0     0    30909.2686    93    31262.1781    30909.2686     4050    1.13%
+*     0+    0                        31243.7073    30909.2686             1.07%
+Found incumbent of value 31243.707262 after 2.56 sec. (1133.03 ticks)
+      0     0    30918.5794    91    31243.7073      Cuts: 63     4178    0.22%
+*     0+    0                        31233.8049    31174.7999             0.19%
+Found incumbent of value 31233.804914 after 2.94 sec. (1310.72 ticks)
+      0     0    30924.7959    93    31233.8049      Cuts: 57     4260    0.17%
+      0     0    30929.3989    94    31233.8049      Cuts: 26     4293    0.17%
+*     0+    0                        31220.7264    31180.0655             0.13%
+Found incumbent of value 31220.726368 after 3.28 sec. (1486.61 ticks)
+      0     2    30929.3989    94    31220.7264    31183.5733     4293    0.12%
+Elapsed time = 3.44 sec. (1491.99 ticks, tree = 0.02 MB, solutions = 7)
+*  2346   804      integral     0    31220.2573    31183.5733    26691    0.12%
+                                                     Cuts: 36                  
+Found incumbent of value 31220.257277 after 3.84 sec. (1685.52 ticks)
+*  3029+  995                        31220.0088    31187.6548             0.10%
+Found incumbent of value 31220.008785 after 3.91 sec. (1706.77 ticks)
+*  3623  1388      integral     0    31217.7877    31191.1285    41584    0.09%
+Found incumbent of value 31217.787704 after 3.94 sec. (1725.49 ticks)
+   3782  1342    31217.4488    28    31217.7877    31191.1285    40684    0.09%
+*  4695+ 1253                        31216.6627    31202.4024             0.05%
+Found incumbent of value 31216.662664 after 4.01 sec. (1755.61 ticks)
+
+GUB cover cuts applied:  1
+Cover cuts applied:  1
+Implied bound cuts applied:  43
+Flow cuts applied:  5
+Mixed integer rounding cuts applied:  27
+Lift and project cuts applied:  41
+Gomory fractional cuts applied:  52
+
+Root node processing (before b&c):
+  Real time             =    3.36 sec. (1491.06 ticks)
+Parallel b&c, 32 threads:
+  Real time             =    1.11 sec. (410.40 ticks)
+  Sync time (average)   =    0.52 sec.
+  Wait time (average)   =    0.00 sec.
+                          ------------
+Total (root+branch&cut) =    4.47 sec. (1901.46 ticks)
+MIP status(101): integer optimal solution
+Cplex Time: 4.50sec (det. 1901.47 ticks)
+Fixing integer variables, and solving final LP...
+CPXPARAM_Advance                                 2
+CPXPARAM_Parallel                                1
+CPXPARAM_MIP_Display                             4
+CPXPARAM_Simplex_Limits_Iterations               2000000000
+CPXPARAM_TimeLimit                               36000
+CPXPARAM_Tune_TimeLimit                          7200
+CPXPARAM_MIP_Tolerances_AbsMIPGap                0
+CPXPARAM_MIP_Tolerances_MIPGap                   0
+CPXPARAM_WorkDir                                 "C:\Users\chehx\OneDrive - National University of Singapore\1Research\SgEC H2Tool\Python App\HEART\docs_user\User\optimization\225c\"
+Parallel mode: deterministic, using up to 32 threads for concurrent optimization.
+Tried aggregator 1 time.
+LP Presolve eliminated 4353 rows and 3321 columns.
+Aggregator did 247 substitutions.
+Reduced LP has 1913 rows, 982 columns, and 4852 nonzeros.
+Presolve time = 0.02 sec. (5.36 ticks)
+Initializing dual steep norms . . .
+
+Iteration log . . .
+Iteration:     1   Dual infeasibility =             0.000000
+Iteration:     2   Dual objective     =         29409.648579
+Iteration:   180   Dual objective     =         29988.517661
+Perturbation started.
+Iteration:   257   Dual objective     =         30020.280167
+Iteration:   383   Dual objective     =         30098.374049
+Iteration:   500   Dual objective     =         30141.065856
+Iteration:   614   Dual objective     =         30314.050894
+Iteration:   724   Dual objective     =         30615.219028
+Iteration:   823   Dual objective     =         31122.246277
+Iteration:   945   Dual objective     =         31125.403015
+Removing perturbation.
+
+Dual simplex solved model.
+
+Fixed MIP status(1): optimal
+Cplex Time: 0.08sec (det. 29.13 ticks)
+
+Proven optimal solution.
+
+MIP Solution:        31216.662664    (98203 iterations, 8096 nodes)
+Final Solve:         31216.662664    (1005 iterations)
+
+Best possible:       31216.662664
+Absolute gap:            0.000000
+Relative gap:            0.000000
+
+--- Restarting execution
+--- H2SC.gms(1785) 845 Mb
+--- Reading solution for model H2SC
+--- H2SC.gms(1785) 846 Mb
+--- Executing after solve: elapsed 0:00:13.340
+--- H2SC.gms(1811) 847 Mb
+--- H2SC.gms(2122) 848 Mb
+--- H2SC.gms(2181) 848 Mb
+--- H2SC.gms(2396) 848 Mb
+--- H2SC.gms(2408) 850 Mb
+--- H2SC.gms(2443) 856 Mb
+--- GDX File C:\Users\chehx\OneDrive - National University of Singapore\1Research\SgEC H2Tool\Python App\HEART\docs_user\User\optimization\H2SCResult.gdx
+*** Status: Normal completion
+--- Job H2SC.gms Stop 02/10/21 19:45:16 elapsed 0:00:15.978

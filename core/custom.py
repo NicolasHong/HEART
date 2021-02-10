@@ -28,7 +28,7 @@ class C_Style(object):
         self.f2=tkFont.Font(family='Calibri', size=15, weight='bold')   #Tab, Frame 
         self.f3=tkFont.Font(family='Calibri', size=15, weight='normal') #Content
         self.f4=tkFont.Font(family='Calibri', size=10, weight='normal')
-        self.f5=tkFont.Font(family='Calibri', size=13, weight='normal')
+        self.f5=tkFont.Font(family='Calibri', size=12, weight='normal')
 
     def ttk_style(self):
         self.customed_style = ttk.Style()
@@ -55,6 +55,7 @@ class C_Style(object):
         self.customed_style.configure('SgEC3.TLabel',font=self.f2, foreground='red',background='white') 
         self.customed_style.configure('SgEC4.TLabel',font=self.f2, foreground='red',background='light gray') 
         self.customed_style.configure('SgEC5.TLabel',font=self.f2, foreground='navy',background='white') 
+        self.customed_style.configure('SgEC6.TLabel',font=self.f5, foreground='black',background='white') 
 
         self.customed_style.configure('SgEC1.TEntry',font=self.f5, foreground='red',background='red',borderwidth=5) 
         # self.customed_style.configure('SgEC1.TButton',font=self.f3, foreground='black',background='white') 

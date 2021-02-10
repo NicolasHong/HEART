@@ -15,7 +15,7 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg,NavigationToolba
 from matplotlib.ticker import MultipleLocator, FormatStrFormatter, FuncFormatter 
 from matplotlib import rc, font_manager
 import seaborn as sns
-import os
+import os,shutil
 import sys
 
 sns.set_style('whitegrid') 
@@ -43,80 +43,27 @@ docs_dir_user = os.path.join(BASE_DIR,'docs_user\\')
 docs_dir_default = os.path.join(docs_dir,'default\\')  
 docs_dir_gams = os.path.join(docs_dir,'GAMS\\')  
   
-
-def run_gams(filename,controller):
-    #wdir=os.getcwd()
+def run_gams(dir,filename,controller):
     if len(sys.argv) > 1:        
         ws = GamsWorkspace(system_directory = sys.argv[1])
     else:
-        ws = GamsWorkspace(docs_dir_gams)
+        ws = GamsWorkspace(dir)
 
-    db = ws.add_database() #prepare a gdx database for gams, refer to transport4.py about importing data from python data strucuture
-   
-
-   
+    # db = ws.add_database() #prepare a gdx database for gams, refer to transport4.py about importing data from python data strucuture
     # opt = ws.add_options()
     # opt.all_model_types = "cplex"        
     # # file = open(os.path.join(ws.working_directory, "xpress.opt"), "w")
     # # file.write("algorithm=barrier")
     # # file.close()         
     # # opt.defines["gdxincname"] = db.name    
-    
-    # t1 = ws.add_job_from_file(filename)  # Need to save .gms file in docs_dir
     # t1 = ws.add_job_from_string(get_model_text())   # Need to define a get_model_text function
-    # opt.optfile = 1    
-    # t1.run(opt, databases = db,output=sys.stdout)
-    
-    # TC = read_gams_result(t1)
-    # return TC
+    # opt.optfile = 1   
 
-def get_model_text():
-    return '''
-  Sets
-       c   country
-       g   location
-       t   time
-       p   production
-       e   energy
-       d   demand
-       i   h2form
-
-  Parameters
-       gridp(g,t) distance in thousands of miles
-       gridef(g,t) distance in thousands of miles
-       energyp(g,e,t) energy price
-
-$if not set gdxincname $abort 'no include file name for data file provided'
-$gdxin %gdxincname%
-$load c,g,t,p,e,d,i,gridp,gridef,energyp
-$gdxin  
-  '''
-def read_gams_result(t1):
+    t1 = ws.add_job_from_file(filename)  # Need to save .gms file in docs_dir
+    t1.run(output=sys.stdout) #databases = db,
     db = t1.out_db # result databank, gdx file
-
-    t = [ rec.keys[0] for rec in db["t"] ]
-    c = [ rec.keys[0] for rec in db["c"] ]
-    g = [ rec.keys[0] for rec in db["g"] ]
+    return db
     
-    costt = {rec.keys[0]:rec.value for rec in db["costt"] }
-    cgp = dict( (tuple(rec.keys), rec.value) for rec in db["cgp"] )
-    cgta = dict( (tuple(rec.keys), rec.value) for rec in db["cgta"] )
-    cgt1 = dict( (tuple(rec.keys), rec.value) for rec in db["cgt1"] )
-    cgs = dict( (tuple(rec.keys), rec.value) for rec in db["cgs"] )
-    cgtb = dict( (tuple(rec.keys), rec.value) for rec in db["cgtb"] )
-    cgdt = dict( (tuple(rec.keys), rec.value) for rec in db["cgdt"] )
-    cgdd = dict( (tuple(rec.keys), rec.value) for rec in db["cgdd"] )
-    cgrs = dict( (tuple(rec.keys), rec.value) for rec in db["cgrs"] )
-
-    PRT = dict( (tuple(rec.keys), rec.level) for rec in db["PRT"] )
-    TC = [rec.level for rec in db["TC"]]
-
-    print("Results:")
-    print(costt)
-    print(cgrs)
-
-    return TC
-
 def export_gdx(controller,dir,category=''):
     if len(sys.argv) > 1:        
         ws = GamsWorkspace(system_directory = sys.argv[1])
@@ -164,9 +111,9 @@ def export_gdx(controller,dir,category=''):
         indexlf = db.add_set("indexlf", 1, "index")
         for item in ['lf','rate']:
             indexlf.add_record(item)   
-        indexgg = db.add_set("indexgg", 1, "index")
+        indexdi = db.add_set("indexdi", 1, "index")
         for item in ['truck','pipe','ship']:
-            indexgg.add_record(item)   
+            indexdi.add_record(item)   
 
         gcountry = db.add_parameter_dc("gcountry", [g,c], "Location country")
         for location in controller.user_gcountry.index.tolist():
@@ -331,11 +278,42 @@ def export_gdx(controller,dir,category=''):
         
         db.export("H2SCDataOthers.gdx")
 
+def copy_file(dir,filename = 'H2SC.gms',dir_source=docs_dir_gams):
+    filePath = dir_source + filename
+    shutil.copy(filePath, dir)
 
+def read_result_TAC(db):
+    TC = [rec.level for rec in db["TC"]]
+    print(TC)
+    return TC
+
+def read_result(db,name):
+
+    t = [ rec.keys[0] for rec in db["t"] ]
+    g = [ rec.keys[0] for rec in db["g"] ]
+    # costt = {rec.keys[0]:rec.value for rec in db["costt"] }
+    # cgp = dict( (tuple(rec.keys), rec.value) for rec in db["cgp"] )
+    # cgta = dict( (tuple(rec.keys), rec.value) for rec in db["cgta"] )
+    # cgt1 = dict( (tuple(rec.keys), rec.value) for rec in db["cgt1"] )
+    # cgs = dict( (tuple(rec.keys), rec.value) for rec in db["cgs"] )
+    # cgtb = dict( (tuple(rec.keys), rec.value) for rec in db["cgtb"] )
+    # cgdt = dict( (tuple(rec.keys), rec.value) for rec in db["cgdt"] )
+    # cgdd = dict( (tuple(rec.keys), rec.value) for rec in db["cgdd"] )
+    # PRT = dict( (tuple(rec.keys), rec.level) for rec in db["PRT"] )
+    
+    result_dict =dict( (tuple(rec.keys), rec.value) for rec in db[name] )
+    
+    # pd.DataFrame.from_dict({},orient='index')
+    
+    print(result_dict)
+    return result_dict
+def connect(l):
+    r = l[0] + '_' + l[2] 
+    
 def plot(df1,df2):
 
     fig, [ax1,ax2] = plt.subplots(nrows=1, ncols=2, figsize=(10, 3))
-    year_list =df.index.tolist()
+    year_list =df1.index.tolist()
 
     for i in df1.colulmns.tolist():
         ax1.plot(year_list,df1.loc[:,i],linewidth=3,markersize=5)#,marker='o',label='Transport-50% $\mathregular{H_2}$ Penetration',label='_nolegend_')
@@ -369,7 +347,6 @@ def plot(df1,df2):
     plt.show()
 
 if __name__ == '__main__':
-    # run_gams("H2SC.gms")
     pass
     
     

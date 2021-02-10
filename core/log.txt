@@ -108,3 +108,35 @@ add_page was called from 2021-02-09 20:23:20 till 2021-02-09 20:23:21.
 add_page was run for: 1.2572450637817383
 add_page was called from 2021-02-09 20:23:21 till 2021-02-09 20:23:22.
 add_page was run for: 0.3847661018371582
+create_tab_control was called from 2021-02-10 19:26:14 till 2021-02-10 19:26:14.
+create_tab_control was run for: 0.0010085105895996094
+add_page was called from 2021-02-10 19:26:14 till 2021-02-10 19:26:14.
+add_page was run for: 0.05094099044799805
+delete_page was called from 2021-02-10 19:26:17 till 2021-02-10 19:26:17.
+delete_page was run for: 0.0010068416595458984
+add_page was called from 2021-02-10 19:26:17 till 2021-02-10 19:26:17.
+add_page was run for: 0.22786998748779297
+add_page was called from 2021-02-10 19:26:17 till 2021-02-10 19:26:18.
+add_page was run for: 1.3332669734954834
+add_page was called from 2021-02-10 19:26:18 till 2021-02-10 19:26:19.
+add_page was run for: 0.8885018825531006
+add_page was called from 2021-02-10 19:26:19 till 2021-02-10 19:26:19.
+add_page was run for: 0.20485687255859375
+add_page was called from 2021-02-10 19:26:19 till 2021-02-10 19:26:19.
+add_page was run for: 0.04500246047973633
+create_tab_control was called from 2021-02-10 20:34:00 till 2021-02-10 20:34:00.
+create_tab_control was run for: 0.0010018348693847656
+add_page was called from 2021-02-10 20:34:00 till 2021-02-10 20:34:00.
+add_page was run for: 0.05893588066101074
+delete_page was called from 2021-02-10 20:34:03 till 2021-02-10 20:34:03.
+delete_page was run for: 0.0009996891021728516
+add_page was called from 2021-02-10 20:34:03 till 2021-02-10 20:34:03.
+add_page was run for: 0.2718467712402344
+add_page was called from 2021-02-10 20:34:03 till 2021-02-10 20:34:04.
+add_page was run for: 1.1053788661956787
+add_page was called from 2021-02-10 20:34:04 till 2021-02-10 20:34:06.
+add_page was run for: 1.130338430404663
+add_page was called from 2021-02-10 20:34:06 till 2021-02-10 20:34:06.
+add_page was run for: 0.21387815475463867
+add_page was called from 2021-02-10 20:34:06 till 2021-02-10 20:34:06.
+add_page was run for: 0.053966522216796875
