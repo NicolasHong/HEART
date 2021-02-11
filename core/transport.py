@@ -739,6 +739,7 @@ def get_s_cost(df,s,tpd,lf,dr,uf,ep,sp,rn=1):
         sf = df.loc[s,'sf']
         b = df.loc[s,'b']
         fxopex = df.loc[s,'fxopex']
+        rent = df.loc[s,'rent']
         if sp == '':
             sp = df.loc[s,'stt']
         power = df.loc[s,'power']*sp
@@ -754,10 +755,14 @@ def get_s_cost(df,s,tpd,lf,dr,uf,ep,sp,rn=1):
         CAPEX = (lf*unit*capex*(single_tpd/ref)**sf+b)*rn
         ACAPEX = af(lt,dr)*CAPEX 
         FXOPEX = CAPEX * fxopex
-        VAOPEX = power*tpd*365*1000*ep/1000/10**6
-        cost = (ACAPEX + FXOPEX + VAOPEX)*10**6/(tpd*365*1000) #*(1-loss)
+        VAOPEX = power*tpd*365*1000*ep/1000/10**6 + design_tpd * rent 
+        if rent > 0:
+            CAPEX,ACAPEX,FXOPEX = 0,0,0
+        cost = (ACAPEX + FXOPEX + VAOPEX)*10**6/(tpd*365*1000) 
         cost_output = (ACAPEX + FXOPEX + VAOPEX)*10**6/(tpd*365*1000*(1-loss)) 
         return cost,cost_output,CAPEX,ACAPEX,FXOPEX,VAOPEX
+
+
     else:
         return 0,0,0,0,0,0
 

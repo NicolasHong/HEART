@@ -509,10 +509,16 @@ def remove_all_file(source_dir):
 
     for parent, dirnames, filenames in os.walk(source_dir, topdown=False):
         for name in filenames:
-            os.remove(os.path.join(parent, name))
+            try:
+                os.remove(os.path.join(parent, name))
+            except PermissionError:
+                messagebox.showinfo('Warning','PermissionError') 
         for name in dirnames:
-            os.rmdir(os.path.join(parent, name))
-
+            try:
+                os.rmdir(os.path.join(parent, name))
+            except PermissionError:
+                messagebox.showinfo('Warning','PermissionError') 
+                
 def pack(source_dir,output_filename):
     """
     pack all file in source_dir as output_filename

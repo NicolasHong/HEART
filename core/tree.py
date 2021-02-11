@@ -24,13 +24,16 @@ sys.path.append(BASE_DIR)
 
 from core import custom
 
-def treeview_current_selection(tv):
+def treeview_current_selection(tv,ind=1):
     """
-    Return row names of current seletions as list
+    Return row names or row number of current seletions as list
     """
     items = tv.selection()
-    items_list = [int(i) for i in items]
-    
+    if ind == 1:
+        items_list = [int(i) for i in items]
+    else:
+        items_list = [tv.set(i,0) for i in items]
+        
     return items_list
 
 

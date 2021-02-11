@@ -60,8 +60,10 @@ def run_gams(dir,filename,controller):
     # opt.optfile = 1   
 
     t1 = ws.add_job_from_file(filename)  # Need to save .gms file in docs_dir
-    t1.run(output=sys.stdout) #databases = db,
-    db = t1.out_db # result databank, gdx file
+    t1.run(output=sys.stdout,create_out_db=False) #databases = db,
+    # db = t1.out_db # result databank, gdx file
+    # t1.out_db.export(os.path.join(ws.working_directory, "result.gdx"))
+    db = ws.add_database_from_gdx('H2SCResult.gdx')
     return db
     
 def export_gdx(controller,dir,category=''):
@@ -284,13 +286,11 @@ def copy_file(dir,filename = 'H2SC.gms',dir_source=docs_dir_gams):
 
 def read_result_TAC(db):
     TC = [rec.level for rec in db["TC"]]
-    print(TC)
     return TC
 
-def read_result(db,name):
-
-    t = [ rec.keys[0] for rec in db["t"] ]
-    g = [ rec.keys[0] for rec in db["g"] ]
+def read_result(db,name,prefix,axis_name):
+    # t = [ rec.keys[0] for rec in db["t"] ]
+    # g = [ rec.keys[0] for rec in db["g"] ]
     # costt = {rec.keys[0]:rec.value for rec in db["costt"] }
     # cgp = dict( (tuple(rec.keys), rec.value) for rec in db["cgp"] )
     # cgta = dict( (tuple(rec.keys), rec.value) for rec in db["cgta"] )
@@ -301,50 +301,28 @@ def read_result(db,name):
     # cgdd = dict( (tuple(rec.keys), rec.value) for rec in db["cgdd"] )
     # PRT = dict( (tuple(rec.keys), rec.level) for rec in db["PRT"] )
     
-    result_dict =dict( (tuple(rec.keys), rec.value) for rec in db[name] )
-    
-    # pd.DataFrame.from_dict({},orient='index')
-    
-    print(result_dict)
-    return result_dict
+    # result_dict =dict( (tuple(rec.keys), rec.value) for rec in db[name] )
+    result = []
+    for n in name:
+        result_dict={}
+        for rec in db[n]:
+            new_key = prefix + '_' + connect(rec.keys[:-1])
+            if new_key not in result_dict:
+                result_dict[new_key] = {rec.keys[-1]:rec.value}
+            else:
+                temp = result_dict[new_key]
+                temp[rec.keys[-1]] = rec.value
+                result_dict[new_key] = temp
+        result_df = pd.DataFrame.from_dict(result_dict,orient='index')
+        result_df = result_df.rename_axis(axis_name)
+        result.append(result_df)
+    return result
+
 def connect(l):
-    r = l[0] + '_' + l[2] 
-    
-def plot(df1,df2):
-
-    fig, [ax1,ax2] = plt.subplots(nrows=1, ncols=2, figsize=(10, 3))
-    year_list =df1.index.tolist()
-
-    for i in df1.colulmns.tolist():
-        ax1.plot(year_list,df1.loc[:,i],linewidth=3,markersize=5)#,marker='o',label='Transport-50% $\mathregular{H_2}$ Penetration',label='_nolegend_')
-
-    ax1.set(xlim=[2020,2050],ylim=[0,20])
-    ax1.set_title("(a) 700-bar $\mathregular{H_2}$",**font2)
-    ax1.set_xlabel('Year',**font2)
-    ax1.set_ylabel('$/kg',**font2)
-    ax1.legend(loc="best", borderaxespad=0, ncol=1, prop=font3)
-
-    for i in df2.colulmns.tolist():
-        ax2.plot(year_list,df2.loc[:,i],linewidth=3,markersize=5)#,marker='o',label='Transport-50% $\mathregular{H_2}$ Penetration',label='_nolegend_')
-    ax2.set(xlim=[2020,2050],ylim=[0,20])
-    ax2.set_title("(b) 20-bar $\mathregular{H_2}$",**font2)
-    ax2.set_xlabel('Year',**font2)
-    ax2.set_ylabel('$/kg',**font2)
-    # ax2.legend_.remove()   
-    ax2.legend(loc="best", borderaxespad=0, ncol=1, prop=font3)
-
-    for label in ax1.get_xticklabels():
-        label.set_fontproperties(ticks_font)
-    for label in ax1.get_yticklabels():
-        label.set_fontproperties(ticks_font)
-
-    for label in ax2.get_xticklabels():
-        label.set_fontproperties(ticks_font)
-    for label in ax2.get_yticklabels():
-        label.set_fontproperties(ticks_font)
-
-    plt.subplots_adjust(left=0.15,bottom=0.1,top=0.85,right=0.95,hspace=0.1,wspace=0.15)
-    plt.show()
+    r = str(l[0])
+    for i in l[1:]:
+        r = r + '_' + str(i)
+    return r
 
 if __name__ == '__main__':
     pass

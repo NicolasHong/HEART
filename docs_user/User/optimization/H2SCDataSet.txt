@@ -1,6 +1,0 @@
-  set=t rng=Set!A2:A100 Cdim=0 Rdim=1 trace=0
-  set=c rng=Set!B2:B100 Cdim=0 Rdim=1 trace=0
-  set=g rng=Set!C2:C100 Cdim=0 Rdim=1 trace=0
-  set=i rng=Set!D2:D100 Cdim=0 Rdim=1 trace=0
-  set=p rng=Set!E2:E100 Cdim=0 Rdim=1 trace=0
-  set=e rng=Set!F2:F100 Cdim=0 Rdim=1 trace=0

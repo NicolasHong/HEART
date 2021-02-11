@@ -47,6 +47,7 @@ import transport
 import transport_figure
 import miscellaneous as misc
 import gamspy
+import gamspy_figure 
 
 docs_dir = os.path.join(BASE_DIR,'docs\\')
 docs_dir_figure = os.path.join(docs_dir,'figure\\')
@@ -696,7 +697,12 @@ class AppGUI(tk.Tk):
         # self.user_hsc = self.user_hsc_cost.index.tolist()
         self.user_hsc = misc.read_csv(self.user_dir_transport + 'user_hsc.csv',default=default1).index.tolist() 
     def optimization_data(self):
-        pass
+        default1 = pd.DataFrame(columns=['Index'])
+        default1.set_index('Index',inplace=True)
+        self.user_result_c = misc.read_csv(self.user_dir_optimization + 'user_result_c.csv',default=default1)
+        self.user_result_e = misc.read_csv(self.user_dir_optimization + 'user_result_e.csv',default=default1)
+        self.user_result_pt = misc.read_csv(self.user_dir_optimization + 'user_result_pt.csv',default=default1)
+        self.user_result_pn = misc.read_csv(self.user_dir_optimization + 'user_result_pn.csv',default=default1)
 
 """
 Welcome_Page frame as Class
@@ -1991,12 +1997,17 @@ class H2_Demand(ttk.Frame):
             new.loc[location]=0
             if location in controller.user_demand:
                 controller.user_h2de = controller.user_h2de.drop(location,axis=0)
-            else:
-                controller.user_demand.append(location)
+                controller.user_demand.remove(location)
+           
+            k = 0 
             for item in items:
                 if self.current_per.loc[item,location] !=0:
+                    k = 1 #If demand is 
                     new.loc[location] = new.loc[location].values + controller.user_h2de_c_all.loc[item].values * self.current_per.loc[item,location]
-            controller.user_h2de = controller.user_h2de.append(new,ignore_index=False)
+            # if k == 1:
+            if not np.all(new.values==0):
+                controller.user_h2de = controller.user_h2de.append(new,ignore_index=False)
+                controller.user_demand.append(location)
       
         controller.user_h2de = misc.round_df(controller.user_h2de,2)
         #update
@@ -2304,6 +2315,11 @@ class H2_Transport(ttk.Frame):
         self.FM_entry_ef_out = {}
         self.FM_entry_x_out_var = {}
         self.FM_entry_x_out = {}
+        self.FM_label_stt = {}
+        self.FM_entry_stt = {}
+        self.FM_entry_stt_var = {}
+        self.FM_rb_st = {}
+        self.FM_rb_st_var = {}
 
         self.add_terminal_cbb(controller)
         
@@ -2486,6 +2502,7 @@ class H2_Transport(ttk.Frame):
         'sf':'Scalling factor of capital cost',
         'b':'Capital cost for reference capacity, Million $',
         'fxopex':'Fixed operating cost factor (of capital cost)',
+        'rent':'Rental cost, M$/tonne/year',
         'power':'Power consumption, kWh/kg H2',
         'stt':'Storage time, days',
         'loss':'H2 loss during process, %',
@@ -2703,6 +2720,17 @@ class H2_Transport(ttk.Frame):
         self.FM_entry_dtt[number] = ttk.Entry(self.frame_main,textvariable=self.FM_entry_dtt_var[number],font=self.c_style.f5,justify=tk.RIGHT)      
         self.FM_entry_dtt[number].place(x=10+200*(number+1)+120+10,y=15,anchor="nw",width=60) 
 
+        # self.FM_label_stt[number] = ttk.Label(self.frame_main,text='Store, days',style='SgEC6.TLabel')    
+        # self.FM_label_stt[number].place(x=10+200*(number+1),y=65,anchor="nw")    
+        # self.FM_entry_stt_var[number] = tk.StringVar()
+        # self.FM_entry_stt_var[number].set('')
+        # self.FM_entry_stt[number] = ttk.Entry(self.frame_main,textvariable=self.FM_entry_stt_var[number],font=self.c_style.f5,justify=tk.RIGHT)      
+        # self.FM_entry_stt[number].place(x=10+200*(number+1)+ 80,y=65,anchor="nw",width=60) 
+        # self.FM_rb_st_var = tk.IntVar()
+        # self.FM_rb_st_var.set(0)
+        # self.FM_rb_st = ttk.Checkbutton(self.frame_main, text='Rental', variable=self.FM_rb_st_var,onvalue=1,offvalue=0,style='SgEC.TCheckbutton')  
+        # self.FM_rb_st.place(x=10+200*(number+1),y=95,anchor="nw")    
+
         self.FM_entry_label_in[number] = ttk.Label(self.frame_main,text='In',style='SgEC6.TLabel')    
         self.FM_entry_label_in[number].place(x=10+200*(number+1)-10,y=130,anchor="nw")    
         self.FM_entry_cost_in_var[number] = tk.StringVar()
@@ -2761,6 +2789,9 @@ class H2_Transport(ttk.Frame):
         self.FM_entry_cost_out[number].destroy()
         self.FM_entry_ef_out[number].destroy()
         self.FM_entry_x_out[number].destroy()
+        # self.FM_label_stt[number].destroy()
+        # self.FM_entry_stt[number].destroy()
+        # self.FM_rb_st[number].destroy()
 
         del self.FM_label_tg[number]    
         del self.FM_cbb_tg[number]
@@ -2775,12 +2806,17 @@ class H2_Transport(ttk.Frame):
         del self.FM_entry_ef_out_var[number]
         del self.FM_entry_x_out_var[number]
         del self.FM_entry_label_out[number]
+        # del self.FM_label_stt[number]
+        # del self.FM_entry_stt[number]
+        # del self.FM_entry_stt_var[number]
+        # del self.FM_rb_st[number]
+        # del self.FM_rb_st_var[number]
 
     def tree_selected(self,tv,user_df,which,controller):
         # For techno-economic tables
-        selected = tree.treeview_current_selection(tv)
+        selected = tree.treeview_current_selection(tv,ind=2)
         if len(selected)==1:
-            select = user_df.index.tolist()[selected[0]]
+            select = selected[0]
 
             if  self.current_which =='' or self.current_which != which: 
                 for child in self.FM_FTED_frame.winfo_children():
@@ -2852,6 +2888,7 @@ class H2_Transport(ttk.Frame):
         c_list = ['','','','','']
         x_list = ['','','','','']
         ef_list = ['','','','','']
+        dd_list = ['km','km']
 
         if hsc !=None:
             gi_list = list(hsc.split('_'))
@@ -2860,6 +2897,11 @@ class H2_Transport(ttk.Frame):
             c_list = misc.remove_nan(controller.user_hsc_cost.loc[hsc,['P','T1_In','T1_Out','T2_In','T2_Out','T3_In','T3_Out','T4_In','T4_Out','E_In','E_Out']].values)
             x_list = misc.remove_nan(controller.user_hsc_cost.loc[hsc,['P_x','T1_In_x','T1_Out_x','T2_In_x','T2_Out_x','T3_In_x','T3_Out_x','T4_In_x','T4_Out_x','E_In_x','E_Out_x']].values)
             ef_list = misc.remove_nan(controller.user_hsc_cost.loc[hsc,['P_e','T1_In_e','T1_Out_e','T2_In_e','T2_Out_e','T3_In_e','T3_Out_e','T4_In_e','T4_Out_e','E_In_e','E_Out_e']].values)
+            dd_list = []
+            for k in range(len(g_list)-1):
+                g_gg = g_list[k]+ '_' +g_list[k+1]
+                temp = str(controller.user_dd.loc[g_gg,misc.delivery_mode(i_list[k])]) + 'km'
+                dd_list.append(temp)
             if self.FM_cb_h2eq_var.get() == 0:
                 factor = []
                 for kk in i_list:
@@ -2893,9 +2935,12 @@ class H2_Transport(ttk.Frame):
         tx = x_list[1:n-2]
         dx = x_list[-2:]
 
+        pdd = dd_list[0]
+        tdd = dd_list[1:]
+
         self.FM_cbb_pg.set(pg)
         self.FM_cbb_pi.set(pi)
-        self.FM_entry_p_dtt_var.set('km')
+        self.FM_entry_p_dtt_var.set(pdd)
         self.FM_entry_p_cost_out_var.set(pc)
         self.FM_entry_p_ef_out_var.set(pe)
         self.FM_entry_p_x_out_var.set(px) #
@@ -2910,7 +2955,7 @@ class H2_Transport(ttk.Frame):
         for key in self.FM_cbb_tg:    
             self.FM_cbb_tg[key].set(tg[key])
             self.FM_cbb_ti[key].set(ti[key])
-            self.FM_entry_dtt_var[key].set('km')
+            self.FM_entry_dtt_var[key].set(tdd[key])
             self.FM_entry_cost_in_var[key].set(tc[key*2])
             self.FM_entry_ef_in_var[key].set(te[key*2])
             self.FM_entry_x_in_var[key].set(tx[key*2]) #
@@ -3514,7 +3559,6 @@ class H2_Transport(ttk.Frame):
     def update_pages(self,controller): #update information to other pages
         controller.update_steps_done()
 
-
 """
 Optimization frame as Class
 """
@@ -3538,55 +3582,99 @@ class Optimization(ttk.Frame):
         # self.create_tab2(controller)
         # self.create_tab3(controller)
 
-        self.scrollable_frame = misc.ScrollableFrame(self,1280, 2000, 750)
+        self.scrollable_frame = misc.ScrollableFrame(self,1280, 2100, 750)
         
         #frame main
         self.frame_main= ttk.LabelFrame(self.scrollable_frame, text='Main',style='SgEC.TLabelframe')
         self.frame_main.place(x=20,y=10,anchor="nw",width=1220, height =400)
         #FM frame setting
-        self.FM_frame_setting = ttk.LabelFrame(self.frame_main, text='GAMS Setting',style='SgEC.TLabelframe')
-        self.FM_frame_setting.place(x=10,y=0,anchor="nw",width=400, height =150)
+        self.FM_frame_setting = ttk.LabelFrame(self.frame_main, text='Setting',style='SgEC.TLabelframe')
+        self.FM_frame_setting.place(x=10,y=0,anchor="nw",width=600, height =200)
         self.FM_FS_radio_b = tk.IntVar()
-        self.FM_FS_radio = ttk.Radiobutton(self.FM_frame_setting, text="MILP", value=0,variable=self.FM_FS_radio_b,style='SgEC.TRadiobutton')
-        self.FM_FS_radio.place(x=10,y=5,anchor="nw")         
-        self.FM_FS_radio = ttk.Radiobutton(self.FM_frame_setting, text="MINLP", value=1,variable=self.FM_FS_radio_b,style='SgEC.TRadiobutton')
-        self.FM_FS_radio.place(x=80,y=5,anchor="nw")         
-        self.FM_FS_label = ttk.Label(self.FM_frame_setting,text='Time:',style='SgEC2.TLabel')    
-        self.FM_FS_label.place(x=10,y=60,anchor="w")         
-        self.FM_FS_time= tk.StringVar()
-        self.FM_FS_time.set('8 Hours')
-        self.FM_FS_entry = ttk.Entry(self.FM_frame_setting,textvariable=self.FM_FS_time,font=self.c_style.f3)    
-        self.FM_FS_entry.place(x=70,y=60,anchor="w",width=80)       
+        # self.FM_FS_radio = ttk.Radiobutton(self.FM_frame_setting, text="MILP", value=0,variable=self.FM_FS_radio_b,style='SgEC.TRadiobutton')
+        # self.FM_FS_radio.place(x=10,y=5,anchor="nw")         
+        # self.FM_FS_radio = ttk.Radiobutton(self.FM_frame_setting, text="MINLP", value=1,variable=self.FM_FS_radio_b,style='SgEC.TRadiobutton')
+        # self.FM_FS_radio.place(x=80,y=5,anchor="nw")         
+        # self.FM_FS_label = ttk.Label(self.FM_frame_setting,text='Time:',style='SgEC2.TLabel')    
+        # self.FM_FS_label.place(x=10,y=60,anchor="w")         
+        # self.FM_FS_time= tk.StringVar()
+        # self.FM_FS_time.set('8 Hours')
+        # self.FM_FS_entry = ttk.Entry(self.FM_frame_setting,textvariable=self.FM_FS_time,font=self.c_style.f3)    
+        # self.FM_FS_entry.place(x=70,y=60,anchor="w",width=80)       
         self.FM_FS_button1=ttk.Button(self.FM_frame_setting, text='Cost',style='SgEC1.TButton',command= lambda:self.run_model(controller,1))
-        self.FM_FS_button1.place(x=180,y=5,anchor="nw",width=140)        
+        self.FM_FS_button1.place(x=200,y=5,anchor="nw",width=140)        
         self.FM_FS_button2=ttk.Button(self.FM_frame_setting, text='CO2 Emission',style='SgEC1.TButton',command= lambda:self.run_model(controller,2))
-        self.FM_FS_button2.place(x=180,y=45,anchor="nw",width=140)       
+        self.FM_FS_button2.place(x=200,y=45,anchor="nw",width=140)       
         self.FM_FS_button3=ttk.Button(self.FM_frame_setting, text='Multi-Obj',style='SgEC1.TButton',command= lambda:self.run_model(controller,3))
-        self.FM_FS_button3.place(x=180,y=85,anchor="nw",width=140)
+        self.FM_FS_button3.place(x=200,y=85,anchor="nw",width=140)
 
+        self.FM_label_case = ttk.Label(self.frame_main,text='Case',style='SgEC2.TLabel')    
+        self.FM_label_case.place(x=20,y=250,anchor="nw")   
+        self.FM_var_case = tk.StringVar()
+        self.FM_var_case.set('1')
+        self.FM_entry_case = ttk.Entry(self.frame_main,textvariable=self.FM_var_case,font=self.c_style.f3)    
+        self.FM_entry_case.place(x=120,y=250,anchor="nw",width=80) 
         self.FM_label_TAC = ttk.Label(self.frame_main,text='TAC, M$',style='SgEC2.TLabel')    
-        self.FM_label_TAC.place(x=450,y=10,anchor="nw")         
+        self.FM_label_TAC.place(x=20,y=280,anchor="nw")         
         self.FM_var_TAC = tk.StringVar()
         self.FM_entry_TAC = ttk.Entry(self.frame_main,textvariable=self.FM_var_TAC,font=self.c_style.f3)    
-        self.FM_entry_TAC.place(x=600,y=10,anchor="nw",width=80) 
+        self.FM_entry_TAC.place(x=120,y=280,anchor="nw",width=80) 
 
         #frame cost
         self.frame_g_cost = misc.FrameTreeButton(self.scrollable_frame,width=600, height=400, text='H2 Landed Cost, $/kg H2')
         self.frame_g_cost.place(x=20,y=420,anchor="nw") 
         self.FGC_tree=self.frame_g_cost.tree   
-
+        self.FGC_tree_button=ttk.Button(self.frame_g_cost, text='Plot',style='SgEC1.TButton',
+            command= lambda:self.h2_curve(controller,canvas=self.canvas_g_cost,
+            tv=self.FGC_tree,data=controller.user_result_c,ylabel='H2 Cost, $/kg H2'))
+        self.FGC_tree_button.place(x=535,y=0,anchor="sw",width=60)
         self.canvas_g_cost = tk.Canvas(self.scrollable_frame)
         self.canvas_g_cost.place(x=640,y=420,anchor="nw",width=600, height =400)
 
         #frame emissions factor
         self.frame_g_ef = misc.FrameTreeButton(self.scrollable_frame,width=600, height=400, text='H2 Emissions factor, kg CO2/kg H2')
         self.frame_g_ef.place(x=20,y=830,anchor="nw") 
-        self.FGE_tree=self.frame_g_ef.tree   
-
+        self.FGE_tree=self.frame_g_ef.tree  
+        self.FGE_tree_button=ttk.Button(self.frame_g_ef, text='Plot',style='SgEC1.TButton',
+            command= lambda:self.h2_curve(controller,canvas=self.canvas_g_ef,
+            tv=self.FGE_tree,data=controller.user_result_e,ylabel='H2 Emissions, kg CO2/kg H2'))
+        self.FGE_tree_button.place(x=535,y=0,anchor="sw",width=60)
         self.canvas_g_ef = tk.Canvas(self.scrollable_frame)
         self.canvas_g_ef.place(x=640,y=830,anchor="nw",width=600, height =400)
 
+        #frame emissions factor
+        self.frame_g_pt = misc.FrameTreeButton(self.scrollable_frame,width=600, height=400, text='Total H2 Producation, TPD')
+        self.frame_g_pt.place(x=20,y=1240,anchor="nw") 
+        self.FGPT_tree=self.frame_g_pt.tree  
+        self.FGPT_tree_button=ttk.Button(self.frame_g_pt, text='Plot',style='SgEC1.TButton',
+            command= lambda:self.h2_curve(controller,canvas=self.canvas_g_pt,
+            tv=self.FGPT_tree,data=controller.user_result_pt,ylabel='Total H2 Producation, TPD'))
+        self.FGPT_tree_button.place(x=535,y=0,anchor="sw",width=60)
+        self.canvas_g_pt = tk.Canvas(self.scrollable_frame)
+        self.canvas_g_pt.place(x=640,y=1240,anchor="nw",width=600, height =400)
+
+        #frame emissions factor
+        self.frame_g_pn = misc.FrameTreeButton(self.scrollable_frame,width=600, height=400, text='New H2 Producation Capacity, TPD')
+        self.frame_g_pn.place(x=20,y=1650,anchor="nw") 
+        self.FGPN_tree=self.frame_g_pn.tree  
+        self.FGPN_tree_button=ttk.Button(self.frame_g_pn, text='Plot',style='SgEC1.TButton',
+            command= lambda:self.h2_curve(controller,canvas=self.canvas_g_pn,
+            tv=self.FGPN_tree,data=controller.user_result_pn,ylabel='New H2 Producation Capacity, TPD'))
+        self.FGPN_tree_button.place(x=535,y=0,anchor="sw",width=60)
+        self.canvas_g_pn = tk.Canvas(self.scrollable_frame)
+        self.canvas_g_pn.place(x=640,y=1650,anchor="nw",width=600, height =400)
+
+        self.canvas_attached = {}
+
+        self.loading_from_project(controller)
+
+    def loading_from_project(self,controller):
+        #update
+        self.refresh_tables(controller)
+        self.update_pages(controller)
+
     def run_model(self,controller,model=1):
+        
         filename = "H2SC.gms" # model =1
         if model ==2:
             filename = "H2SC.gms"
@@ -3595,14 +3683,13 @@ class Optimization(ttk.Frame):
         
         self.creat_gdx(controller)
         gamspy.copy_file(controller.user_dir_optimization,filename)
-        db = gamspy.run_gams(controller.user_dir_optimization,filename,controller)
-        TAC = gamspy.read_result_TAC(db)
+        self.db = gamspy.run_gams(controller.user_dir_optimization,filename,controller)
+        TAC = gamspy.read_result_TAC(self.db)
         self.FM_var_TAC.set(TAC)
+        self.load_result(controller)
 
-        h2_cost = gamspy.read_result(db,name='cgu')
-        h2_ef = gamspy.read_result(db,name='c2gu')
-
-        pass
+        new = str(int(self.FM_var_case.get()) + 1)
+        self.FM_var_case.set(new)
 
     def creat_gdx(self,controller):
         gamspy.export_gdx(controller,dir=controller.user_dir_optimization)
@@ -3611,25 +3698,58 @@ class Optimization(ttk.Frame):
         gamspy.export_gdx(controller,dir=controller.user_dir_optimization,category='H2DE')
         gamspy.export_gdx(controller,dir=controller.user_dir_optimization,category='H2TH2S')
 
-    def h2_cost_curve(self,controller):
-        
+    def load_result(self,controller):
+        [h2_cost, h2_ef,h2_pt,h2_pn] = gamspy.read_result(self.db,name=['cgu','c2gu','nzprt','nzprn'],prefix=self.FM_var_case.get(),axis_name='Index')
+                  
+        controller.user_result_c = self.add_drop(controller.user_result_c,h2_cost)
+        controller.user_result_e = self.add_drop(controller.user_result_e,h2_ef)
+        controller.user_result_pt = self.add_drop(controller.user_result_pt,h2_pt)
+        controller.user_result_pn = self.add_drop(controller.user_result_pn,h2_pn)
+
+        self.refresh_tables(controller)
+        self.save_to_csv(controller)
+
+    def add_drop(self,old_df,new_df):
+        inter = list(set(old_df.index.tolist()).intersection(set(new_df.index.tolist())))      
+        old_df = old_df.drop(inter,axis=0)
+        old_df = old_df.append(new_df,ignore_index=False)  
+        old_df = misc.round_df(old_df,1)
+        return old_df
+
+    def refresh_tables(self,controller):
+        tree.treeview_show(self.FGC_tree,controller.user_result_c,200,100)    
+        tree.treeview_show(self.FGE_tree,controller.user_result_e,200,100)      
+        tree.treeview_show(self.FGPT_tree,controller.user_result_pt,200,100)    
+        tree.treeview_show(self.FGPN_tree,controller.user_result_pn,200,100)     
+
+    def save_to_csv(self,controller):
+        controller.user_result_c.to_csv(controller.user_dir_optimization+'user_result_c.csv')  
+        controller.user_result_e.to_csv(controller.user_dir_optimization+'user_result_e.csv')  
+        controller.user_result_pt.to_csv(controller.user_dir_optimization+'user_result_pt.csv')  
+        controller.user_result_pn.to_csv(controller.user_dir_optimization+'user_result_pn.csv')  
+
+    def h2_curve(self,controller,canvas,tv,data,ylabel):
         try: 
-            self.canvas_g_cost.get_tk_widget().pack_forget()
+            self.canvas_attached[canvas].get_tk_widget().pack_forget()
         except AttributeError: 
-            pass  
+            pass
+        except KeyError:
+            pass
 
-        fig= result.test_bar()
-        self.result=FigureCanvasTkAgg(fig,self.canvas_g_cost)
-        self.result.draw()
-        self.result.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH,expand=1)    
+        selected = tree.treeview_current_selection(tv,ind=2)
+        sub_data = data.loc[selected]
 
-        toolbar=NavigationToolbar2Tk(self.result,self.canvas_g_cost)   
-        toolbar.update()
-        self.result._tkcanvas.pack(side=tk.TOP, fill=tk.BOTH, expand=1)
+        fig= gamspy_figure.curve_year([sub_data],xlabel='Year',ylabel=ylabel)
+        self.canvas_attached[canvas]=FigureCanvasTkAgg(fig,canvas)
+        self.canvas_attached[canvas].draw()
+        self.canvas_attached[canvas].get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH,expand=1)    
+        # toolbar=NavigationToolbar2Tk(self.canvas_attached[canvas],canvas)   
+        # toolbar.update()
+        self.canvas_attached[canvas]._tkcanvas.pack(side=tk.TOP, fill=tk.BOTH, expand=1)
+        self.canvas_attached[canvas].get_tk_widget().bind('<Button-3>', lambda event:misc.save_fig(event,fig,'Cost.png'))
 
-    def h2_ef_curve(self,controller):
-        pass
-
+    def update_pages(self,controller): #update information to other pages
+        controller.update_steps_done()
 
 if __name__ == "__main__":        
     app = AppGUI('User','User')
