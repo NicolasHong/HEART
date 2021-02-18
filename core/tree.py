@@ -26,7 +26,7 @@ from core import custom
 
 def treeview_current_selection(tv,ind=1):
     """
-    Return row names or row number of current seletions as list
+    Return row_val (ind!=1) or row number (ind==1) of current seletions as list
     """
     items = tv.selection()
     if ind == 1:
@@ -49,24 +49,24 @@ def treeview_set_value(event,tv,first_col_width,col_width,controller_fun,control
     row = tv.identify_row(event.y) # row = item
     if column != '#1' and row != '':
         value = tv.set(row, column)    # find the current value in the selected cell
-        row_name = tv.set(row,0)   #find row name
-        column_name = tv["columns"][int(column.strip('#'))-1] #find column name
+        row_val = tv.set(row,0)   #find row name
+        col_val = tv["columns"][int(column.strip('#'))-1] #find column name
         # x, y, width, height = tv.bbox(row, column) # find location of selected cell
         rn=(event.y-25)//25
         cn=1+(event.x-first_col_width)//col_width+1 if event.x>first_col_width else 1 
         c_style = custom.C_Style()
 
         def saveedit(row,column):
-            entryvalue=entryedit.get()
+            newvalue=entryedit.get()
             try:
-                f = float(entryvalue)                
+                f = float(newvalue)                
             except ValueError:
                 win32api.MessageBox(0, "Please enter a value", "Warning",win32con.MB_ICONWARNING)                
                 return 1
-            tv.set(item, column=column, value=entryvalue)
+            tv.set(item, column=column, value=newvalue)
             
-            # controller_fun(controller,int(row),int(_column)-2,entryvalue)
-            controller_fun(controller,row_name,column_name,entryvalue)
+            # controller_fun(controller,int(row),int(_column)-2,newvalue)
+            controller_fun(controller,row_val,col_val,newvalue)
             entryedit.destroy()
             # yesb.destroy()
             # nob.destroy() 
@@ -92,10 +92,13 @@ def treeview_set_value(event,tv,first_col_width,col_width,controller_fun,control
 def treeview_show(tv,data,first_col_width,col_width,selected=None,all=True,sort_col=True):
     """
     Display data in treeview, with specific column widths.
+    selected can be val or index
     """
     if isinstance(selected,list):
-        data = data.iloc[selected,:]  #np.r_ [0,2,5,8,11,14]
-
+        try:
+            data = data.iloc[selected,:]  #np.r_ [0,2,5,8,11,14]
+        except IndexError:
+            data = data.loc[selected]
     data = data.reset_index(drop=False)
     for item in tv.get_children():  #delete all existing items
         tv.delete(item)

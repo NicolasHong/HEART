@@ -18,7 +18,7 @@ import re
 import time
 
 from gams import *
-import os
+import os,shutil
 import sys
 import zipfile,tarfile,gzip
 from functools import wraps
@@ -515,7 +515,8 @@ def remove_all_file(source_dir):
                 messagebox.showinfo('Warning','PermissionError') 
         for name in dirnames:
             try:
-                os.rmdir(os.path.join(parent, name))
+                # os.rmdir(os.path.join(parent, name)) 
+                shutil.rmtree(os.path.join(parent, name), ignore_errors=True)
             except PermissionError:
                 messagebox.showinfo('Warning','PermissionError') 
                 
@@ -627,15 +628,17 @@ class FrameTreeButton(ttk.LabelFrame):
         self.tree= Custom_Tree(self,style='SgEC.Treeview')          
         self.tree.place(x=0,y=0,anchor="nw",width=width,height = height-30)   
         try:
-            search_c = kwargs['search_c']         
-            self.button1 = ttk.Button(self,text='Search',style='SgEC2.TButton',command=search_c)    
+            fun_1_n = kwargs['fun_1_n']   
+            fun_1 = kwargs['fun_1']         
+            self.button1 = ttk.Button(self,text=fun_1_n,style='SgEC2.TButton',command=fun_1)    
             self.button1.place(x=width-5-60,y=5,anchor="se",width=50) 
         except KeyError:
             pass
 
         try:
-            import_c = kwargs['import_c']           
-            self.button2 = ttk.Button(self,text='Import',style='SgEC2.TButton',command=import_c)    
+            fun_2_n = kwargs['fun_2_n']   
+            fun_2 = kwargs['fun_2']           
+            self.button2 = ttk.Button(self,text=fun_2_n,style='SgEC2.TButton',command=fun_2)    
             self.button2.place(x=width-5,y=5,anchor="se",width=50) 
         except KeyError:
             pass
