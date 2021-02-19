@@ -95,16 +95,38 @@ def export_gdx(controller,dir,category=''):
         t.add_record(item)
         
     #p,e,i using default, since users are not allowed to change
+    p_list = []
+    e_list = []
+    i_list = []
+    for kk in controller.user_production:
+        _,p,e,i = kk.split('_')
+        p_list.append(p)
+        e_list.append(e)
+        i_list.append(i)
+    p_list = set(p_list)
+    e_list = set(e_list)
+
     p = db.add_set("p", 1, "Producation technologies")
-    for item in controller.default_p:
+    for item in p_list: #controller.default_p
         p.add_record(item)
 
     e = db.add_set("e", 1, "Energy")
-    for item in controller.default_e:
+    for item in e_list: #controller.default_e
         e.add_record(item)
 
+    for kk in controller.user_h2t_tedt.index.tolist():
+        _,i,ii = kk.split('_')
+        i_list.append(i)
+        i_list.append(ii)
+
+    for kk in controller.user_h2e_tede.index.tolist():
+        _,i,ii = kk.split('_')
+        i_list.append(i)
+        i_list.append(ii)   
+
+    i_list = set(i_list)
     i = db.add_set("i", 1, "H2 forms")
-    for item in controller.default_i:
+    for item in i_list: #controller.default_i
         i.add_record(item)
     
     db.export("H2SCDataSet.gdx")
@@ -137,7 +159,8 @@ def export_gdx(controller,dir,category=''):
         for item in controller.user_energyp_all.index.tolist():
             for time in controller.user_energyp_all.columns.tolist():
                 (location,energy) = tuple(item.split('_'))
-                energyp.add_record([location,energy,time]).value = float(controller.user_energyp_all.loc[item,time])
+                if energy in e_list:
+                    energyp.add_record([location,energy,time]).value = float(controller.user_energyp_all.loc[item,time])
         ctax = db.add_parameter_dc("ctax", [g,t], "Carbon tax, $/t CO2")
         for location in controller.user_ct.index.tolist():
             for time in controller.user_ct.columns.tolist():
@@ -284,24 +307,15 @@ def copy_file(dir,filename = 'H2SC.gms',dir_source=docs_dir_gams):
     filePath = dir_source + filename
     shutil.copy(filePath, dir)
 
-def read_result_TAC(db):
-    TC = [rec.level for rec in db["TC"]]
-    return TC
+def read_result_single(db,name):
+    res = [rec.level for rec in db[name]]
+    return res
 
 def read_result(db,name,prefix,axis_name):
     # t = [ rec.keys[0] for rec in db["t"] ]
-    # g = [ rec.keys[0] for rec in db["g"] ]
     # costt = {rec.keys[0]:rec.value for rec in db["costt"] }
-    # cgp = dict( (tuple(rec.keys), rec.value) for rec in db["cgp"] )
-    # cgta = dict( (tuple(rec.keys), rec.value) for rec in db["cgta"] )
-    # cgt1 = dict( (tuple(rec.keys), rec.value) for rec in db["cgt1"] )
-    # cgs = dict( (tuple(rec.keys), rec.value) for rec in db["cgs"] )
-    # cgtb = dict( (tuple(rec.keys), rec.value) for rec in db["cgtb"] )
-    # cgdt = dict( (tuple(rec.keys), rec.value) for rec in db["cgdt"] )
     # cgdd = dict( (tuple(rec.keys), rec.value) for rec in db["cgdd"] )
     # PRT = dict( (tuple(rec.keys), rec.level) for rec in db["PRT"] )
-    
-    # result_dict =dict( (tuple(rec.keys), rec.value) for rec in db[name] )
     result = []
     for n in name:
         result_dict={}

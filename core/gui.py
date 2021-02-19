@@ -696,13 +696,18 @@ class AppGUI(tk.Tk):
         self.user_hsc_cost = misc.read_csv(self.user_dir_transport + 'user_hsc_cost.csv',default = default1) 
         # self.user_hsc = self.user_hsc_cost.index.tolist()
         self.user_hsc = misc.read_csv(self.user_dir_transport + 'user_hsc.csv',default=default1).index.tolist() 
+
     def optimization_data(self):
-        default1 = pd.DataFrame(columns=['Index'])
-        default1.set_index('Index',inplace=True)
-        self.user_result_c = misc.read_csv(self.user_dir_optimization + 'user_result_c.csv',default=default1)
-        self.user_result_e = misc.read_csv(self.user_dir_optimization + 'user_result_e.csv',default=default1)
-        self.user_result_pt = misc.read_csv(self.user_dir_optimization + 'user_result_pt.csv',default=default1)
-        self.user_result_pn = misc.read_csv(self.user_dir_optimization + 'user_result_pn.csv',default=default1)
+        default1 = pd.DataFrame(columns=['Case','TAC','TCO2','TBD1','TBD2','TBD3','TBD4'])
+        default1.set_index('Case',inplace=True)
+        default2 = pd.DataFrame(columns=['Index'])
+        default2.set_index('Index',inplace=True)
+
+        self.user_result = misc.read_csv(self.user_dir_optimization + 'user_result.csv',default=default1)        
+        self.user_result_c = misc.read_csv(self.user_dir_optimization + 'user_result_c.csv',default=default2)
+        self.user_result_e = misc.read_csv(self.user_dir_optimization + 'user_result_e.csv',default=default2)
+        self.user_result_pt = misc.read_csv(self.user_dir_optimization + 'user_result_pt.csv',default=default2)
+        self.user_result_pn = misc.read_csv(self.user_dir_optimization + 'user_result_pn.csv',default=default2)
 
 """
 Welcome_Page frame as Class
@@ -854,7 +859,7 @@ class Basic_Information(ttk.Frame):
         self.frame_GEF = misc.FrameTreeButton(self.scrollable_frame,width=1220, height =200, text='Grid Electricity Emissions factor, kg CO2/kWh',fun_2_n='Import',fun_2=lambda:self.import_file_electricity_cf(controller))
         self.frame_GEF.place(x=20,y=430,anchor="nw") 
         self.FGEF_tree=self.frame_GEF.tree
-        self.FGEF_tree.bind('<DoubleM-1>',lambda event:tree.treeview_set_value(event,self.FGEF_tree,100,100,self.revise_electricity_cf,controller))    
+        self.FGEF_tree.bind('<Double-1>',lambda event:tree.treeview_set_value(event,self.FGEF_tree,100,100,self.revise_electricity_cf,controller))    
 
         #frame NG price 
         self.frame_NG = misc.FrameTreeButton(self.scrollable_frame,width=1220, height =200, text='Natural Gas price, $/MWh',fun_2_n='Import',fun_2=lambda:self.import_file_energyp_ng(controller))
@@ -2412,9 +2417,9 @@ class H2_Transport(ttk.Frame):
       
         self.FM_frame_ted = ttk.LabelFrame(self.frame_main, text='Data for current selection',style='SgEC.TLabelframe')
         self.FM_frame_ted.place(x=10,y=310,anchor="nw",width=580, height =250)
-        self.FM_FTED_scrollable_frame = misc.ScrollableFrame(self.FM_frame_ted,580,600,220)
+        self.FM_FTED_scrollable_frame = misc.ScrollableFrame(self.FM_frame_ted,580,800,220)
         self.FM_FTED_frame = ttk.Frame(self.FM_FTED_scrollable_frame,style='SgEC.TFrame')
-        self.FM_FTED_frame.place(x=0,y=0,anchor="nw",width=580, height =600) 
+        self.FM_FTED_frame.place(x=0,y=0,anchor="nw",width=580, height = 800) 
 
         #frame terminal, techno-economic data
         self.frame_TEDT = misc.FrameTreeButton(self.scrollable_frame,width=600, height =300, text='Techno-economic data of terminal',fun_2_n='Import',fun_2=lambda:self.import_file_tedt(controller))
@@ -2542,7 +2547,8 @@ class H2_Transport(ttk.Frame):
             'wage':'Driver wage',
             'capextt':'Capital cost of tank, M$',
             'fxopextt':'Fixed operating cost of tank',
-            'lttt':'Lifetime of tank, y'
+            'lttt':'Lifetime of tank, y',
+            'gast':'Gas tank'
         }
         self.end_terms = {
         'sfc':'Specific fixed cost, $/kg H2',
@@ -3584,10 +3590,10 @@ class Optimization(ttk.Frame):
         self.frame_main= ttk.LabelFrame(self.scrollable_frame, text='Main',style='SgEC.TLabelframe')
         self.frame_main.place(x=20,y=10,anchor="nw",width=1220, height =400)
 
-        self.FM_label_case = ttk.Label(self.frame_main,text='Case',style='SgEC2.TLabel')    
+        self.FM_label_case = ttk.Label(self.frame_main,text='Case Name',style='SgEC2.TLabel')    
         self.FM_label_case.place(x=10,y=5,anchor="nw")   
         self.FM_var_case = tk.StringVar()
-        self.FM_var_case.set('1')
+        self.FM_var_case.set('#1')
         self.FM_entry_case = ttk.Entry(self.frame_main,textvariable=self.FM_var_case,font=self.c_style.f3)    
         self.FM_entry_case.place(x=120,y=5,anchor="nw",width=80) 
    
@@ -3605,18 +3611,38 @@ class Optimization(ttk.Frame):
         self.FM_entry_point = ttk.Entry(self.frame_main,textvariable=self.FM_var_point,font=self.c_style.f3)    
         self.FM_entry_point.place(x=120,y=85,anchor="nw",width=80)   
 
-        self.FM_label_TAC = ttk.Label(self.frame_main,text='TAC, M$',style='SgEC2.TLabel')    
-        self.FM_label_TAC.place(x=20,y=125,anchor="nw")         
-        self.FM_var_TAC = tk.StringVar()
-        self.FM_entry_TAC = ttk.Entry(self.frame_main,textvariable=self.FM_var_TAC,font=self.c_style.f3)    
-        self.FM_entry_TAC.place(x=120,y=125,anchor="nw",width=80)      
-
         self.FM_FS_button1=ttk.Button(self.frame_main, text='Cost',style='SgEC1.TButton',command= lambda:self.run_model(controller,1))
         self.FM_FS_button1.place(x=250,y=5,anchor="nw",width=140)        
         self.FM_FS_button2=ttk.Button(self.frame_main, text='CO2 Emission',style='SgEC1.TButton',command= lambda:self.run_model(controller,2))
         self.FM_FS_button2.place(x=250,y=45,anchor="nw",width=140)       
         self.FM_FS_button3=ttk.Button(self.frame_main, text='Multi-Obj',style='SgEC1.TButton',command= lambda:self.run_model(controller,3))
         self.FM_FS_button3.place(x=250,y=85,anchor="nw",width=140)
+
+        self.FM_label_TAC = ttk.Label(self.frame_main,text='TAC, M$',style='SgEC2.TLabel')    
+        self.FM_label_TAC.place(x=10,y=145,anchor="nw")         
+        self.FM_var_TAC = tk.StringVar()
+        self.FM_entry_TAC = ttk.Entry(self.frame_main,textvariable=self.FM_var_TAC,font=self.c_style.f3)    
+        self.FM_entry_TAC.place(x=120,y=145,anchor="nw",width=80)     
+        self.FM_label_TCO2 = ttk.Label(self.frame_main,text='TCO2, Mt',style='SgEC2.TLabel')    
+        self.FM_label_TCO2.place(x=10,y=185,anchor="nw")         
+        self.FM_var_TCO2 = tk.StringVar()
+        self.FM_entry_TCO2 = ttk.Entry(self.frame_main,textvariable=self.FM_var_TCO2,font=self.c_style.f3)    
+        self.FM_entry_TCO2.place(x=120,y=185,anchor="nw",width=80)       
+
+        self.FM_frame_case = misc.FrameTreeButton(self.frame_main,width=600,height=250,text='Case Result',fun_2_n='Delete',fun_2=lambda:self.delete_case(controller)) 
+        self.FM_frame_case.place(x=600,y=10,anchor="nw") 
+        self.FMFC_tree = self.FM_frame_case.tree
+        self.FMFC_tree.bind('<<TreeviewSelect>>',lambda event:self.FMFC_tree_selected(controller))    
+
+        self.display_option = tk.IntVar()
+        self.display_option.set(3)
+        self.FM_rb_1 = ttk.Radiobutton(self.frame_main, text='Single', variable=self.display_option,value=1,style='SgEC.TCheckbutton')
+        self.FM_rb_1.place(x=800,y=5,anchor="nw") 
+        self.FM_rb_2 = ttk.Radiobutton(self.frame_main, text='Multiple', variable=self.display_option,value=2,style='SgEC.TCheckbutton')
+        self.FM_rb_2.place(x=900,y=5,anchor="nw") 
+        self.FM_rb_3 = ttk.Radiobutton(self.frame_main, text='Display All', variable=self.display_option,value=3,style='SgEC.TCheckbutton')
+        self.FM_rb_3.place(x=1000,y=5,anchor="nw") 
+        self.FM_rb_3.bind('<Button-1>', lambda event:self.refresh_tables(controller,selected=None))   
 
         #frame cost
         self.frame_g_cost = misc.FrameTreeButton(self.scrollable_frame,width=600, height=400, text='H2 Landed Cost, $/kg H2',
@@ -3667,8 +3693,17 @@ class Optimization(ttk.Frame):
         self.refresh_tables(controller)
         self.update_pages(controller)
 
+    def FMFC_tree_selected(self,controller):
+        if self.display_option.get()==3:
+            pass
+        else:
+            self.refresh_tables(controller,selected=tree.treeview_current_selection(self.FMFC_tree,ind=2))
+
     def run_model(self,controller,model=1):
-        
+        if self.FM_var_case.get()== '':
+            messagebox.showinfo('Warning','Case Name is empty!')
+            return
+
         filename = "H2SC.gms" # model =1
         if model ==2:
             filename = "H2SC.gms"
@@ -3678,12 +3713,9 @@ class Optimization(ttk.Frame):
         self.creat_gdx(controller)
         gamspy.copy_file(controller.user_dir_optimization,filename)
         self.db = gamspy.run_gams(controller.user_dir_optimization,filename,controller)
-        TAC = gamspy.read_result_TAC(self.db)
-        self.FM_var_TAC.set(TAC)
         self.load_result(controller)
 
-        new = str(int(self.FM_var_case.get()) + 1)
-        self.FM_var_case.set(new)
+        self.FM_var_case.set('')
 
     def creat_gdx(self,controller):
         gamspy.export_gdx(controller,dir=controller.user_dir_optimization)
@@ -3693,30 +3725,83 @@ class Optimization(ttk.Frame):
         gamspy.export_gdx(controller,dir=controller.user_dir_optimization,category='H2TH2S')
 
     def load_result(self,controller):
+        TAC = gamspy.read_result_single(self.db,'TC')
+        TCO2 = gamspy.read_result_single(self.db,'TCO2')
+
         [h2_cost, h2_ef,h2_pt,h2_pn] = gamspy.read_result(self.db,name=['cgu','c2gu','nzprt','nzprn'],prefix=self.FM_var_case.get(),axis_name='Index')
-                  
-        controller.user_result_c = self.add_drop(controller.user_result_c,h2_cost)
-        controller.user_result_e = self.add_drop(controller.user_result_e,h2_ef)
-        controller.user_result_pt = self.add_drop(controller.user_result_pt,h2_pt)
-        controller.user_result_pn = self.add_drop(controller.user_result_pn,h2_pn)
+        
+        self.FM_var_TAC.set(TAC)
+        self.FM_var_TCO2.set(TCO2)
+
+        new_df = pd.DataFrame({'Case':self.FM_var_case.get(),'TAC':TAC,'TCO2':TCO2})
+        new_df.set_index('Case',inplace=True)
+        controller.user_result = self.add_result(controller.user_result,new_df)
+        controller.user_result_c = self.add_result(controller.user_result_c,h2_cost)
+        controller.user_result_e = self.add_result(controller.user_result_e,h2_ef)
+        controller.user_result_pt = self.add_result(controller.user_result_pt,h2_pt)
+        controller.user_result_pn = self.add_result(controller.user_result_pn,h2_pn)
 
         self.refresh_tables(controller)
         self.save_to_csv(controller)
 
-    def add_drop(self,old_df,new_df):
+    def add_result(self,old_df,new_df):
         inter = list(set(old_df.index.tolist()).intersection(set(new_df.index.tolist())))      
         old_df = old_df.drop(inter,axis=0)
         old_df = old_df.append(new_df,ignore_index=False)  
         old_df = misc.round_df(old_df,1)
         return old_df
 
-    def refresh_tables(self,controller):
-        tree.treeview_show(self.FGC_tree,controller.user_result_c,200,100)    
-        tree.treeview_show(self.FGE_tree,controller.user_result_e,200,100)      
-        tree.treeview_show(self.FGPT_tree,controller.user_result_pt,200,100)    
-        tree.treeview_show(self.FGPN_tree,controller.user_result_pn,200,100)     
+    def drop_result(self,controller,selected):
+        controller.user_result = controller.user_result.drop(selected)
+        selected_c,selected_e,selected_pt,selected_pn = self.get_case_result(controller,selected)
+        controller.user_result_c = controller.user_result_c.drop(selected_c)
+        controller.user_result_e = controller.user_result_e.drop(selected_e)
+        controller.user_result_pt = controller.user_result_pt.drop(selected_pt)
+        controller.user_result_pn = controller.user_result_pn.drop(selected_pn)
+
+    def delete_case(self,controller):
+        selected=tree.treeview_current_selection(self.FMFC_tree,ind=2)
+        self.drop_result(controller,selected)
+        self.refresh_tables(controller)
+        self.save_to_csv(controller)
+
+    def get_case_result(self,controller,selected):
+        selected_c = []
+        selected_e = []
+        selected_pt = []
+        selected_pn = []
+        for i in selected:
+            for k in controller.user_result_c.index.tolist():
+                if k.startswith(i):
+                    selected_c.append(k)
+            for k in controller.user_result_e.index.tolist():
+                if k.startswith(i):
+                    selected_e.append(k)    
+            for k in controller.user_result_pt.index.tolist():
+                if k.startswith(i):
+                    selected_pt.append(k)
+            for k in controller.user_result_pn.index.tolist():
+                if k.startswith(i):
+                    selected_pn.append(k)
+        return selected_c,selected_e,selected_pt,selected_pn
+
+    def refresh_tables(self,controller,selected=None):
+        selected_c = None
+        selected_e = None 
+        selected_pt = None
+        selected_pn = None
+        if selected !=None:
+            selected_c,selected_e,selected_pt,selected_pn = self.get_case_result(controller,selected)
+        
+        if selected == None:    # When we select row in FMFC_tree, other tables will be refreshed but not this one.
+            tree.treeview_show(self.FMFC_tree,controller.user_result,100,100,None)    
+        tree.treeview_show(self.FGC_tree,controller.user_result_c,200,100,selected_c)    
+        tree.treeview_show(self.FGE_tree,controller.user_result_e,200,100,selected_e)      
+        tree.treeview_show(self.FGPT_tree,controller.user_result_pt,200,100,selected_pt)    
+        tree.treeview_show(self.FGPN_tree,controller.user_result_pn,200,100,selected_pn)     
 
     def save_to_csv(self,controller):
+        controller.user_result.to_csv(controller.user_dir_optimization+'user_result.csv')  
         controller.user_result_c.to_csv(controller.user_dir_optimization+'user_result_c.csv')  
         controller.user_result_e.to_csv(controller.user_dir_optimization+'user_result_e.csv')  
         controller.user_result_pt.to_csv(controller.user_dir_optimization+'user_result_pt.csv')  
