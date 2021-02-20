@@ -97,7 +97,7 @@ def curve_year(data,xlabel=None,ylabel=None,title=None,xlim=None,ylim=None,ylim_
             labelspacing=0.5,columnspacing=0.5,handlelength=1.8,handletextpad=0.5)
         
         if title != None:
-            ax[0,k].set_title(title[k],**font2)
+            ax[0,k].set_title(label_replace(title[k]),**font2)
 
         for label in ax[0,k].get_xticklabels():
             label.set_fontproperties(ticks_font)

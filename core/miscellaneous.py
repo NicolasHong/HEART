@@ -609,10 +609,11 @@ class ScrollableFrame(ttk.Frame):
         canvas.place(x=0,y=0,width=w,height=h_display)#
         scrollbar.pack(side="right", fill="y")
 
+
 class FrameTreeButton(ttk.LabelFrame):
     """
     Custom Frame, which includes a tree and two buttons.
-    Two buttons are optional. One is search, another is Import. 
+    Two buttons are optional and customed. 
     Two callback functions are required. 
     """
 
@@ -631,7 +632,7 @@ class FrameTreeButton(ttk.LabelFrame):
             fun_1_n = kwargs['fun_1_n']   
             fun_1 = kwargs['fun_1']         
             self.button1 = ttk.Button(self,text=fun_1_n,style='SgEC2.TButton',command=fun_1)    
-            self.button1.place(x=width-5-60,y=5,anchor="se",width=50) 
+            self.button1.place(x=width-1-60,y=0,anchor="se",width=50) 
         except KeyError:
             pass
 
@@ -639,7 +640,17 @@ class FrameTreeButton(ttk.LabelFrame):
             fun_2_n = kwargs['fun_2_n']   
             fun_2 = kwargs['fun_2']           
             self.button2 = ttk.Button(self,text=fun_2_n,style='SgEC2.TButton',command=fun_2)    
-            self.button2.place(x=width-5,y=5,anchor="se",width=50) 
+            self.button2.place(x=width-1,y=0,anchor="se",width=50) 
+        except KeyError:
+            pass
+        try:
+            box_val = kwargs['box_val'] 
+            # box_fun = kwargs['box_fun']
+            self.box = ttk.Combobox(self,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
+            self.box.place(x=0,y=0,anchor="sw",width= width-120,height=26)    
+            self.box["values"]= box_val
+            # self.box.bind("<<ComboboxSelected>>",box_fun)    
+        
         except KeyError:
             pass
 

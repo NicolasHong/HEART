@@ -704,10 +704,18 @@ class AppGUI(tk.Tk):
         default2.set_index('Index',inplace=True)
 
         self.user_result = misc.read_csv(self.user_dir_optimization + 'user_result.csv',default=default1)        
-        self.user_result_c = misc.read_csv(self.user_dir_optimization + 'user_result_c.csv',default=default2)
-        self.user_result_e = misc.read_csv(self.user_dir_optimization + 'user_result_e.csv',default=default2)
-        self.user_result_pt = misc.read_csv(self.user_dir_optimization + 'user_result_pt.csv',default=default2)
-        self.user_result_pn = misc.read_csv(self.user_dir_optimization + 'user_result_pn.csv',default=default2)
+        self.user_result_cgp= misc.read_csv(self.user_dir_optimization + 'user_result_cgp.csv',default=default2)
+        self.user_result_cgta = misc.read_csv(self.user_dir_optimization + 'user_result_cgta.csv',default=default2)
+        self.user_result_cgtb = misc.read_csv(self.user_dir_optimization + 'user_result_cgtb.csv',default=default2)
+        self.user_result_cgu = misc.read_csv(self.user_dir_optimization + 'user_result_cgu.csv',default=default2)
+        
+        self.user_result_c2gp = misc.read_csv(self.user_dir_optimization + 'user_result_c2gp.csv',default=default2)
+        self.user_result_c2gta = misc.read_csv(self.user_dir_optimization + 'user_result_c2gta.csv',default=default2)
+        self.user_result_c2gtb = misc.read_csv(self.user_dir_optimization + 'user_result_c2gtb.csv',default=default2)
+        self.user_result_c2gu = misc.read_csv(self.user_dir_optimization + 'user_result_c2gu.csv',default=default2)
+        
+        self.user_result_prt = misc.read_csv(self.user_dir_optimization + 'user_result_prt.csv',default=default2)
+        self.user_result_prn = misc.read_csv(self.user_dir_optimization + 'user_result_prn.csv',default=default2)
 
 """
 Welcome_Page frame as Class
@@ -2332,8 +2340,10 @@ class H2_Transport(ttk.Frame):
         self.FM_label_stt = {}
         self.FM_entry_stt = {}
         self.FM_entry_stt_var = {}
-        self.FM_rb_st = {}
-        self.FM_rb_st_var = {}
+        self.FM_cb_rental = {}
+        self.FM_cb_rental_var = {}
+        self.FM_entry_rental = {}
+        self.FM_entry_rental_var = {}
 
         self.add_terminal_cbb(controller)
         
@@ -2735,16 +2745,20 @@ class H2_Transport(ttk.Frame):
         self.FM_entry_dtt[number] = ttk.Entry(self.frame_main,textvariable=self.FM_entry_dtt_var[number],font=self.c_style.f5,justify=tk.RIGHT)      
         self.FM_entry_dtt[number].place(x=10+200*(number+1)+120+10,y=15,anchor="nw",width=60) 
 
-        # self.FM_label_stt[number] = ttk.Label(self.frame_main,text='Store, days',style='SgEC6.TLabel')    
-        # self.FM_label_stt[number].place(x=10+200*(number+1),y=65,anchor="nw")    
-        # self.FM_entry_stt_var[number] = tk.StringVar()
-        # self.FM_entry_stt_var[number].set('')
-        # self.FM_entry_stt[number] = ttk.Entry(self.frame_main,textvariable=self.FM_entry_stt_var[number],font=self.c_style.f5,justify=tk.RIGHT)      
-        # self.FM_entry_stt[number].place(x=10+200*(number+1)+ 80,y=65,anchor="nw",width=60) 
-        # self.FM_rb_st_var = tk.IntVar()
-        # self.FM_rb_st_var.set(0)
-        # self.FM_rb_st = ttk.Checkbutton(self.frame_main, text='Rental', variable=self.FM_rb_st_var,onvalue=1,offvalue=0,style='SgEC.TCheckbutton')  
-        # self.FM_rb_st.place(x=10+200*(number+1),y=95,anchor="nw")    
+        self.FM_label_stt[number] = ttk.Label(self.frame_main,text='Store days',style='SgEC6.TLabel')    
+        self.FM_label_stt[number].place(x=10+200*(number+1),y=70,anchor="nw")    
+        self.FM_entry_stt_var[number] = tk.StringVar()
+        self.FM_entry_stt_var[number].set('')
+        self.FM_entry_stt[number] = ttk.Entry(self.frame_main,textvariable=self.FM_entry_stt_var[number],font=self.c_style.f5,justify=tk.RIGHT)      
+        self.FM_entry_stt[number].place(x=10+200*(number+1)+ 80,y=70,anchor="nw",width=40) 
+        self.FM_cb_rental_var[number] = tk.IntVar()
+        self.FM_cb_rental_var[number].set(0)
+        self.FM_cb_rental[number] = ttk.Checkbutton(self.frame_main, text='Rental', variable=self.FM_cb_rental_var[number],onvalue=1,offvalue=0,style='SgEC2.TCheckbutton')  
+        self.FM_cb_rental[number].place(x=10+200*(number+1),y=100,anchor="nw")    
+        self.FM_entry_rental_var[number] = tk.StringVar()
+        self.FM_entry_rental_var[number].set('')
+        self.FM_entry_rental[number] = ttk.Entry(self.frame_main,textvariable=self.FM_entry_rental_var[number],font=self.c_style.f5,justify=tk.RIGHT)      
+        self.FM_entry_rental[number].place(x=10+200*(number+1)+ 80,y=100,anchor="nw",width=40) 
 
         self.FM_entry_label_in[number] = ttk.Label(self.frame_main,text='In',style='SgEC6.TLabel')    
         self.FM_entry_label_in[number].place(x=10+200*(number+1)-10,y=130,anchor="nw")    
@@ -2804,9 +2818,10 @@ class H2_Transport(ttk.Frame):
         self.FM_entry_cost_out[number].destroy()
         self.FM_entry_ef_out[number].destroy()
         self.FM_entry_x_out[number].destroy()
-        # self.FM_label_stt[number].destroy()
-        # self.FM_entry_stt[number].destroy()
-        # self.FM_rb_st[number].destroy()
+        self.FM_label_stt[number].destroy()
+        self.FM_entry_stt[number].destroy()
+        self.FM_cb_rental[number].destroy()
+        self.FM_entry_rental[number].destroy()
 
         del self.FM_label_tg[number]    
         del self.FM_cbb_tg[number]
@@ -2821,11 +2836,13 @@ class H2_Transport(ttk.Frame):
         del self.FM_entry_ef_out_var[number]
         del self.FM_entry_x_out_var[number]
         del self.FM_entry_label_out[number]
-        # del self.FM_label_stt[number]
-        # del self.FM_entry_stt[number]
-        # del self.FM_entry_stt_var[number]
-        # del self.FM_rb_st[number]
-        # del self.FM_rb_st_var[number]
+        del self.FM_label_stt[number]
+        del self.FM_entry_stt[number]
+        del self.FM_entry_stt_var[number]
+        del self.FM_cb_rental[number]
+        del self.FM_cb_rental_var[number]
+        del self.FM_entry_rental[number]
+        del self.FM_entry_rental_var[number]
 
     def tree_selected(self,tv,user_df,which,controller):
         # For techno-economic tables
@@ -3629,11 +3646,11 @@ class Optimization(ttk.Frame):
         self.FM_entry_TCO2 = ttk.Entry(self.frame_main,textvariable=self.FM_var_TCO2,font=self.c_style.f3)    
         self.FM_entry_TCO2.place(x=120,y=185,anchor="nw",width=80)       
 
-        self.FM_frame_case = misc.FrameTreeButton(self.frame_main,width=600,height=250,text='Case Result',fun_2_n='Delete',fun_2=lambda:self.delete_case(controller)) 
+        self.FM_frame_case = misc.FrameTreeButton(self.frame_main,width=600,height=300,text='Case Result',fun_2_n='Delete',fun_2=lambda:self.delete_case(controller)) 
         self.FM_frame_case.place(x=600,y=10,anchor="nw") 
         self.FMFC_tree = self.FM_frame_case.tree
         self.FMFC_tree.bind('<<TreeviewSelect>>',lambda event:self.FMFC_tree_selected(controller))    
-
+        
         self.display_option = tk.IntVar()
         self.display_option.set(3)
         self.FM_rb_1 = ttk.Radiobutton(self.frame_main, text='Single', variable=self.display_option,value=1,style='SgEC.TCheckbutton')
@@ -3644,54 +3661,87 @@ class Optimization(ttk.Frame):
         self.FM_rb_3.place(x=1000,y=5,anchor="nw") 
         self.FM_rb_3.bind('<Button-1>', lambda event:self.refresh_tables(controller,selected=None))   
 
-        #frame cost
-        self.frame_g_cost = misc.FrameTreeButton(self.scrollable_frame,width=600, height=400, text='H2 Landed Cost, $/kg H2',
-            fun_2_n='Plot',fun_2=lambda:self.h2_curve(controller,canvas=self.canvas_g_cost,
-            tv=self.FGC_tree,data=controller.user_result_c,ylabel='H2 Cost, $/kg H2'))
-        self.frame_g_cost.place(x=20,y=420,anchor="nw") 
-        self.FGC_tree=self.frame_g_cost.tree   
+        self.FM_button_add_frame = ttk.Button(self.frame_main,text='Add Table',style='SgEC3.TButton',command=lambda:self.res_frame_add(controller))   
+        self.FM_button_add_frame.place(x=600,y=330,anchor="nw",width=120) 
+        self.FM_button_delete_frame = ttk.Button(self.frame_main,text='Delete Tabel',style='SgEC3.TButton',command=lambda:self.res_frame_delete(controller))   
+        self.FM_button_delete_frame.place(x=740,y=330,anchor="nw",width=120) 
+        self.FM_button_clear_frame = ttk.Button(self.frame_main,text='Delete All',style='SgEC3.TButton',command=lambda:self.res_frame_clear(controller))   
+        self.FM_button_clear_frame.place(x=880,y=330,anchor="nw",width=120) 
 
-        self.canvas_g_cost = tk.Canvas(self.scrollable_frame)
-        self.canvas_g_cost.place(x=640,y=420,anchor="nw",width=600, height =400)
+        self.load_res_dict(controller)
+        self.res_terms = list(self.res_dict.keys())
 
-        #frame emissions factor
-        self.frame_g_ef = misc.FrameTreeButton(self.scrollable_frame,width=600, height=400, text='H2 Emissions factor, kg CO2/kg H2',
-            fun_2_n='Plot',fun_2=lambda:self.h2_curve(controller,canvas=self.canvas_g_ef,
-            tv=self.FGE_tree,data=controller.user_result_e,ylabel='H2 Emissions, kg CO2/kg H2'))
-        self.frame_g_ef.place(x=20,y=830,anchor="nw") 
-        self.FGE_tree=self.frame_g_ef.tree  
-
-        self.canvas_g_ef = tk.Canvas(self.scrollable_frame)
-        self.canvas_g_ef.place(x=640,y=830,anchor="nw",width=600, height =400)
-
-        #frame production capacity
-        self.frame_g_pt = misc.FrameTreeButton(self.scrollable_frame,width=600, height=400, text='Total H2 Producation, TPD',
-            fun_2_n='Plot',fun_2=lambda:self.h2_curve(controller,canvas=self.canvas_g_pt,
-            tv=self.FGPT_tree,data=controller.user_result_pt,ylabel='Total H2 Producation, TPD'))
-        self.frame_g_pt.place(x=20,y=1240,anchor="nw") 
-        self.FGPT_tree=self.frame_g_pt.tree  
-        
-        self.canvas_g_pt = tk.Canvas(self.scrollable_frame)
-        self.canvas_g_pt.place(x=640,y=1240,anchor="nw",width=600, height =400)
-
-        #frame new producation capacity
-        self.frame_g_pn = misc.FrameTreeButton(self.scrollable_frame,width=600, height=400, text='New H2 Producation Capacity, TPD',
-            fun_2_n='Plot',fun_2=lambda:self.h2_curve(controller,canvas=self.canvas_g_pn,
-            tv=self.FGPN_tree,data=controller.user_result_pn,ylabel='New H2 Producation Capacity, TPD'))
-        self.frame_g_pn.place(x=20,y=1650,anchor="nw") 
-        self.FGPN_tree=self.frame_g_pn.tree  
-        
-        self.canvas_g_pn = tk.Canvas(self.scrollable_frame)
-        self.canvas_g_pn.place(x=640,y=1650,anchor="nw",width=600, height =400)
-
-        self.canvas_attached = {}
+        self.res_frame = {}
+        self.res_frame_tree = {}
+        self.res_frame_box = {}
+        self.res_frame_df = {}
+        self.res_canvas = {}
+        self.res_canvas_attached = {}
 
         self.loading_from_project(controller)
 
     def loading_from_project(self,controller):
         #update
+        tree.treeview_show(self.FMFC_tree,controller.user_result,100,100,None)
         self.refresh_tables(controller)
         self.update_pages(controller)
+
+    def load_res_dict(self,controller):
+        self.res_dict ={'H2 Cost at the outlet of productaion, $/kg':controller.user_result_cgp,
+        'H2 Cost at the inlet of terminal, $/kg':controller.user_result_cgta,
+        'H2 Cost at the outlet of terminal, $/kg':controller.user_result_cgtb,
+        'H2 Cost at the outlet of end node, $/kg':controller.user_result_cgu,
+
+        'Emissions factor at the outlet of productaion, kg CO2/kg H2':controller.user_result_c2gp,
+        'Emissions factor at the inlet of terminal, kg CO2/kg H2':controller.user_result_c2gta,
+        'Emissions factor at the outlet of terminal, kg CO2/kg H2':controller.user_result_c2gtb,
+        'Emissions factor at the outlet of end node, kg CO2/kg H2':controller.user_result_c2gu,
+        
+        'Total producation capacity, TPD':controller.user_result_prt,
+        'New productaion capacity, TPD':controller.user_result_prn
+        }
+
+    def res_frame_add(self,controller):
+        key = len(self.res_frame)
+        self.res_canvas[key]=tk.Canvas(self.scrollable_frame)
+        self.res_canvas[key].place(x=640,y=420+key*430,anchor="nw",width=600, height =400)
+        self.res_frame[key]= misc.FrameTreeButton(self.scrollable_frame,width=600, height=400, text='',
+        fun_2_n='Plot',fun_2=lambda :self.h2_curve(controller,key),
+        box_val=self.res_terms)
+        self.res_frame[key].place(x=20,y=420+key*430,anchor="nw") 
+        self.res_frame_tree[key]=self.res_frame[key].tree 
+        self.res_frame_box[key]=self.res_frame[key].box
+        self.res_frame_box[key].bind("<<ComboboxSelected>>",lambda event:self.res_frame_combobox(controller,key))
+        self.res_frame_df[key]= ''
+        self.res_canvas_attached[key] = ''
+
+    def res_frame_delete(self,controller,key=None):
+        if key == None: # Delete last one
+            if len(self.res_frame) == 0:
+                return
+            else:
+                key = len(self.res_frame) - 1
+
+        self.res_frame[key].destroy()
+        self.res_canvas[key].destroy()
+
+        del self.res_frame[key]
+        del self.res_frame_tree[key]
+        del self.res_frame_box[key]
+        del self.res_frame_df[key]
+        del self.res_canvas[key]
+        del self.res_canvas_attached[key]
+
+    def res_frame_clear(self,controller):
+        keys = list(self.res_frame.keys())
+        keys.reverse()
+        for key in keys:
+            self.res_frame_delete(controller,key=key)
+
+    def res_frame_combobox(self,controller,key):
+        self.res_frame_df[key] = self.res_dict[self.res_frame_box[key].get()]
+        tree.treeview_show(self.res_frame_tree[key],self.res_frame_df[key],200,100)    
+        self.h2_curve(controller,key)
 
     def FMFC_tree_selected(self,controller):
         if self.display_option.get()==3:
@@ -3728,7 +3778,9 @@ class Optimization(ttk.Frame):
         TAC = gamspy.read_result_single(self.db,'TC')
         TCO2 = gamspy.read_result_single(self.db,'TCO2')
 
-        [h2_cost, h2_ef,h2_pt,h2_pn] = gamspy.read_result(self.db,name=['cgu','c2gu','nzprt','nzprn'],prefix=self.FM_var_case.get(),axis_name='Index')
+        [cgp,cgta,cgtb,cgu] = gamspy.read_result(self.db,name=['cgp','cgta','cgtb','cgu'],prefix=self.FM_var_case.get(),axis_name='Index')
+        [c2gp,c2gta,c2gtb,c2gu] = gamspy.read_result(self.db,name=['c2gp','c2gta','c2gtb','c2gu'],prefix=self.FM_var_case.get(),axis_name='Index')
+        [prt,prn] = gamspy.read_result(self.db,name=['nzprt','nzprn'],prefix=self.FM_var_case.get(),axis_name='Index')
         
         self.FM_var_TAC.set(TAC)
         self.FM_var_TCO2.set(TCO2)
@@ -3736,11 +3788,26 @@ class Optimization(ttk.Frame):
         new_df = pd.DataFrame({'Case':self.FM_var_case.get(),'TAC':TAC,'TCO2':TCO2})
         new_df.set_index('Case',inplace=True)
         controller.user_result = self.add_result(controller.user_result,new_df)
-        controller.user_result_c = self.add_result(controller.user_result_c,h2_cost)
-        controller.user_result_e = self.add_result(controller.user_result_e,h2_ef)
-        controller.user_result_pt = self.add_result(controller.user_result_pt,h2_pt)
-        controller.user_result_pn = self.add_result(controller.user_result_pn,h2_pn)
 
+        controller.user_result_cgp = self.add_result(controller.user_result_cgp,cgp)
+        controller.user_result_cgta = self.add_result(controller.user_result_cgta,cgta)
+        controller.user_result_cgtb = self.add_result(controller.user_result_cgtb,cgtb)
+        controller.user_result_cgu = self.add_result(controller.user_result_cgu,cgu)
+
+        controller.user_result_c2gp = self.add_result(controller.user_result_c2gp,c2gp)
+        controller.user_result_c2gta = self.add_result(controller.user_result_c2gta,c2gta)
+        controller.user_result_c2gtb = self.add_result(controller.user_result_c2gtb,c2gtb)
+        controller.user_result_c2gu = self.add_result(controller.user_result_c2gu,c2gu)
+
+        controller.user_result_prt = self.add_result(controller.user_result_prt,prt)
+        controller.user_result_prn = self.add_result(controller.user_result_prn,prn)
+
+        #update
+        self.load_res_dict(controller)
+        for key in self.res_frame:
+            self.res_frame_combobox(controller,key=key)
+
+        tree.treeview_show(self.FMFC_tree,controller.user_result,100,100,None)   
         self.refresh_tables(controller)
         self.save_to_csv(controller)
 
@@ -3753,82 +3820,93 @@ class Optimization(ttk.Frame):
 
     def drop_result(self,controller,selected):
         controller.user_result = controller.user_result.drop(selected)
-        selected_c,selected_e,selected_pt,selected_pn = self.get_case_result(controller,selected)
-        controller.user_result_c = controller.user_result_c.drop(selected_c)
-        controller.user_result_e = controller.user_result_e.drop(selected_e)
-        controller.user_result_pt = controller.user_result_pt.drop(selected_pt)
-        controller.user_result_pn = controller.user_result_pn.drop(selected_pn)
+
+        controller.user_result_cgp = self.get_case_result(controller.user_result_cgp,selected,ind=2)
+        controller.user_result_cgta = self.get_case_result(controller.user_result_cgta,selected,ind=2)
+        controller.user_result_cgtb = self.get_case_result(controller.user_result_cgtb,selected,ind=2)
+        controller.user_result_cgu = self.get_case_result(controller.user_result_cgu,selected,ind=2)
+        controller.user_result_c2gp = self.get_case_result(controller.user_result_c2gp,selected,ind=2)
+        controller.user_result_c2gta = self.get_case_result(controller.user_result_c2gta,selected,ind=2)
+        controller.user_result_c2gtb = self.get_case_result(controller.user_result_c2gtb,selected,ind=2)
+        controller.user_result_c2gu = self.get_case_result(controller.user_result_c2gu,selected,ind=2)
+
+        controller.user_result_prt = self.get_case_result(controller.user_result_prt,selected,ind=2)
+        controller.user_result_prn = self.get_case_result(controller.user_result_prn,selected,ind=2)
 
     def delete_case(self,controller):
         selected=tree.treeview_current_selection(self.FMFC_tree,ind=2)
         self.drop_result(controller,selected)
+
+        self.load_res_dict(controller)
+        for key in self.res_frame:
+            self.res_frame_combobox(controller,key=key)
+        tree.treeview_show(self.FMFC_tree,controller.user_result,100,100,None)   
         self.refresh_tables(controller)
         self.save_to_csv(controller)
 
-    def get_case_result(self,controller,selected):
-        selected_c = []
-        selected_e = []
-        selected_pt = []
-        selected_pn = []
+    def get_case_result(self,df,selected,ind=1):
+        selected_item = []
         for i in selected:
-            for k in controller.user_result_c.index.tolist():
+            for k in df.index.tolist():
                 if k.startswith(i):
-                    selected_c.append(k)
-            for k in controller.user_result_e.index.tolist():
-                if k.startswith(i):
-                    selected_e.append(k)    
-            for k in controller.user_result_pt.index.tolist():
-                if k.startswith(i):
-                    selected_pt.append(k)
-            for k in controller.user_result_pn.index.tolist():
-                if k.startswith(i):
-                    selected_pn.append(k)
-        return selected_c,selected_e,selected_pt,selected_pn
+                    selected_item.append(k)
+        if ind ==1:
+            return selected_item
+        else:
+            df = df.drop(selected_item)
+            return df
 
     def refresh_tables(self,controller,selected=None):
-        selected_c = None
-        selected_e = None 
-        selected_pt = None
-        selected_pn = None
-        if selected !=None:
-            selected_c,selected_e,selected_pt,selected_pn = self.get_case_result(controller,selected)
-        
-        if selected == None:    # When we select row in FMFC_tree, other tables will be refreshed but not this one.
-            tree.treeview_show(self.FMFC_tree,controller.user_result,100,100,None)    
-        tree.treeview_show(self.FGC_tree,controller.user_result_c,200,100,selected_c)    
-        tree.treeview_show(self.FGE_tree,controller.user_result_e,200,100,selected_e)      
-        tree.treeview_show(self.FGPT_tree,controller.user_result_pt,200,100,selected_pt)    
-        tree.treeview_show(self.FGPN_tree,controller.user_result_pn,200,100,selected_pn)     
+        if len(self.res_frame) ==0:
+            return
+                
+        if selected != None:
+            for key in self.res_frame:
+                selected_item = self.get_case_result(self.res_frame_df[key],selected)
+                tree.treeview_show(self.res_frame_tree[key],self.res_frame_df[key],200,100,selected_item) 
+        else:
+            for key in self.res_frame:
+                tree.treeview_show(self.res_frame_tree[key],self.res_frame_df[key],200,100)
 
     def save_to_csv(self,controller):
         controller.user_result.to_csv(controller.user_dir_optimization+'user_result.csv')  
-        controller.user_result_c.to_csv(controller.user_dir_optimization+'user_result_c.csv')  
-        controller.user_result_e.to_csv(controller.user_dir_optimization+'user_result_e.csv')  
-        controller.user_result_pt.to_csv(controller.user_dir_optimization+'user_result_pt.csv')  
-        controller.user_result_pn.to_csv(controller.user_dir_optimization+'user_result_pn.csv')  
 
-    def h2_curve(self,controller,canvas,tv,data,ylabel):
+        controller.user_result_cgp.to_csv(controller.user_dir_optimization+'user_result_cgp.csv')  
+        controller.user_result_cgta.to_csv(controller.user_dir_optimization+'user_result_cgta.csv')  
+        controller.user_result_cgtb.to_csv(controller.user_dir_optimization+'user_result_cgtb.csv')  
+        controller.user_result_cgu.to_csv(controller.user_dir_optimization+'user_result_cgu.csv')  
+
+        controller.user_result_c2gp.to_csv(controller.user_dir_optimization+'user_result_c2gp.csv')  
+        controller.user_result_c2gta.to_csv(controller.user_dir_optimization+'user_result_c2gta.csv')  
+        controller.user_result_c2gtb.to_csv(controller.user_dir_optimization+'user_result_c2gtb.csv')  
+        controller.user_result_c2gu.to_csv(controller.user_dir_optimization+'user_result_c2gu.csv')  
+
+        controller.user_result_prt.to_csv(controller.user_dir_optimization+'user_result_prt.csv')  
+        controller.user_result_prn.to_csv(controller.user_dir_optimization+'user_result_prn.csv')  
+
+    def h2_curve(self,controller,key):
         try: 
-            self.canvas_attached[canvas].get_tk_widget().pack_forget()
+            self.res_canvas_attached[key].get_tk_widget().pack_forget()
         except AttributeError: 
             pass
         except KeyError:
             pass
 
-        selected = tree.treeview_current_selection(tv,ind=2)
+        selected = tree.treeview_current_selection(self.res_frame_tree[key],ind=2)
         if selected !=[]:
-            sub_data = data.loc[selected]
+            sub_data = self.res_frame_df[key].loc[selected]
         else: 
-            sub_data = data
-
-        fig= gamspy_figure.curve_year([sub_data],xlabel='Year',ylabel=ylabel)
-        self.canvas_attached[canvas]=FigureCanvasTkAgg(fig,canvas)
-        self.canvas_attached[canvas].draw()
-        self.canvas_attached[canvas].get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH,expand=1)    
-        # toolbar=NavigationToolbar2Tk(self.canvas_attached[canvas],canvas)   
+            sub_data = self.res_frame_df[key]
+        title = self.res_frame_box[key].get()
+        ylabel = self.res_frame_box[key].get().split(',')[1]
+        fig= gamspy_figure.curve_year([sub_data],xlabel='Year',ylabel=ylabel,title=[title])
+        self.res_canvas_attached[key]=FigureCanvasTkAgg(fig,self.res_canvas[key])
+        self.res_canvas_attached[key].draw()
+        self.res_canvas_attached[key].get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH,expand=1)    
+        # toolbar=NavigationToolbar2Tk(self.res_canvas_attached[key],canvas)   
         # toolbar.update()
-        self.canvas_attached[canvas]._tkcanvas.pack(side=tk.TOP, fill=tk.BOTH, expand=1)
-        self.canvas_attached[canvas].get_tk_widget().bind('<Button-3>', lambda event:misc.save_fig(event,fig,'Cost.png'))
+        self.res_canvas_attached[key]._tkcanvas.pack(side=tk.TOP, fill=tk.BOTH, expand=1)
+        self.res_canvas_attached[key].get_tk_widget().bind('<Button-3>', lambda event:misc.save_fig(event,fig,'Cost.png'))
 
     def update_pages(self,controller): #update information to other pages
         controller.update_steps_done()

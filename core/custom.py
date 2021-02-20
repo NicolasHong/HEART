@@ -42,7 +42,8 @@ class C_Style(object):
         self.customed_style.configure('SgEC.TLabelframe.Label',font=self.f2,background='white')
         self.customed_style.configure('SgEC.TLabelframe',      font=self.f2,background='white')
         self.customed_style.configure('SgEC.TCombobox',font=self.f3,background='white')
-        self.customed_style.configure('SgEC.TCheckbutton',font=self.f3,background='white')       
+        self.customed_style.configure('SgEC.TCheckbutton',font=self.f3,background='white')   
+        self.customed_style.configure('SgEC2.TCheckbutton',font=self.f5,background='white')       
         self.customed_style.configure('SgEC.Treeview',        font=self.f3, rowheight=25,background='white')        
         self.customed_style.configure('SgEC.Treeview.Heading',font=self.f3, rowheight=25,background='white')       #rowheight does's work   
         # self.customed_style.layout("SgEC.Treeview", [('SgEC.Treeview.treearea', {'sticky': 'nswe'})]) # remove border
