@@ -47,7 +47,7 @@ import transport
 import transport_figure
 import miscellaneous as misc
 import gamspy
-import gamspy_figure 
+import result_figure 
 
 docs_dir = os.path.join(BASE_DIR,'docs\\')
 docs_dir_figure = os.path.join(docs_dir,'figure\\')
@@ -3899,7 +3899,7 @@ class Optimization(ttk.Frame):
             sub_data = self.res_frame_df[key]
         title = self.res_frame_box[key].get()
         ylabel = self.res_frame_box[key].get().split(',')[1]
-        fig= gamspy_figure.curve_year([sub_data],xlabel='Year',ylabel=ylabel,title=[title])
+        fig= result_figure.curve_year([sub_data],xlabel='Year',ylabel=ylabel,title=[title])
         self.res_canvas_attached[key]=FigureCanvasTkAgg(fig,self.res_canvas[key])
         self.res_canvas_attached[key].draw()
         self.res_canvas_attached[key].get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH,expand=1)    
