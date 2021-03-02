@@ -17,7 +17,6 @@ import win32api,win32con
 import re
 import time
 
-from gams import *
 import os,shutil
 import sys
 import zipfile,tarfile,gzip

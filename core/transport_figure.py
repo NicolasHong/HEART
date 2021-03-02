@@ -314,7 +314,7 @@ def sensitivity(data,xlabel=None,ylabel=None,title=None,xlim=None,ylim=None,ylim
     return fig
 c_number = {'Malaysia':0.1,'Indonesia':1.1,'Australia':2.1,'Australia(G)':3.1,'Saudi Arabia':4.1,
 'Singapore':0.1,'Thailand':1.1,'China':2.1,'Japan':3.1}
-country_name = {'Malaysia':'M','Indonesia':'I','Australia':'A','Australia(G)':r'$\alpha$'}
+country_name = {'Malaysia':'M','Indonesia':'I','Australia':r'$\beta$','Australia(G)':r'$\alpha$'}
 def scatter_cost(cost_dict,xlim=None,ylim_b_t=[0.1,0.1],ylim=None,figsize=(5,4),filename=None):
 
     fig, ax = plt.subplots(figsize=figsize)    

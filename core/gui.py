@@ -18,12 +18,13 @@ import pandas as pd
 import math
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg,NavigationToolbar2Tk
-import win32api,win32con
 
+import win32api,win32con
 import re
 import webbrowser
 import datetime
 import time
+from collections import defaultdict
 
 from PIL import Image, ImageTk 
 
@@ -606,7 +607,7 @@ class AppGUI(tk.Tk):
         self.user_locations = self.user_lf.index.tolist() 
         self.user_gcountry = misc.read_csv(self.user_dir_basic + 'user_gcountry.csv',default = self.default_gcountry)
         self.user_countries = list(set(self.user_gcountry.loc[:,'country']))
-        self.user_clocation = {}
+        self.user_clocation = defaultdict(list)
         # self.user_clocation = misc.read_csv(self.user_dir_basic + 'user_clocation.csv',default = self.default_clocation)
         # self.user_locations = self.default_c if self.user_locations == [] else self.user_locations
 
@@ -646,7 +647,8 @@ class AppGUI(tk.Tk):
             df.to_dict('index')
             self.user_dd_ggi_dict = df.to_dict('index')[0]
         else:
-            self.user_dd_ggi_dict = {}
+            self.user_dd_ggi_dict = defaultdict(int)
+
         self.user_delivery = misc.read_csv(self.user_dir_transport + 'user_delivery.csv',default = self.default_delivery) 
         self.user_delivery_i = self.user_delivery.index.tolist()
         if self.user_delivery_i != []:
@@ -654,7 +656,7 @@ class AppGUI(tk.Tk):
             df.to_dict('index')
             self.user_delivery_i_dict = df.to_dict('index')[0]
         else:
-            self.user_delivery_i_dict = {}
+            self.user_delivery_i_dict = defaultdict(int)
 
         self.user_h2t_tedt= misc.read_csv(self.user_dir_transport + 'user_h2t_tedt.csv',default = self.default_h2t_tedt_g)  
         self.user_gtii = self.user_h2t_tedt.index.tolist()
@@ -663,7 +665,7 @@ class AppGUI(tk.Tk):
             df.to_dict('index')
             self.user_gtii_dict = df.to_dict('index')[0]
         else:
-            self.user_gtii_dict = {}
+            self.user_gtii_dict = defaultdict(int)
 
         self.user_h2t_crft= misc.read_csv(self.user_dir_transport + 'user_h2t_crft.csv',default = self.default_h2t_crft)  
         self.user_h2t_eft= misc.read_csv(self.user_dir_transport + 'user_h2t_eft.csv',default = self.default_h2t_eft)  
@@ -675,7 +677,8 @@ class AppGUI(tk.Tk):
             df.to_dict('index')
             self.user_gsi_dict = df.to_dict('index')[0]
         else:
-            self.user_gsi_dict = {}
+            self.user_gsi_dict = defaultdict(int)
+
         self.user_h2s_crfs = misc.read_csv(self.user_dir_transport + 'user_h2s_crfs.csv',default = self.default_h2s_crfs) 
 
         self.user_h2e_tede= misc.read_csv(self.user_dir_transport + 'user_h2e_tede.csv',default = self.default_h2e_tede) 
@@ -685,7 +688,8 @@ class AppGUI(tk.Tk):
             df.to_dict('index')
             self.user_geii_dict = df.to_dict('index')[0]
         else:
-            self.user_geii_dict = {}
+            self.user_geii_dict = defaultdict(int)
+
         self.user_h2e_crfe= misc.read_csv(self.user_dir_transport + 'user_h2e_crfe.csv',default = self.default_h2e_crfe) 
         self.user_h2e_acfe= misc.read_csv(self.user_dir_transport + 'user_h2e_acfe.csv',default = self.default_h2e_acfe) 
 
@@ -1195,12 +1199,7 @@ class Basic_Information(ttk.Frame):
         controller.user_gcountry.to_csv(controller.user_dir_basic+'user_gcountry.csv')
         controller.user_countries = list(set(controller.user_gcountry.loc[:,'country']))
 
-        if country not in controller.user_clocation:
-            controller.user_clocation[country] = [location]
-        else:
-            temp = controller.user_clocation[country]
-            temp.append(location)
-            controller.user_clocation[country] = temp
+        controller.user_clocation[country].append(location)
         
         #update
         self.update_selected_energy(controller)
@@ -1243,11 +1242,14 @@ class Basic_Information(ttk.Frame):
         tree.treeview_show(self.FMGC_tree,controller.user_gcountry,200,200)
         controller.user_gcountry.to_csv(controller.user_dir_basic+'user_gcountry.csv')
         controller.user_countries = list(set(controller.user_gcountry.loc[:,'country']))
-        controller.user_clocation = {}
+        # update clocation
+        controller.user_clocation = defaultdict(list)
         #update
         self.update_selected_energy(controller)
         #update tables
         self.search_default_data(controller)
+        self.save_to_csv(controller)
+        self.refresh_tables(controller)
         self.update_energyp_all(controller)
         #update page
         self.update_user_locations_pages(controller)  
@@ -1259,16 +1261,11 @@ class Basic_Information(ttk.Frame):
             self.refresh_tables(controller,selected=tree.treeview_current_selection(self.FMGC_tree,ind=2))
 
     def update_clocation(self,controller):
-        controller.user_clocation={}
+        controller.user_clocation = defaultdict(list)
         for country in controller.user_countries:
             for location in controller.user_locations:
                 if controller.user_gcountry.loc[location,'country'] == country:
-                    if country not in controller.user_clocation:
-                        controller.user_clocation[country] = [location]
-                    else:
-                        temp = controller.user_clocation[country]
-                        temp.append(location)
-                        controller.user_clocation[country] = temp
+                    controller.user_clocation[country].append(location)
 
     def update_t(self,event,controller):
         old_user_t_s = controller.user_t_s
@@ -1822,15 +1819,15 @@ class H2_Production(ttk.Frame):
         for (_,val) in enumerate(controller.user_production):
             (_,p,e,i) = val.split('_')
             p_e_i = p + '_' + e + '_' + i 
-            if p_e_i not in controller.user_production_pei:
-                controller.user_production_pei.append(p_e_i)
+            controller.user_production_pei.append(p_e_i)
+        controller.user_production_pei = list(set(controller.user_production_pei))
                 
     def update_production_location(self,controller):
         controller.user_production_locations = []
         for (_,val) in enumerate(controller.user_production):
             (g,_,_,_) = val.split('_')
-            if g not in controller.user_production_locations:
-                controller.user_production_locations.append(g)
+            controller.user_production_locations.append(g)
+        controller.user_production_locations = list(set(controller.user_production_locations))   
 
     def refresh_tables(self,controller,selected=None):
         tree.treeview_show(self.FCRFP_tree,controller.user_h2p_crfp,200,100,selected)
@@ -2146,11 +2143,11 @@ class H2_Demand(ttk.Frame):
         self.current_per.loc[row_val,col_val] = float(new_value)
         
     def add_h2_proj_all(self,item,df,controller):
-        if item not in controller.user_h2de_c_all.index:
-            controller.user_h2de_c_all = controller.user_h2de_c_all.append(df,ignore_index=False)
-        else: 
+        try: 
             controller.user_h2de_c_all = controller.user_h2de_c_all.drop(item,axis=0)
-            controller.user_h2de_c_all = controller.user_h2de_c_all.append(df,ignore_index=False) 
+        except KeyError:
+            pass
+        controller.user_h2de_c_all = controller.user_h2de_c_all.append(df,ignore_index=False) 
 
         controller.user_h2de_c_all = misc.round_df(controller.user_h2de_c_all,2)
         controller.user_h2de_c_all.to_csv(controller.user_dir_demand+'user_h2de_c_all.csv')
@@ -3168,14 +3165,13 @@ class H2_Transport(ttk.Frame):
         geii_list = []
         delivery_i_list = []
         dd_list = []
+        
         for i in range(len(hsc_tuple)):
             if i!=0 and i!=len(hsc_tuple)-1 and i%2 != 0 :  # delivery 
                 g_gg_i = hsc_tuple[i-1] + '_' + hsc_tuple[i+1] + '_' + hsc_tuple[i]
                 result.append(g_gg_i)
-                if hsc_tuple[i] not in delivery_i_list:
-                    delivery_i_list.append(hsc_tuple[i])
-                if g_gg_i not in dd_list:
-                    dd_list.append(g_gg_i)
+                delivery_i_list.append(hsc_tuple[i])
+                dd_list.append(g_gg_i)
                 
             elif i!=0 and i!=len(hsc_tuple)-1 and i%2 == 0 and i!=len(hsc_tuple)-2: # terminal process 
                 gii = hsc_tuple[i] + '_' + hsc_tuple[i-1] + '_' + hsc_tuple[i+1] 
@@ -3193,23 +3189,25 @@ class H2_Transport(ttk.Frame):
                     process.remove('None') # remove NaN
                 for m in process:#
                     gtii = g + '_' + m
-                    if gtii not in gtii_list:
-                        gtii_list.append(gtii)
+                    gtii_list.append(gtii)
                 # storage
                 if storage !='None':    
                     gsi = g + '_' + storage
-                    if gsi not in gsi_list:
-                        gsi_list.append(gsi)
+                    gsi_list.append(gsi)
                 # end 
             elif i==len(hsc_tuple)-2: #end 
                 geii = hsc_tuple[i] + '_' + hsc_tuple[i-1] + '_' + hsc_tuple[i+1] 
                 result.append(geii)
-                if geii not in geii_list:
-                    geii_list.append(geii)
+                geii_list.append(geii)
                 
         if ind ==1:
             return result
         else:
+            gtii_list = list(set(gtii_list))
+            gsi_list = list(set(gsi_list))
+            geii_list = list(set(geii_list))
+            delivery_i_list = list(set(delivery_i_list)) 
+            dd_list = list(set(dd_list))    
             return result,gtii_list,gsi_list,geii_list,delivery_i_list,dd_list              
 
     def get_hsc(self,controller):
@@ -3272,30 +3270,22 @@ class H2_Transport(ttk.Frame):
         for gtii in gtii_list:#
             if gtii not in controller.user_gtii:
                 controller.user_gtii.append(gtii)
-                controller.user_gtii_dict[gtii] = 1
-            else:
-                controller.user_gtii_dict[gtii] = controller.user_gtii_dict[gtii] + 1
+            controller.user_gtii_dict[gtii] += 1
         # storage
         for gsi in gsi_list:#   
             if gsi not in controller.user_gsi:
                 controller.user_gsi.append(gsi)
-                controller.user_gsi_dict[gsi] = 1
-            else:
-                controller.user_gsi_dict[gsi] = controller.user_gsi_dict[gsi] + 1
+            controller.user_gsi_dict[gsi] += 1
         # end 
         for geii in geii_list:#   
             if geii not in controller.user_geii:
-                controller.user_geii.append(geii)
-                controller.user_geii_dict[geii] = 1
-            else:
-                controller.user_geii_dict[geii] = controller.user_geii_dict[geii] + 1
+                controller.user_geii.append(geii) 
+            controller.user_geii_dict[geii] += 1
         # delivery
         for delivery_i in delivery_i_list:
             if delivery_i not in controller.user_delivery_i:
                 controller.user_delivery_i.append(delivery_i)
-                controller.user_delivery_i_dict[delivery_i] = 1
-            else:
-                controller.user_delivery_i_dict[delivery_i] = controller.user_delivery_i_dict[delivery_i] + 1
+            controller.user_delivery_i_dict[delivery_i] += 1
         # distance
         for g_gg_i in dd_list:
             g,gg,i = g_gg_i.split('_')
@@ -3307,10 +3297,7 @@ class H2_Transport(ttk.Frame):
             else:
                 controller.user_dd.loc[g_gg,misc.delivery_mode(i)] = self.current_hsc_dtt[g_gg_i]
             g_gg_im = g_gg + '_' + misc.delivery_mode(i)
-            if g_gg_im not in controller.user_dd_ggi_dict:    
-                controller.user_dd_ggi_dict[g_gg_im] = 1 
-            else:
-                controller.user_dd_ggi_dict[g_gg_im] = controller.user_dd_ggi_dict[g_gg_im] + 1 
+            controller.user_dd_ggi_dict[g_gg_im] += 1
         #update
         self.update_terminal_storage_etc(controller)
         #calculate and display
@@ -3373,11 +3360,11 @@ class H2_Transport(ttk.Frame):
         controller.user_geii = []
         controller.user_delivery_i = []
 
-        controller.user_gtii_dict = {} 
-        controller.user_gsi_dict = {} 
-        controller.user_geii_dict = {} 
-        controller.user_delivery_i_dict = {} 
-        controller.user_dd_ggi_dict = {}
+        controller.user_gtii_dict = defaultdict(int) 
+        controller.user_gsi_dict = defaultdict(int) 
+        controller.user_geii_dict = defaultdict(int) 
+        controller.user_delivery_i_dict = defaultdict(int) 
+        controller.user_dd_ggi_dict = defaultdict(int)
         controller.user_dd = controller.user_dd.drop(controller.user_dd.index.tolist(),axis=0)
         
         #update
@@ -3529,28 +3516,20 @@ class H2_Transport(ttk.Frame):
             selected_dd = []
             for i in selected:
                 _,gtii_list,gsi_list,geii_list,delivery_i_list,dd_list = self.break_hsc(controller,controller.user_hsc[i],ind=2)
-                for k in gtii_list:
-                    if k not in selected_gtii:
-                        selected_gtii.append(k)
-                for k in gsi_list:
-                    if k not in selected_gsi:
-                        selected_gsi.append(k)  
-                for k in geii_list:
-                    if k not in selected_geii:
-                        selected_geii.append(k)      
-                for k in delivery_i_list:
-                    if k not in selected_delivery_i:
-                        selected_delivery_i.append(k)
+                
+                selected_gtii.extend(gtii_list)
+                selected_gsi.extend(gsi_list)  
+                selected_geii.extend(geii_list)        
+                selected_delivery_i.extend(delivery_i_list)  
                 for k in dd_list:
                     g,gg,i = k.split('_')
                     g_gg = g + '_' + gg
-                    if g_gg not in selected_dd:
-                        selected_dd.append(g_gg)
-            # selected_gtii = misc.list_index(controller.user_gtii,selected_gtii)
-            # selected_gsi = misc.list_index(controller.user_gsi,selected_gsi)
-            # selected_geii = misc.list_index(controller.user_geii,selected_geii)
-            # selected_delivery_i = misc.list_index(controller.user_delivery_i,selected_delivery_i)
-            # selected_dd =  misc.list_index(controller.user_dd.index.tolist(),selected_dd)
+                    selected_dd.append(g_gg)
+            selected_gtii = list(set(selected_gtii))
+            selected_gsi = list(set(selected_gsi))
+            selected_geii = list(set(selected_geii))
+            selected_delivery_i = list(set(selected_delivery_i))
+            selected_dd = list(set(selected_dd))
         
         tree.treeview_show(self.FTEDT_tree,controller.user_h2t_tedt,250,100,selected_gtii)        
         tree.treeview_show(self.FTEDS_tree,controller.user_h2s_teds,150,100,selected_gsi)
@@ -3640,7 +3619,7 @@ class Optimization(ttk.Frame):
         self.FM_var_TAC = tk.StringVar()
         self.FM_entry_TAC = ttk.Entry(self.frame_main,textvariable=self.FM_var_TAC,font=self.c_style.f3)    
         self.FM_entry_TAC.place(x=120,y=145,anchor="nw",width=80)     
-        self.FM_label_TCO2 = ttk.Label(self.frame_main,text='TCO2, Mt',style='SgEC2.TLabel')    
+        self.FM_label_TCO2 = ttk.Label(self.frame_main,text='TCO2, tonne',style='SgEC2.TLabel')    
         self.FM_label_TCO2.place(x=10,y=185,anchor="nw")         
         self.FM_var_TCO2 = tk.StringVar()
         self.FM_entry_TCO2 = ttk.Entry(self.frame_main,textvariable=self.FM_var_TCO2,font=self.c_style.f3)    
@@ -3739,6 +3718,8 @@ class Optimization(ttk.Frame):
             self.res_frame_delete(controller,key=key)
 
     def res_frame_combobox(self,controller,key):
+        if self.res_frame_box[key].get() =='':
+            return
         self.res_frame_df[key] = self.res_dict[self.res_frame_box[key].get()]
         tree.treeview_show(self.res_frame_tree[key],self.res_frame_df[key],200,100)    
         self.h2_curve(controller,key)

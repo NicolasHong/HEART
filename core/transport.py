@@ -86,7 +86,7 @@ def mass_flow(i_t_d_u,demand,dt,dd,sps,spd,user_data=None):
 # cfdiesel = 0.32 # kg/kWh 0.268 without supply chain 
 # cfhfo = 0.33 # kg/kWh  cfhfo = 0.28 cfmdo = 0.262
 def main_fun(i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gefs,gefd,effps,effpd,h2p,hef,cts,ctd,
-    cfdiesel=0.32,cfhfo=0.33,fpt=0.115,fps=0.0368,user_data=None,rand = None,localcarbon=False):
+    cfdiesel=0.32,cfhfo=0.33,fpt=0.115,fps=0.0368,user_data=None,rand = None,localcarbon=False,CAPEX=False):
     if user_data == None:
         delivery= misc.read_csv(docs_dir_default_transport + 'DefaultDelivery.csv')
         path = misc.read_csv(docs_dir_default_transport + 'DefaultPath.csv')
@@ -133,21 +133,27 @@ def main_fun(i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gefs,g
         ufd1,ufd2=ufd[0],ufd[1]
     else:
         ufd1,ufd2=ufd,ufd
-    et1_c,_,_,_,_ = get_tp_cdata(terminal,et1,x1,lfs,drs,ufs1,eps,rn=rn_et1)
-    ets_c,_,_,_,_ = get_s_cdata(storage,ets,xesa,lfs,drs,ufs2,eps,sps,rn=rn_ets)
-    et2_c,_,_,_,_ = get_tp_cdata(terminal,et2,xesb,lfs,drs,ufs2,eps,rn=rn_et2)
-    et3_c,_,_,_,_ = get_tp_cdata(terminal,et3,x1,lfs,drs,ufs1,eps,rn=rn_et3)
+    et1_c,et1_CAPEX,_,_,_ = get_tp_cdata(terminal,et1,x1,lfs,drs,ufs1,eps,rn=rn_et1)
+    ets_c,ets_CAPEX,_,_,_ = get_s_cdata(storage,ets,xesa,lfs,drs,ufs2,eps,sps,rn=rn_ets)
+    et2_c,et2_CAPEX,_,_,_ = get_tp_cdata(terminal,et2,xesb,lfs,drs,ufs2,eps,rn=rn_et2)
+    et3_c,et3_CAPEX,_,_,_ = get_tp_cdata(terminal,et3,x1,lfs,drs,ufs1,eps,rn=rn_et3)
     t_c = get_t_cdata(delivery,i_t,dt,fps,eps,ufs2,rn=rn_t)
-    it1_c,_,_,_,_ = get_tp_cdata(terminal,it1,x3,lfd,drd,ufd1,epd,rn=rn_it1)
-    its_c,_,_,_,_ = get_s_cdata(storage,its,xisa,lfd,drd,ufd2,epd,spd,rn=rn_its)
-    it2_c,_,_,_,_ = get_tp_cdata(terminal,it2,xisb,lfd,drd,ufd2,epd,rn=rn_it2)
-    it3_c,_,_,_,_ = get_tp_cdata(terminal,it3,x3,lfd,drd,ufd1,epd,rn=rn_it3)
+    it1_c,it1_CAPEX,_,_,_ = get_tp_cdata(terminal,it1,x3,lfd,drd,ufd1,epd,rn=rn_it1)
+    its_c,its_CAPEX,_,_,_ = get_s_cdata(storage,its,xisa,lfd,drd,ufd2,epd,spd,rn=rn_its)
+    it2_c,it2_CAPEX,_,_,_ = get_tp_cdata(terminal,it2,xisb,lfd,drd,ufd2,epd,rn=rn_it2)
+    it3_c,it3_CAPEX,_,_,_ = get_tp_cdata(terminal,it3,x3,lfd,drd,ufd1,epd,rn=rn_it3)
     d_c = get_d_cdata(delivery,i_d,dd,fpt,ufd2,rn=rn_d)
     u_c = get_u_cdata(end,i_u,i_d,lfd,epd,rn=rn_u)
-
+    
+    Total_CAPEX_1 = et1_CAPEX + ets_CAPEX + et2_CAPEX + et3_CAPEX 
+    Total_CAPEX_2 = it1_CAPEX + its_CAPEX + it2_CAPEX + it3_CAPEX
+    # print(et1_CAPEX,ets_CAPEX,et2_CAPEX,et3_CAPEX,it1_CAPEX,its_CAPEX,it2_CAPEX,it3_CAPEX)
     cost,b_cost_1,b_cost_2 = get_cost(i_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gefs,gefd,effps,effpd,h2p,hef,cts,ctd,fpt,fps,cfdiesel,cfhfo,
     et1_c,ets_c,et2_c,et3_c,t_c,it1_c,its_c,it2_c,it3_c,d_c,u_c,carbon_s,carbon_t,carbon_d,
-    x1,xesa,xesb,x2,x3,xisa,xisb,x4,x5,et1_p,ets_p,et2_p,et3_p,t_fc,it1_p,its_p,it2_p,it3_p,d_fc,u_p)
+    x1,xesa,xesb,x2,x3,xisa,xisb,x4,x5,et1_p,ets_p,et2_p,et3_p,t_fc,t_pc,it1_p,its_p,it2_p,it3_p,d_fc,u_p)
+    
+    if CAPEX == True:
+        return cost,[Total_CAPEX_1,Total_CAPEX_2],[et1_CAPEX,ets_CAPEX,et2_CAPEX,et3_CAPEX,it1_CAPEX,its_CAPEX,it2_CAPEX,it3_CAPEX]
     if localcarbon ==False:
         return eff,carbon,cost,b_cost_1,b_cost_2
     if localcarbon ==True:
@@ -316,8 +322,8 @@ def h2_d_f(it1,its,it2,it3,i_d,i_u,demand,spd,dd,user_data):
     else:
         it3_loss = get_tp_loss(terminal,it3)
         x3 = x4/(1-it3_loss)
-        xisa=0
-        xisb=0
+        xisa=x3
+        xisb=x3
     return x3,xisa,xisb,x4,x5
 
 def h2_s_f(et1,ets,et2,et3,i_t,x3,sps,dt,user_data):
@@ -334,8 +340,8 @@ def h2_s_f(et1,ets,et2,et3,i_t,x3,sps,dt,user_data):
     else:
         et3_loss = get_tp_loss(terminal,et3)
         x1 = x2/(1-et3_loss)
-        xesa=0
-        xesb=0
+        xesa=x1
+        xesb=x1
 
     return x1,xesa,xesb,x2
 
@@ -364,10 +370,10 @@ x1,xesa,xesb,x2,x3,xisa,xisb,x4,x5,et1_p,ets_p,et2_p,et3_p,t_fc,t_pc,it1_p,its_p
 
 def get_cost(i_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gefs,gefd,effps,effpd,h2p,hef,cts,ctd,fpt,fps,cfdiesel,cfhfo,
 et1_c,ets_c,et2_c,et3_c,t_c,it1_c,its_c,it2_c,it3_c,d_c,u_c,carbon_s,carbon_t,carbon_d,
-x1,xesa,xesb,x2,x3,xisa,xisb,x4,x5,et1_p,ets_p,et2_p,et3_p,t_fc,it1_p,its_p,it2_p,it3_p,d_fc,u_p):   
+x1,xesa,xesb,x2,x3,xisa,xisb,x4,x5,et1_p,ets_p,et2_p,et3_p,t_fc,t_pc,it1_p,its_p,it2_p,it3_p,d_fc,u_p):   
 
     cost = (x1*h2p+x1*hef*cts   + x1*et1_c+x1*et1_p*gefs*cts   +xesa*ets_c+xesa*ets_p*gefs*cts +xesb*et2_c+xesb*et2_p*gefs*cts + x1*et3_c+x1*et3_p*gefs*cts\
-        +x2*t_c+x2*t_fc*dt/1000*2*cfhfo*(cts+ctd)/2\
+        +x2*t_c+(x2*t_fc*dt/1000*2*cfhfo+x2*t_pc*gefs)*(cts+ctd)/2\
         +x3*it1_c+x3*it1_p*gefd*ctd   +xisa*its_c+xisa*its_p*gefd*ctd   +xisb*it2_c+xisb*it2_p*gefd*ctd    +x3*it3_c+x3*it3_p*gefd*ctd\
         +x4*d_c+x4*d_fc*dd/1000*2*cfdiesel*ctd   +x5*u_c+x5*u_p*gefd*ctd)/demand 
     
@@ -375,27 +381,29 @@ x1,xesa,xesb,x2,x3,xisa,xisb,x4,x5,et1_p,ets_p,et2_p,et3_p,t_fc,it1_p,its_p,it2_
     # b_cost_2 = [x1*h2p/demand,x1*et1_c/demand,xesa*ets_c/demand,xesb*et2_c/demand,x2*t_c/demand,x3*it1_c/demand,xisa*its_c/demand,xisb*it2_c/demand,x4*d_c/demand,x5*u_c/demand]  
     
     cost_x1 = (x1*h2p+x1*hef*cts)/x1 
-    # cost_xesa = (x1*h2p+x1*hef*cts   + x1*et1_c+x1*et1_p*gefs*cts)/xesa
-    # cost_xesb = (x1*h2p+x1*hef*cts   + x1*et1_c+x1*et1_p*gefs*cts   +xesa*ets_c+xesa*ets_p*gefs*cts)/xesb 
-    cost_x2 =   (x1*h2p+x1*hef*cts   + x1*et1_c+x1*et1_p*gefs*cts   +xesa*ets_c+xesa*ets_p*gefs*cts +xesb*et2_c+xesb*et2_p*gefs*cts  +x1*et3_c+x1*et3_p*gefs*cts)/x2  - cost_x1
+    cost_xesa = (x1*h2p+x1*hef*cts   + x1*et1_c+x1*et1_p*gefs*cts)/xesa
+    cost_xesb = (x1*h2p+x1*hef*cts   + x1*et1_c+x1*et1_p*gefs*cts   +xesa*ets_c+xesa*ets_p*gefs*cts)/xesb
+    cost_x2 =   (x1*h2p+x1*hef*cts   + x1*et1_c+x1*et1_p*gefs*cts   +xesa*ets_c+xesa*ets_p*gefs*cts +xesb*et2_c+xesb*et2_p*gefs*cts  +x1*et3_c+x1*et3_p*gefs*cts)/x2  
+    # print(':::',(x1*h2p+x1*hef*cts   + x1*et1_c+x1*et1_p*gefs*cts)/x1-cost_x1)
     # print(':::',(x1*h2p+x1*hef*cts   + x1*et1_c+x1*et1_p*gefs*cts   +xesa*ets_c+xesa*ets_p*gefs*cts +xesb*et2_c+xesb*et2_p*gefs*cts  +x1*et3_c+x1*et3_p*gefs*cts)/x1-cost_x1)
     # print(x1,x2)
-    cost_x3 =   (x1*h2p+x1*hef*cts   + x1*et1_c+x1*et1_p*gefs*cts   +xesa*ets_c+xesa*ets_p*gefs*cts +xesb*et2_c+xesb*et2_p*gefs*cts  +x1*et3_c+x1*et3_p*gefs*cts  +x2*t_c+x2*t_fc*dt/1000*2*cfhfo*(cts+ctd)/2)/x3  - cost_x2 -cost_x1
-    # cost_xisa = (x1*h2p+x1*hef*cts   + x1*et1_c+x1*et1_p*gefs*cts   +xesa*ets_c+xesa*ets_p*gefs*cts +xesb*et2_c+xesb*et2_p*gefs*cts\
-        # +x2*t_c+x2*t_fc*dt/1000*2*cfhfo*(cts+ctd)/2   +x3*it1_c+x3*it1_p*gefd*ctd )/xisa 
-    # cost_xisb = (x1*h2p+x1*hef*cts   + x1*et1_c+x1*et1_p*gefs*cts   +xesa*ets_c+xesa*ets_p*gefs*cts +xesb*et2_c+xesb*et2_p*gefs*cts\
-        # +x2*t_c+x2*t_fc*dt/1000*2*cfhfo*(cts+ctd)/2   +x3*it1_c+x3*it1_p*gefd*ctd  +xisa*its_c+xisa*its_p*gefd*ctd)/xisb 
+    cost_x3 =   (x1*h2p+x1*hef*cts   + x1*et1_c+x1*et1_p*gefs*cts   +xesa*ets_c+xesa*ets_p*gefs*cts +xesb*et2_c+xesb*et2_p*gefs*cts  +x1*et3_c+x1*et3_p*gefs*cts  +x2*t_c+(x2*t_fc*dt/1000*2*cfhfo+x2*t_pc*gefs)*(cts+ctd)/2)/x3 
+    cost_xisa = (x1*h2p+x1*hef*cts   + x1*et1_c+x1*et1_p*gefs*cts   +xesa*ets_c+xesa*ets_p*gefs*cts +xesb*et2_c+xesb*et2_p*gefs*cts  +x1*et3_c+x1*et3_p*gefs*cts\
+        +x2*t_c+(x2*t_fc*dt/1000*2*cfhfo+x2*t_pc*gefs)*(cts+ctd)/2   +x3*it1_c+x3*it1_p*gefd*ctd )/xisa 
+    cost_xisb = (x1*h2p+x1*hef*cts   + x1*et1_c+x1*et1_p*gefs*cts   +xesa*ets_c+xesa*ets_p*gefs*cts +xesb*et2_c+xesb*et2_p*gefs*cts  +x1*et3_c+x1*et3_p*gefs*cts\
+        +x2*t_c+(x2*t_fc*dt/1000*2*cfhfo+x2*t_pc*gefs)*(cts+ctd)/2   +x3*it1_c+x3*it1_p*gefd*ctd  +xisa*its_c+xisa*its_p*gefd*ctd)/xisb 
     cost_x4 =   (x1*h2p+x1*hef*cts   + x1*et1_c+x1*et1_p*gefs*cts   +xesa*ets_c+xesa*ets_p*gefs*cts +xesb*et2_c+xesb*et2_p*gefs*cts  +x1*et3_c+x1*et3_p*gefs*cts\
-        +x2*t_c+x2*t_fc*dt/1000*2*cfhfo*(cts+ctd)/2   +x3*it1_c+x3*it1_p*gefd*ctd  +xisa*its_c+xisa*its_p*gefd*ctd +xisb*it2_c+xisb*it2_p*gefd*ctd  +x3*it3_c+x3*it3_p*gefd*ctd)/x4 -cost_x3 -cost_x2 -cost_x1
+        +x2*t_c+(x2*t_fc*dt/1000*2*cfhfo+x2*t_pc*gefs)*(cts+ctd)/2   +x3*it1_c+x3*it1_p*gefd*ctd  +xisa*its_c+xisa*its_p*gefd*ctd +xisb*it2_c+xisb*it2_p*gefd*ctd  +x3*it3_c+x3*it3_p*gefd*ctd)/x4 
     cost_x5 =   (x1*h2p+x1*hef*cts   + x1*et1_c+x1*et1_p*gefs*cts   +xesa*ets_c+xesa*ets_p*gefs*cts +xesb*et2_c+xesb*et2_p*gefs*cts  +x1*et3_c+x1*et3_p*gefs*cts\
-        +x2*t_c+x2*t_fc*dt/1000*2*cfhfo*(cts+ctd)/2   +x3*it1_c+x3*it1_p*gefd*ctd  +xisa*its_c+xisa*its_p*gefd*ctd +xisb*it2_c+xisb*it2_p*gefd*ctd  +x3*it3_c+x3*it3_p*gefd*ctd+x4*d_c+x4*d_fc*dd/1000*2*cfdiesel*ctd)/x5  -cost_x4 -cost_x3 -cost_x2 -cost_x1
-    cost_x6 = cost - cost_x5 - cost_x4 -cost_x3 -cost_x2 -cost_x1
+        +x2*t_c+(x2*t_fc*dt/1000*2*cfhfo+x2*t_pc*gefs)*(cts+ctd)/2   +x3*it1_c+x3*it1_p*gefd*ctd  +xisa*its_c+xisa*its_p*gefd*ctd +xisb*it2_c+xisb*it2_p*gefd*ctd  +x3*it3_c+x3*it3_p*gefd*ctd+x4*d_c+x4*d_fc*dd/1000*2*cfdiesel*ctd)/x5
+    cost_x6 = cost
 
-    b_cost_1 = [cost_x1,cost_x2,cost_x3,cost_x4,cost_x5,cost_x6]
-    b_cost_2 = [0,0,0,0,0,0]
+    b_cost_1 = [cost_x1,cost_x2-cost_x1,cost_x3-cost_x2,cost_x4-cost_x3,cost_x5-cost_x4,cost_x6-cost_x5]
+    b_cost_2 = [cost_x1,cost_xesa-cost_x1,cost_xesb-cost_xesa,cost_x2-cost_xesb,cost_x3-cost_x2,cost_xisa-cost_x3,cost_xisb-cost_xisa,cost_x4-cost_xisb,cost_x5-cost_x4,cost_x6-cost_x5]
     if i_u == 'LNH3':
         cost = cost/29.66*33.3
-        b_cost_1 = [cost_x1/29.66*33.3,cost_x2/29.66*33.3,cost_x3/29.66*33.3,cost_x4/29.66*33.3,cost_x5/29.66*33.3,cost_x6/29.66*33.3]
+        b_cost_1 = [kk/29.66*33.3 for kk in b_cost_1]
+        b_cost_2 = [kk/29.66*33.3 for kk in b_cost_2]
 
     return cost,b_cost_1,b_cost_2   
 
@@ -471,7 +479,6 @@ def hsc_metrics(i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gef
         penalty = ((33.3-29.66)/33.3*e_out + penalty_e*e_out + penalty_dist*dist_out + penalty_it*it_out + penalty_tran*tran_out + penalty_et*et_out)/(e_out*29.66/33.3)*100
         eff = eff * 29.66/33.3
 
-    
     cost_p = h2p 
     ef_p = hef
     _,_,[ef_et],[cost_et,_] = terminal_metrics(ted_terminal=terminal,ted_t_storage=storage,terminal_path=terminal_path,
