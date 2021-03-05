@@ -8,7 +8,7 @@ from __future__ import print_function   # With this, we can fuction in other ver
 
 import tkinter as tk
 import tkinter.font as tkFont
-from tkinter import ttk
+from tkinter import Widget, ttk
 from tkinter import messagebox
 from tkinter import scrolledtext
 
@@ -71,20 +71,50 @@ class AppGUI(tk.Tk):
         """   
 
         tk.Tk.__init__(self, *args, **kwargs)
-        # w, h = tk.Tk.maxsize(self)
-        # tk.Tk.geometry(self,"{}x{}".format(w, h))
-        tk.Tk.geometry(self,"1280x800+100+0") #1920x1080
-        tk.Tk.title(self,'HEART')   #u'H\u2082ERO'
-        tk.Tk.config(self,bg='white')
-        tk.Tk.resizable(self,width=False, height=False)  
-        self.protocol('WM_DELETE_WINDOW', self.exit) #
 
+        self.w, self.h = self.winfo_screenwidth(),self.winfo_screenheight() # self.w, self.h = tk.Tk.maxsize(self)
+        self.geometry("{}x{}".format(self.w,self.h))# self.geometry("1280x800+100+0") #1920x1080
+        self.update()
+        self.title('HEART')   #u'H\u2082ERO'
+        self.config(bg='white')
+        # self.resizable(width=False, height=False)  
+        self.protocol('WM_DELETE_WINDOW', self.exit) #
+        self.state('zoomed')
         self.user_id, self.id_type = args   
         self.user_dir = os.path.join(docs_dir_user,self.user_id + '\\')        
         self.user_dir_basic, self.user_dir_production, self.user_dir_demand, self.user_dir_transport, self.user_dir_optimization,self.user_dir_tool = misc.create_dir(self.user_dir)
+        self.initialization()  
+        self.update_idletasks() 
+        self.update()   
+        self.bind("<Configure>",lambda event:self.resize(event))
+        self.bind_all("<MouseWheel>", lambda event:self.on_mousewheel(event))
         
-        self.initialization()      
-        
+    def resize(self,event):
+        if event.widget != self:
+            return
+        if (self.w == self.winfo_width() and self.h == self.winfo_height()) or self.winfo_width() ==1 or self.winfo_height()==1:
+            return
+        self.w=self.winfo_width()
+        self.h=self.winfo_height()
+        self.tabControl.place(x=0,y=40,anchor="nw",width=self.w,height=self.h-40)#width=min(self.w,1280),height=min(self.h-40,760)
+        for p in self.tabs:
+            self.tabs[p].scrollable_frame.refresh_canvas(self.w,self.h-40-10)
+            self.update()
+
+    def on_mousewheel(self,event):
+        parent = event.widget.nametowidget(event.widget.winfo_parent())
+        try:
+            event.widget.yview_scroll(-1*int(event.delta/120), "units")
+        except AttributeError:
+            try:
+                parent.yview_scroll(-1*int(event.delta/120), "units")
+            except AttributeError:
+                parent_parent = parent.nametowidget(parent.winfo_parent())
+                try:
+                    parent_parent.yview_scroll(-1*int(event.delta/120), "units")
+                except AttributeError:
+                    pass
+
     def initialization(self):
         """
         Initialization
@@ -170,10 +200,10 @@ class AppGUI(tk.Tk):
         # help menu
         self.helpmenu = tk.Menu(self.menubar, tearoff=0,font=self.c_style.f3)
         self.menubar.add_cascade(label='Help', menu=self.helpmenu) 
-        self.helpmenu.add_command(label='H2SC Structure',command = lambda :self.help(1))
-        self.helpmenu.add_command(label='Tool Framework',command = lambda :self.help(2))        
-        self.helpmenu.add_command(label='Tutorial',command = lambda :self.help(3))
-        self.helpmenu.add_command(label='Abbreviations',command = lambda :self.help(4)) 
+        self.helpmenu.add_command(label='H2SC Structure',command = lambda :self.help('H2SC_Structure'))
+        self.helpmenu.add_command(label='Tool Framework',command = lambda :self.help('Tool_Framework'))        
+        self.helpmenu.add_command(label='Tutorial',command = lambda :self.help('Tutorial'))
+        self.helpmenu.add_command(label='Abbreviations',command = lambda :self.help('Abbreviations')) 
         # about menu
         self.aboutmenu = tk.Menu(self.menubar, tearoff=0,font=self.c_style.f3)
         self.menubar.add_cascade(label='About', menu=self.aboutmenu) 
@@ -217,7 +247,8 @@ class AppGUI(tk.Tk):
     def create_tab_control(self):                
         self.tabControl = ttk.Notebook(self,style='SgEC1.TNotebook')     # Create Tab Control 
         self.tabs = {}
-        self.tabControl.place(x=0,y=40,anchor="nw",width=1280,height=760)
+        self.tabControl.place(x=0,y=40,anchor="nw",width=self.winfo_width(),height=self.winfo_height()-40)
+        self.update()
         # self.tabControl.place(x=0,y=40,anchor="nw",relwidth=1,relheight=1)
 
     @misc.logit
@@ -463,7 +494,7 @@ class AppGUI(tk.Tk):
 
         self.tool_root.mainloop()
 
-    def help(self,tab,event=None): 
+    def help(self,tab): 
         """
         Create a toplevel of Help Interface and select pages
         """
@@ -476,14 +507,7 @@ class AppGUI(tk.Tk):
         except AttributeError:
             self.help_root = gui_help.AppGUI_help(self)  
                   
-        if tab == 1:
-            self.help_root.tabControl.select(self.help_root.tab1)
-        elif tab == 2:
-            self.help_root.tabControl.select(self.help_root.tab2)
-        elif tab == 3:
-            self.help_root.tabControl.select(self.help_root.tab3)
-        else:
-            self.help_root.tabControl.select(self.help_root.tab4)
+        self.help_root.tabControl.select(self.help_root.tabs[tab])
         
         self.help_root.mainloop()
     
@@ -731,23 +755,27 @@ class Welcome(ttk.Frame):
         self.c_style = custom.C_Style()
         self.c_style.ttk_style()
         ttk.Frame.__init__(self,parent,style='SgEC.TFrame')
-                      
-        self.lable1 = ttk.Label(self,text='H2SC Structure...',style='SgEC1.TLabel')    
+        
+        width = 1280 if parent.winfo_width() <=1280 else parent.winfo_width()
+        self.scrollable_frame = misc.ScrollableFrame(self,width, parent.winfo_width(), parent.winfo_height()-10, parent.winfo_height()-10)
+        self.update()
+
+        self.lable1 = ttk.Label(self.scrollable_frame,text='H2SC Structure...',style='SgEC1.TLabel')    
         self.lable1.place(x=320,y=40,anchor="n")     
         # self.lable1.place(relx=320/1280,y=40,anchor="n")       
         self.structure_file = tk.PhotoImage(file=docs_dir_figure + 'Structure2.png') 
-        self.structure = ttk.Label(self,image=self.structure_file)  #, bd=0height=40,width=280,bg='white',
+        self.structure = ttk.Label(self.scrollable_frame,image=self.structure_file)  #, bd=0height=40,width=280,bg='white',
         self.structure.place(x=320,y=80,anchor="n")
-        self.lable2 = ttk.Label(self,text='About HEART...',style='SgEC1.TLabel')    # + u'H\u2082ERO...'
+        self.lable2 = ttk.Label(self.scrollable_frame,text='About HEART...',style='SgEC1.TLabel')    # + u'H\u2082ERO...'
         self.lable2.place(x=960,y=40,anchor="n")    
         self.framework_file = tk.PhotoImage(file=docs_dir_figure + 'Framework2.png') 
-        self.framework = ttk.Label(self,image=self.framework_file)  #, bd=0height=40,width=280,bg='white',
+        self.framework = ttk.Label(self.scrollable_frame,image=self.framework_file)  #, bd=0height=40,width=280,bg='white',
         self.framework.place(x=960,y=80,anchor="n")
 
-        self.structure.bind('<Button-1>',lambda event:controller.help(1,event))
-        self.framework.bind('<Button-1>',lambda event:controller.help(2,event))
+        self.structure.bind('<Button-1>',lambda event:controller.help('H2SC_Structure'))
+        self.framework.bind('<Button-1>',lambda event:controller.help('Tool_Framework'))
 
-        self.lable3 = ttk.Label(self,text="What's New?",style='SgEC1.TLabel')    
+        self.lable3 = ttk.Label(self.scrollable_frame,text="What's New?",style='SgEC1.TLabel')    
         self.lable3.place(x=320,y=450,anchor="n")    
 
         whatsnew='The major updates in this version:' + '\n' + \
@@ -756,29 +784,29 @@ class Welcome(ttk.Frame):
             'Bug fixes to make HEART more reliable' + '\n' + \
             '  ' + '\n'+ '\n'+ \
             '  '
-        self.news = scrolledtext.ScrolledText(self,font=self.c_style.f3)    
+        self.news = scrolledtext.ScrolledText(self.scrollable_frame,font=self.c_style.f3)    
         self.news.place(x=120,y=500,anchor="nw",height=200,width=400)  
         self.news.insert('end',whatsnew)
         self.news["state"] = 'disable'
 
-        self.lable4 = ttk.Label(self,text='Getting Started...',style='SgEC1.TLabel')    
+        self.lable4 = ttk.Label(self.scrollable_frame,text='Getting Started...',style='SgEC1.TLabel')    
         self.lable4.place(x=960,y=450,anchor="n")    
 
-        self.button1 = ttk.Button(self,text='H2 Production Cost',style='SgEC4.TButton',command= lambda: controller.new_project('H2_Production'))    
+        self.button1 = ttk.Button(self.scrollable_frame,text='H2 Production Cost',style='SgEC4.TButton',command= lambda: controller.new_project('H2_Production'))    
         self.button1.place(x=750,y=500,anchor="nw",width=200)   
-        self.button2 = ttk.Button(self,text='H2 Demand Projection',style='SgEC4.TButton',command=lambda:controller.new_project('H2_Demand'))    
+        self.button2 = ttk.Button(self.scrollable_frame,text='H2 Demand Projection',style='SgEC4.TButton',command=lambda:controller.new_project('H2_Demand'))    
         self.button2.place(x=980,y=500,anchor="nw",width=200)   
-        self.button3 = ttk.Button(self,text='H2 Transport Cost',style='SgEC4.TButton',command=lambda:controller.new_project('H2_Transport'))    
+        self.button3 = ttk.Button(self.scrollable_frame,text='H2 Transport Cost',style='SgEC4.TButton',command=lambda:controller.new_project('H2_Transport'))    
         self.button3.place(x=750,y=550,anchor="nw",width=200)   
-        self.button4 = ttk.Button(self,text='Optimization',style='SgEC4.TButton',command=lambda:controller.new_project('Optimization'))    
+        self.button4 = ttk.Button(self.scrollable_frame,text='Optimization',style='SgEC4.TButton',command=lambda:controller.new_project('Optimization'))    
         self.button4.place(x=980,y=550,anchor="nw",width=200)   
-        self.button5 = ttk.Button(self,text='Turn to Tutorial',style='SgEC4.TButton',command = lambda:controller.help(3))    
+        self.button5 = ttk.Button(self.scrollable_frame,text='Turn to Tutorial',style='SgEC4.TButton',command = lambda:controller.help('Tutorial'))    
         self.button5.place(x=750,y=600,anchor="nw",width=200)   
-        self.button6 = ttk.Button(self,text='Turn to Abbreviation',style='SgEC4.TButton',command= lambda:controller.help(4))    
+        self.button6 = ttk.Button(self.scrollable_frame,text='Turn to Abbreviation',style='SgEC4.TButton',command= lambda:controller.help('Abbreviations'))    
         self.button6.place(x=980,y=600,anchor="nw",width=200)           
-        self.button7 = ttk.Button(self,text='Documents',style='SgEC4.TButton')    
+        self.button7 = ttk.Button(self.scrollable_frame,text='Documents',style='SgEC4.TButton')    
         self.button7.place(x=750,y=650,anchor="nw",width=200)   
-        self.button8 = ttk.Button(self,text='Support',style='SgEC4.TButton')    
+        self.button8 = ttk.Button(self.scrollable_frame,text='Support',style='SgEC4.TButton')    
         self.button8.place(x=980,y=650,anchor="nw",width=200)          
 
 """
@@ -791,23 +819,10 @@ class Basic_Information(ttk.Frame):
         self.c_style.ttk_style()
         ttk.Frame.__init__(self,parent,style='SgEC.TFrame')
 
-        # #create a scrollable_frame
-        self.canvas = tk.Canvas(self)
-        self.scrollbar = ttk.Scrollbar(self, orient="vertical", command=self.canvas.yview)
-        self.scrollable_frame = ttk.Frame(self.canvas,width=1280,height=3000,style='SgEC.TFrame')
-        self.scrollable_frame.bind(
-            "<Configure>",
-            lambda e: self.canvas.configure(
-                scrollregion=self.canvas.bbox("all")
-            )
-        )
-        self.canvas.create_window((0, 0), window=self.scrollable_frame, anchor="nw")
-        self.canvas.configure(yscrollcommand=self.scrollbar.set)
-        self.canvas.place(x=0,y=0,width=1280,height=750)#
-        self.scrollbar.pack(side="right", fill="y")
+        width = 1280 if parent.winfo_width() <=1280 else parent.winfo_width()
+        self.scrollable_frame = misc.ScrollableFrame(self, width, parent.winfo_width(), 3000, parent.winfo_height()-10)
+        self.update()
 
-        # self.scrollable_frame = misc.ScrollableFrame(self,1280, 3000, 750)
-        
         self.frame_main = ttk.LabelFrame(self.scrollable_frame, text='Main',style='SgEC.TLabelframe')
         self.frame_main.place(x=20,y=10,anchor="nw",width=900, height =200)
 
@@ -1411,9 +1426,10 @@ class H2_Production(ttk.Frame):
         self.c_style = custom.C_Style()
         self.c_style.ttk_style()
         ttk.Frame.__init__(self,parent,style='SgEC.TFrame')
-      
-        self.scrollable_frame = misc.ScrollableFrame(self,1280, 2000, 750)
-
+        
+        width = 1280 if parent.winfo_width() <=1280 else parent.winfo_width()
+        self.scrollable_frame = misc.ScrollableFrame(self, width, parent.winfo_width(), 2000, parent.winfo_height()-10)
+        self.update()
         #main frame
         self.frame_main = ttk.LabelFrame(self.scrollable_frame, text='Main',style='SgEC.TLabelframe')
         self.frame_main.place(x=20,y=10,anchor="nw",width=1220,height=340)
@@ -1468,7 +1484,7 @@ class H2_Production(ttk.Frame):
 
         self.FM_frame_ted = ttk.LabelFrame(self.frame_main, text='Data for current selection',style='SgEC.TLabelframe')
         self.FM_frame_ted.place(x=10,y=70,anchor="nw",width=780, height =230)
-        self.FM_FTEDP_scrollable_frame = misc.ScrollableFrame(self.FM_frame_ted,780, 600, 200)
+        self.FM_FTEDP_scrollable_frame = misc.ScrollableFrame(self.FM_frame_ted,780, 780, 600, 200)
         # self.FM_FTEDP_canvas = tk.Canvas(self.FM_frame_ted)
         # self.FM_FTEDP_scrollbar = ttk.Scrollbar(self.FM_frame_ted, orient="vertical", command=self.FM_FTEDP_canvas.yview)
         # self.FM_FTEDP_scrollable_frame = ttk.Frame(self.FM_FTEDP_canvas,width=780,height=600,style='SgEC.TFrame')#
@@ -1857,7 +1873,8 @@ class H2_Demand(ttk.Frame):
         self.c_style.ttk_style()
         ttk.Frame.__init__(self,parent,style='SgEC.TFrame')
 
-        self.scrollable_frame = misc.ScrollableFrame(self,1280, 2000, 750)
+        width = 1280 if parent.winfo_width() <=1280 else parent.winfo_width()
+        self.scrollable_frame = misc.ScrollableFrame(self, width, parent.winfo_width(), 2000, parent.winfo_height()-10)
 
         self.selected_his_energy = {}
         self.canvas_sector = {}
@@ -1946,7 +1963,7 @@ class H2_Demand(ttk.Frame):
         
         self.frame_demand = ttk.LabelFrame(self.scrollable_frame, text='H2 Demand Projections for Country-Sectors',style='SgEC.TLabelframe')
         self.frame_demand.place(x=20,y=510,anchor="nw",width=600, height =450)
-        self.FD_scrollable_frame = misc.ScrollableFrame(self.frame_demand,600, 4000, 420)      
+        self.FD_scrollable_frame = misc.ScrollableFrame(self.frame_demand,600, 600, 4000, 420)      
         self.FD_frame = ttk.Frame(self.FD_scrollable_frame,style='SgEC.TFrame')
         self.FD_frame.place(x=0,y=0,anchor="nw",width=600, height =4000) 
 
@@ -1968,7 +1985,7 @@ class H2_Demand(ttk.Frame):
 
         self.frame_demand_selected = ttk.LabelFrame(self.scrollable_frame, text='Selected Demand',style='SgEC.TLabelframe')
         self.frame_demand_selected.place(x=640,y=510,anchor="nw",width=600, height =450)
-        self.FDS_scrollable_frame = misc.ScrollableFrame(self.frame_demand_selected,600, 1000, 420)
+        self.FDS_scrollable_frame = misc.ScrollableFrame(self.frame_demand_selected,600, 600, 1000, 420)
         self.FDS_frame = ttk.Frame(self.FDS_scrollable_frame,style='SgEC.TFrame')
         self.FDS_frame.place(x=0,y=0,anchor="nw",width=600, height =1000) 
 
@@ -2258,7 +2275,8 @@ class H2_Transport(ttk.Frame):
         self.c_style.ttk_style()
         ttk.Frame.__init__(self,parent,style='SgEC.TFrame')
 
-        self.scrollable_frame = misc.ScrollableFrame(self,1280, 3500, 750)
+        width = 1280 if parent.winfo_width() <=1280 else parent.winfo_width()
+        self.scrollable_frame = misc.ScrollableFrame(self, width, parent.winfo_width(), 3500, parent.winfo_height()-10)
 
         #frame main   
         self.frame_main = ttk.LabelFrame(self.scrollable_frame, text='Main',style='SgEC.TLabelframe')
@@ -2424,7 +2442,7 @@ class H2_Transport(ttk.Frame):
       
         self.FM_frame_ted = ttk.LabelFrame(self.frame_main, text='Data for current selection',style='SgEC.TLabelframe')
         self.FM_frame_ted.place(x=10,y=310,anchor="nw",width=580, height =250)
-        self.FM_FTED_scrollable_frame = misc.ScrollableFrame(self.FM_frame_ted,580,800,220)
+        self.FM_FTED_scrollable_frame = misc.ScrollableFrame(self.FM_frame_ted,580,580,800,220)
         self.FM_FTED_frame = ttk.Frame(self.FM_FTED_scrollable_frame,style='SgEC.TFrame')
         self.FM_FTED_frame.place(x=0,y=0,anchor="nw",width=580, height = 800) 
 
@@ -3580,7 +3598,8 @@ class Optimization(ttk.Frame):
         self.c_style.ttk_style()
         ttk.Frame.__init__(self,parent,style='SgEC.TFrame')        
 
-        self.scrollable_frame = misc.ScrollableFrame(self,1280, 2100, 750)
+        width = 1280 if parent.winfo_width() <=1280 else parent.winfo_width()
+        self.scrollable_frame = misc.ScrollableFrame(self, width, parent.winfo_width(), 2100, parent.winfo_height()-10)
         
         #frame main
         self.frame_main= ttk.LabelFrame(self.scrollable_frame, text='Main',style='SgEC.TLabelframe')

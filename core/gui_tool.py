@@ -48,23 +48,35 @@ class AppGUI_tool(tk.Tk,tk.Toplevel):
     def __init__(self, controller=None):  
         if __name__ == "__main__":  
             tk.Tk.__init__(self, controller)
-            tk.Tk.geometry(self,"1280x800+0+0") #1920x1080
-            tk.Tk.title(self,'HEART') # u'H\u2082ERO'
-            tk.Tk.config(self,bg='white')
-            tk.Tk.resizable(self,width=False, height=False)  
         else:    
             tk.Toplevel.__init__(self,controller)
-            tk.Toplevel.geometry(self,"1280x800+0+0") #1920x1080
-            tk.Toplevel.title(self,'HEART') #u'H\u2082ERO'
-            tk.Toplevel.config(self,bg='white')
-            tk.Toplevel.resizable(self,width=False, height=False)  
+        self.w, self.h = self.winfo_screenwidth(),self.winfo_screenheight() # self.w, self.h = tk.Tk.maxsize(self)
+        self.geometry("{}x{}".format(self.w,self.h))# self.geometry("1280x800+100+0") #1920x1080
+        self.update()
+        self.title('HEART')   #u'H\u2082ERO'
+        self.config(bg='white')
+        self.state('zoomed')    
 
         self.c_style = custom.C_Style()
         self.c_style.ttk_style()
+
         self.create_title_label()
         self.create_tab_control(controller)
 
         self.protocol('WM_DELETE_WINDOW', lambda controller = controller:self.exit(controller))   
+        self.bind("<Configure>",lambda event:self.resize(event))
+
+    def resize(self,event):
+        if event.widget != self:
+            return
+        if (self.w == self.winfo_width() and self.h == self.winfo_height()) or self.winfo_width() ==1 or self.winfo_height()==1:
+            return
+        self.w=self.winfo_width()
+        self.h=self.winfo_height()
+        self.tabControl.place(x=0,y=40,anchor="nw",width=self.w,height=self.h-40)
+        for p in self.tabs:
+            self.tabs[p].scrollable_frame.refresh_canvas(self.w,self.h-40-10)
+            self.update()
 
     def exit(self,controller):
         if controller ==  None:
@@ -108,17 +120,17 @@ class AppGUI_tool(tk.Tk,tk.Toplevel):
             tab = F(self.tabControl,controller)
             self.tabControl.add(tab, text=F.__name__.replace('_',' '))
             self.tabs[F.__name__]=tab
-        self.tabControl.place(x=0,y=40,anchor="nw",width=1280,height=760)
-
+        self.tabControl.place(x=0,y=40,anchor="nw",width=self.winfo_width(),height=self.winfo_height()-40)
+        
 class Piecewise_Linearization(ttk.Frame):
     def __init__(self, parent, controller):
         self.c_style = custom.C_Style()
         self.c_style.ttk_style()
         ttk.Frame.__init__(self,parent,style='SgEC.TFrame')
+        
+        width = 1280 if parent.winfo_width() <=1280 else parent.winfo_width()
+        self.scrollable_frame = misc.ScrollableFrame(self,width, parent.winfo_width(),1500, parent.winfo_height()-10)
 
-        self.scrollable_frame = misc.ScrollableFrame(self,1280, 750, 750)
-
-    
         self.T1_frame1 = ttk.LabelFrame(self.scrollable_frame, text='Input',style='SgEC.TLabelframe')
         self.T1_frame1.place(x=20,y=10,anchor="nw",width=500, height =700)
 
@@ -411,8 +423,10 @@ class Water_Electrolysis(ttk.Frame):
         self.c_style = custom.C_Style()
         self.c_style.ttk_style()
         ttk.Frame.__init__(self,parent,style='SgEC.TFrame')
-        self.scrollable_frame = misc.ScrollableFrame(self,1280, 2000, 750)
-             
+        
+        width = 1280 if parent.winfo_width() <=1280 else parent.winfo_width()
+        self.scrollable_frame = misc.ScrollableFrame(self,width, parent.winfo_width(),2000, parent.winfo_height()-10)
+  
         self.p = controller.default_we.index.tolist()
         self.columns = controller.default_we.columns.tolist()
         
@@ -632,7 +646,8 @@ class Transport_Sensitivity(ttk.Frame):
         self.c_style.ttk_style()
         ttk.Frame.__init__(self,parent,style='SgEC.TFrame')
         
-        self.scrollable_frame = misc.ScrollableFrame(self,1280, 4000, 750)
+        width = 1280 if parent.winfo_width() <=1280 else parent.winfo_width()
+        self.scrollable_frame = misc.ScrollableFrame(self,width, parent.winfo_width(),4000, parent.winfo_height()-10)
                  
         self.frame1 = ttk.LabelFrame(self.scrollable_frame, text='Input (Default, Lower, Upper)',style='SgEC.TLabelframe')
         self.frame1.place(x=20,y=10,anchor="nw",width=1220, height=700)

@@ -40,29 +40,37 @@ class AppGUI_help(tk.Toplevel,tk.Tk):#
     def __init__(self, controller=None):    
         if __name__ == "__main__":  
             tk.Tk.__init__(self, controller)
-            tk.Tk.geometry(self,"1280x800+0+0") #1920x1080
-            tk.Tk.title(self,'HEART') #u'H\u2082ERO'
-            tk.Tk.config(self,bg='white')
-            tk.Tk.resizable(self,width=False, height=False)  
         else:    
             tk.Toplevel.__init__(self, controller)
-            tk.Toplevel.geometry(self,"1280x800+0+0") #1920x1080
-            tk.Toplevel.title(self,'HEART')#u'H\u2082ERO'
-            tk.Toplevel.config(self,bg='white')
-            tk.Toplevel.resizable(self,width=False, height=False)  
+        
+        self.w, self.h = self.winfo_screenwidth(),self.winfo_screenheight() # self.w, self.h = tk.Tk.maxsize(self)
+        self.geometry("{}x{}".format(self.w,self.h))# self.geometry("1280x800+100+0") #1920x1080
+        self.update()
+        self.title('HEART')   #u'H\u2082ERO'
+        self.config(bg='white')
+        self.state('zoomed')    
 
         self.abbreviation = misc.read_csv(docs_dir_default + 'Abbreviation.csv')    
         self.c_style = custom.C_Style() 
         self.c_style.ttk_style()
 
         self.create_title_label()
-        self.create_tab_control()
-        self.create_tab1()
-        self.create_tab2() 
-        self.create_tab3()
-        self.create_tab4()  
+        self.create_tab_control(controller)
 
         self.protocol('WM_DELETE_WINDOW', lambda controller = controller:self.exit(controller))   
+        self.bind("<Configure>",lambda event:self.resize(event))
+
+    def resize(self,event):
+        if event.widget != self:
+            return
+        if (self.w == self.winfo_width() and self.h == self.winfo_height()) or self.winfo_width() ==1 or self.winfo_height()==1:
+            return
+        self.w=self.winfo_width()
+        self.h=self.winfo_height()
+        self.tabControl.place(x=0,y=40,anchor="nw",width=self.w,height=self.h-40)
+        for p in self.tabs:
+            self.tabs[p].scrollable_frame.refresh_canvas(self.w,self.h-40-10)
+            self.update()
 
     def exit(self,controller):
         if controller ==  None:
@@ -77,23 +85,26 @@ class AppGUI_help(tk.Toplevel,tk.Tk):#
         self.logo = ttk.Label(self,image=self.logo_image_file)  #, bd=0height=40,width=280,bg='white',
         self.logo.place(x=1280,y=20,anchor="e")
         
-    def create_tab_control(self):       
-
+    def create_tab_control(self,controller):       
         self.tabControl = ttk.Notebook(self,style='SgEC1.TNotebook')     # Create Tab Control 
-        self.tab1 = ttk.Frame(self.tabControl,style='SgEC.TFrame')            # Create a tab 
-        self.tabControl.add(self.tab1, text='H2SC Structure')                      # Add the tab 
-        self.tab2 = ttk.Frame(self.tabControl,style='SgEC.TFrame')            # Add a second tab
-        self.tabControl.add(self.tab2, text='Tool Framework')                           # Make tab visible
-        self.tabControl.place(x=0,y=40,anchor="nw",width=1280,height=760)    
-        self.tab3 = ttk.Frame(self.tabControl,style='SgEC.TFrame')            # Create a tab 
-        self.tabControl.add(self.tab3, text='Tutorial')                      # Add the tab 
-        self.tab4 = ttk.Frame(self.tabControl,style='SgEC.TFrame')            # Add a second tab
-        self.tabControl.add(self.tab4, text='Abbreviations')                           # Make tab visible
-        self.tabControl.place(x=0,y=40,anchor="nw",width=1280,height=760)  
+        self.tabs = {}
+        for F in (H2SC_Structure,Tool_Framework,Tutorial,Abbreviations):
+            tab = F(self.tabControl,controller)
+            self.tabControl.add(tab, text=F.__name__.replace('_',' '))
+            self.tabs[F.__name__]=tab
+        self.tabControl.place(x=0,y=40,anchor="nw",width=self.winfo_width(),height=self.winfo_height()-40)  
 
-    def create_tab1(self):
+class H2SC_Structure(ttk.Frame):
+    def __init__(self, parent, controller):
+        self.c_style = custom.C_Style()
+        self.c_style.ttk_style()
+        ttk.Frame.__init__(self,parent,style='SgEC.TFrame')
+
+        width = 1280 if parent.winfo_width() <=1280 else parent.winfo_width()
+        self.scrollable_frame = misc.ScrollableFrame(self,width, parent.winfo_width(),750, parent.winfo_height()-10)
+
         self.structure_file = tk.PhotoImage(file=docs_dir_figure + 'Structure.png') 
-        self.structure = ttk.Label(self.tab1,image=self.structure_file)  #, bd=0height=40,width=280,bg='white',
+        self.structure = ttk.Label(self.scrollable_frame,image=self.structure_file)  #, bd=0height=40,width=280,bg='white',
         self.structure.place(x=10,y=0,anchor="nw")
         h2sc = 'The structure of a typical H2 supply chain is shown in the figure. \
 Four entities are considered, which are H2 production, H2 terminal, H2 utilization, and CO2 reservoir. \
@@ -105,17 +116,33 @@ H2 will be transformed from low-pressure gas to compressed hydrogen (CH2) or liq
 Then, H2 can be directly transported to H2 end-user sectors, such as refueling stations (HRSs) or power plants, or transported to other terminals. \
 The terminal-to-demand transport (distribution) is deployed by pipelines or trucks, while the terminal-to-terminal transport (transmission) can be deployed by ships, pipelines, or trucks. \
 What’s more, all CO2 emissions from the entire supply chain are considered.'
-        self.T1_text1 = scrolledtext.ScrolledText(self.tab1,font=self.c_style.f3)    
+        self.T1_text1 = scrolledtext.ScrolledText(self.scrollable_frame,font=self.c_style.f3)    
         self.T1_text1.place(x=880,y=0,anchor="nw",height=700,width=390)  
         self.T1_text1.insert('end',h2sc)
         self.T1_text1["state"] = 'disable'
 
-    def create_tab2(self):
+class Tool_Framework(ttk.Frame):
+    def __init__(self, parent, controller):
+        self.c_style = custom.C_Style()
+        self.c_style.ttk_style()
+        ttk.Frame.__init__(self,parent,style='SgEC.TFrame')
+
+        width = 1280 if parent.winfo_width() <=1280 else parent.winfo_width()
+        self.scrollable_frame = misc.ScrollableFrame(self,width, parent.winfo_width(),750, parent.winfo_height()-10)
+
         self.framework_file = tk.PhotoImage(file=docs_dir_figure + 'Framework.png') 
-        self.framework = ttk.Label(self.tab2,image=self.framework_file)  #, bd=0height=40,width=280,bg='white',
+        self.framework = ttk.Label(self.scrollable_frame ,image=self.framework_file)  #, bd=0height=40,width=280,bg='white',
         self.framework.place(x=640,y=0,anchor="n")
 
-    def create_tab3(self):
+class Tutorial(ttk.Frame):
+    def __init__(self, parent, controller):
+        self.c_style = custom.C_Style()
+        self.c_style.ttk_style()
+        ttk.Frame.__init__(self,parent,style='SgEC.TFrame')
+
+        width = 1280 if parent.winfo_width() <=1280 else parent.winfo_width()
+        self.scrollable_frame = misc.ScrollableFrame(self,width, parent.winfo_width(),3000, parent.winfo_height()-10)
+
         # tutorial='1.Please wait. We are working 24/7.' + '\n' + \
         #     '2.Test' + '\n'
         # self.text1 = scrolledtext.ScrolledText(self.tab3,font=self.c_style.f3)    
@@ -123,22 +150,9 @@ What’s more, all CO2 emissions from the entire supply chain are considered.'
         # self.text1.insert('end',tutorial)
         # self.text1["state"] = 'disable'
 
-        self.T3_tabControl = ttk.Notebook(self.tab3,style='SgEC3.TNotebook')    
-        self.T3_tab1 = ttk.Frame(self.tabControl,style='SgEC.TFrame') 
-        self.T3_tab2 = ttk.Frame(self.tabControl,style='SgEC.TFrame')
-        self.T3_tab3 = ttk.Frame(self.tabControl,style='SgEC.TFrame')
-        self.T3_tab4 = ttk.Frame(self.tabControl,style='SgEC.TFrame')
-        self.T3_tab5 = ttk.Frame(self.tabControl,style='SgEC.TFrame')
-        self.T3_tabControl.add(self.T3_tab1, text='Basic Information')
-        self.T3_tabControl.add(self.T3_tab2, text='H2 Demand')
-        self.T3_tabControl.add(self.T3_tab3, text='H2 Production')
-        self.T3_tabControl.add(self.T3_tab4, text='H2 Transport')
-        self.T3_tabControl.add(self.T3_tab5, text='Case')
-        self.T3_tabControl.pack(expand=1, fill="both")  
-
         #basic
         self.basic_file = tk.PhotoImage(file=docs_dir_figure + 'FlowchartBasic.png') 
-        self.basic= ttk.Label(self.T3_tab1,image=self.basic_file)  #, bd=0height=40,width=280,bg='white',
+        self.basic= ttk.Label(self.scrollable_frame,image=self.basic_file)  #, bd=0height=40,width=280,bg='white',
         self.basic.place(x=640,y=20,anchor="n")
 
         basic_tutorial='1.Select countries for the following analysis.' + '\n' + \
@@ -147,15 +161,15 @@ What’s more, all CO2 emissions from the entire supply chain are considered.'
             '4.Revise the default data or import user-defined data' + '\n' + \
             '5.Carry out following analysis.' + '\n' + '\n'+ '\n'+ '\n'+ \
             'Reference:' + '\n'
-        self.basic_text = scrolledtext.ScrolledText(self.T3_tab1,font=self.c_style.f3)    
+        self.basic_text = scrolledtext.ScrolledText(self.scrollable_frame,font=self.c_style.f3)    
         self.basic_text.place(x=10,y=380,anchor="nw",height=300,width=1240)  
         self.basic_text.insert('end',basic_tutorial)
         self.basic_text["state"] = 'disable'
 
         #demand
         self.demand_file = tk.PhotoImage(file=docs_dir_figure + 'FlowchartDemand.png') 
-        self.demand = ttk.Label(self.T3_tab2,image=self.demand_file)  #, bd=0height=40,width=280,bg='white',
-        self.demand.place(x=640,y=20,anchor="n")
+        self.demand = ttk.Label(self.scrollable_frame,image=self.demand_file)  #, bd=0height=40,width=280,bg='white',
+        self.demand.place(x=640,y=700,anchor="n")
 
         demand_tutorial='1.Select one country for hydrogen demand projection.' + '\n' + \
             '2.Select sectors, power, industry, transport (road, air, and others), domestic, marine, and others.' + '\n' + \
@@ -164,14 +178,14 @@ What’s more, all CO2 emissions from the entire supply chain are considered.'
             '5.Define H2 penetration curve. dt: period from 0.1K to 0.9K; tm: time to reach 0.5K; K: final penetration percentage.' + '\n'+ \
             '6.Save demand projection for the following analysis.' + '\n' + '\n'+ '\n'+ '\n'+ \
             'Reference: APEC Energy Database https://www.egeda.ewg.apec.org/egeda/database_info/index.html'
-        self.demand_text = scrolledtext.ScrolledText(self.T3_tab2,font=self.c_style.f3)    
-        self.demand_text.place(x=10,y=380,anchor="nw",height=300,width=1240)  
+        self.demand_text = scrolledtext.ScrolledText(self.scrollable_frame,font=self.c_style.f3)    
+        self.demand_text.place(x=10,y=1060,anchor="nw",height=300,width=1240)  
         self.demand_text.insert('end',demand_tutorial)
         self.demand_text["state"] = 'disable'
         #production
         self.production_file = tk.PhotoImage(file=docs_dir_figure + 'FlowchartProduction.png') 
-        self.production = ttk.Label(self.T3_tab3,image=self.production_file)  #, bd=0height=40,width=280,bg='white',
-        self.production.place(x=640,y=20,anchor="n")
+        self.production = ttk.Label(self.scrollable_frame,image=self.production_file)  #, bd=0height=40,width=280,bg='white',
+        self.production.place(x=640,y=1380,anchor="n")
 
         production_tutorial='1.Select countries as "H2 sources".' + '\n' + \
             '2.Select technologies and energy resources.' + '\n' + \
@@ -180,29 +194,37 @@ What’s more, all CO2 emissions from the entire supply chain are considered.'
             '5.Insert Capacity and Year.' + '\n' + \
             '6.Calculate and compare H2 production costs.' + '\n' + '\n'+ '\n'+ '\n'+ \
             'Reference: Our techno-economic analysis (not published yet)'
-        self.production_text = scrolledtext.ScrolledText(self.T3_tab3,font=self.c_style.f3)    
-        self.production_text.place(x=10,y=380,anchor="nw",height=300,width=1240)  
+        self.production_text = scrolledtext.ScrolledText(self.scrollable_frame,font=self.c_style.f3)    
+        self.production_text.place(x=10,y=1740,anchor="nw",height=300,width=1240)  
         self.production_text.insert('end',production_tutorial)
         self.production_text["state"] = 'disable'
         #transport
         self.transport_file = tk.PhotoImage(file=docs_dir_figure + 'FlowchartTransport.png') 
-        self.transport = ttk.Label(self.T3_tab4,image=self.production_file)  #, bd=0height=40,width=280,bg='white',
-        self.transport.place(x=640,y=20,anchor="n")
+        self.transport = ttk.Label(self.scrollable_frame,image=self.production_file)  #, bd=0height=40,width=280,bg='white',
+        self.transport.place(x=640,y=2060,anchor="n")
 
         transport_tutorial='1.Please wait. We are working 24/7.' + '\n' + \
             '2.' +  '\n' + '\n'+ '\n'+ '\n'+ \
             'Reference: Our techno-economic analysis (not published yet)'
-        self.transport_text = scrolledtext.ScrolledText(self.T3_tab4,font=self.c_style.f3)    
-        self.transport_text.place(x=10,y=380,anchor="nw",height=300,width=1240)  
+        self.transport_text = scrolledtext.ScrolledText(self.scrollable_frame,font=self.c_style.f3)    
+        self.transport_text.place(x=10,y=2420,anchor="nw",height=300,width=1240)  
         self.transport_text.insert('end',transport_tutorial)
         self.transport_text["state"] = 'disable'        
 
-    def create_tab4(self):        
-        self.tree=misc.Custom_Tree(self.tab4,style='SgEC.Treeview') #Hide the first column             
+class Abbreviations(ttk.Frame):
+    def __init__(self, parent, controller):
+        self.c_style = custom.C_Style()
+        self.c_style.ttk_style()
+        ttk.Frame.__init__(self,parent,style='SgEC.TFrame')
+
+        width = 1280 if parent.winfo_width() <=1280 else parent.winfo_width()
+        self.scrollable_frame = misc.ScrollableFrame(self,width, parent.winfo_width(),750, parent.winfo_height()-10)
+       
+        self.tree=misc.Custom_Tree(self.scrollable_frame,style='SgEC.Treeview') #Hide the first column             
         self.tree.place(x=20,y=40,anchor="nw",width=1240,height = 650)      
 
         self.abbreviation = misc.read_csv(docs_dir_default + 'Abbreviation.csv')    
-        tree.treeview_show(self.tree,self.abbreviation.reset_index(drop=False),240,1000) 
+        tree.treeview_show(self.tree,self.abbreviation,240,1000) 
 
 if __name__ == "__main__":     
     app=AppGUI_help() 

@@ -592,22 +592,47 @@ class ScrollableFrame(ttk.Frame):
     def __init__(self, parent, *args, **kwargs):
         self.c_style = custom.C_Style()
         self.c_style.ttk_style()
-        w, h_actual, h_display = args
-        canvas = tk.Canvas(parent,bg='white')
-        scrollbar = ttk.Scrollbar(parent, orient="vertical", command=canvas.yview)
-        ttk.Frame.__init__(self,canvas,style='SgEC.TFrame')
-        self.config(width=w,height=h_actual)
+        self.w_actual,self.w_display, self.h_actual, self.h_display = args
+        self.canvas = tk.Canvas(parent,bg='white')
+        self.y_scrollbar = ttk.Scrollbar(parent, orient="vertical", command=self.canvas.yview)
+        self.x_scrollbar = ttk.Scrollbar(parent, orient="horizontal", command=self.canvas.xview)
+        ttk.Frame.__init__(self,self.canvas,style='SgEC.TFrame')
+        self.config(width=self.w_actual,height=self.h_actual)
         self.bind(
             "<Configure>",
-            lambda e: canvas.configure(
-                scrollregion=canvas.bbox("all")
+            lambda e: self.canvas.configure(
+                scrollregion=self.canvas.bbox("all")
             )
         )
-        canvas.create_window((0, 0), window=self, anchor="nw")
-        canvas.configure(yscrollcommand=scrollbar.set)
-        canvas.place(x=0,y=0,width=w,height=h_display)#
-        scrollbar.pack(side="right", fill="y")
+        self.canvas.create_window((0, 0), window=self, anchor="nw")
+        self.canvas.configure(yscrollcommand=self.y_scrollbar.set,xscrollcommand=self.x_scrollbar.set)
+        self.canvas.place(x=0,y=0,width=self.w_display,height=self.h_display)
+        if self.h_display < self.h_actual:
+            self.y_scrollbar.pack(side="right", fill="y")
+        if self.w_display < self.w_actual:
+            self.x_scrollbar.pack(side=tk.BOTTOM,fill=tk.X)
 
+    def refresh_canvas(self,new_w,new_h):
+        """
+        When the size  of root changes, the size of canvas and frames should be changed accordingily. 
+        """
+        self.canvas.place(x=0,y=0,width=new_w,height=new_h)
+        if new_w <1280:
+            self.config(width=1280)
+        if new_h < self.h_actual:
+            self.y_scrollbar.pack(side="right", fill="y")
+        else:
+            try:
+                self.y_scrollbar.pack_forget()
+            except AttributeError:
+                pass
+        if new_w < self.w_actual:
+            self.x_scrollbar.pack(side=tk.BOTTOM,fill=tk.X)
+        else:
+            try:
+                self.x_scrollbar.pack_forget()
+            except AttributeError:
+                pass
 
 class FrameTreeButton(ttk.LabelFrame):
     """
