@@ -24,32 +24,48 @@ sys.path.append(BASE_DIR)
 
 from core import custom
 
-def treeview_current_selection(tv,ind=1):
+def treeview_current_selection(tv,value=False,index=1):
     """
-    Return row_val (ind!=1) or row number (ind==1) of current seletions as list
+    Return row_val (value==True) or row number (value=False) of current seletions as list
     """
     items = tv.selection()
-    if ind == 1:
+    index_list = [0,1,2,3,4,5]
+    
+    if value == False:
         items_list = [int(i) for i in items]
     else:
-        items_list = [tv.set(i,0) for i in items]
-        
+        if index!=1:
+            items_list = [tuple([tv.set(i,j) for j in index_list[0:index]]) for i in items]
+        else:
+            items_list = [tv.set(i,0) for i in items]
     return items_list
 
 
-def treeview_set_value(event,tv,first_col_width,col_width,controller_fun,controller):
+def treeview_set_value(event,tv,first_col_width,col_width,controller_fun,controller,index=1):
     """
     Revise data by binding a Double Click with Tree. 
     Refresh display and Save input.
     Not allowed to revise first column.
     """
+    
+    if isinstance(first_col_width,list):
+        f_l = len(first_col_width)
+        first_col_width = sum(first_col_width)
+    else:
+        f_l = 1
+    col_list = ['#1','#2','#3','#4','#5']
+    index_list = [0,1,2,3,4,5]
+
     item = tv.selection()
     # item_text = tv.item(item, "values") # print(item_text)
     column= tv.identify_column(event.x)
     row = tv.identify_row(event.y) # row = item
-    if column != '#1' and row != '':
+    if column not in col_list[0:f_l] and row != '':
         value = tv.set(row, column)    # find the current value in the selected cell
-        row_val = tv.set(row,0)   #find row name
+        if index !=1:
+            row_val = tuple([tv.set(row,i) for i in index_list[0:index]])  #find row name
+        else:
+            row_val = tv.set(row,0)   #find row name
         col_val = tv["columns"][int(column.strip('#'))-1] #find column name
         # x, y, width, height = tv.bbox(row, column) # find location of selected cell
         rn=(event.y-25)//25
@@ -92,6 +108,7 @@ def treeview_set_value(event,tv,first_col_width,col_width,controller_fun,control
 def treeview_show(tv,data,first_col_width,col_width,selected=None,all=True,sort_col=True):
     """
     Display data in treeview, with specific column widths.
+    first_col_width means index's col width. It can be list
     selected can be val or index
     """
     if isinstance(selected,list):
@@ -106,9 +123,12 @@ def treeview_show(tv,data,first_col_width,col_width,selected=None,all=True,sort_
     tv_column = data.columns.values.tolist()    
     tv_column = [str(x) for x in tv_column]
     tv["columns"]=tv_column            
-      
+
+    if not isinstance(first_col_width,list):
+        first_col_width = [first_col_width]
+    f_l = len(first_col_width)      
     for index,col in enumerate(tv_column):  
-        tv.column(col,width=col_width if index>0 else first_col_width,anchor="center")
+        tv.column(col,width=col_width if index>=f_l else first_col_width[index],anchor="center")
         if sort_col ==True:
             if index ==0:
                 tv.heading(col,text=col) 

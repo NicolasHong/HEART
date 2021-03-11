@@ -102,8 +102,6 @@ def read_set(filename):
                           
     return default_c,default_g,default_p,default_e,default_i,default_t,default_d,default_ng,default_coal,default_biomass,default_lcoe
 
-       
-
 def read_green_gray_blue(filename):
     """
     Read green, gray, blue H2 production technologies and resources.
@@ -140,13 +138,12 @@ def read_green_gray_blue(filename):
     return grayp,bluep,greenp,graye,bluee,greene
 
  
-def read_csv(filename,method=1,default=None): 
+def read_csv(filename,method=1,index=1,default=None): 
     """
     Read data from filename. 
-    method = 1, no extra processing
-    method = 2, combine first two columns
-    method = 3, combine first three columns
-
+    method = 1, do not combine columns
+    method = 2, combine columns
+    
     When file does not exist, return default.
     Default as None because no default data is required when loading default data.
     """
@@ -156,25 +153,19 @@ def read_csv(filename,method=1,default=None):
         return default_blank
     pd_data =pd.read_csv(filename) 
 
-    f_col = pd_data.columns.tolist()[0] 
     if method == 1:
-        pd_data = pd_data.set_index(f_col,drop=True)  
-    elif method ==2:
-        s_col = pd_data.columns.tolist()[1] 
-        f_s = f_col+ '_'+ s_col
-        pd_data.iloc[:,0] = pd_data.iloc[:,0] + '_'+ pd_data.iloc[:,1]
-        pd_data = pd_data.drop(columns= s_col )
-        pd_data = pd_data.rename(columns={f_col:f_s})
-        pd_data = pd_data.set_index(f_s,drop=True)   
-    elif method ==3:
-        s_col = pd_data.columns.tolist()[1] 
-        t_col = pd_data.columns.tolist()[2]
-        f_s_t = f_col+ '_'+ s_col+ '_'+ t_col
-        pd_data.iloc[:,0] = pd_data.iloc[:,0] + '_'+ pd_data.iloc[:,1] + '_'+ pd_data.iloc[:,2]
-        pd_data = pd_data.drop(columns= s_col )
-        pd_data = pd_data.drop(columns= t_col )
-        pd_data = pd_data.rename(columns={f_col:f_s_t})
-        pd_data = pd_data.set_index(f_s_t,drop=True)          
+        pd_data = pd_data.set_index(pd_data.columns.tolist()[0:index],drop=True)  
+    elif method == 2 and index > 1:
+        f_col = pd_data.columns.tolist()[0]
+        for i in range(index-1):
+            pd_data.iloc[:,0] = pd_data.iloc[:,0] + '_'+ pd_data.iloc[:,i+1]
+            col_new = f_col + '_'+ pd_data.columns.tolist()[i+1] 
+        for i in range(index-1):
+            col_d = pd_data.columns.tolist()[i+1]
+            pd_data = pd_data.drop(columns= col_d)
+        pd_data = pd_data.rename(columns={f_col:col_new})
+        pd_data = pd_data.set_index(col_new,drop=True)          
+    
     return pd_data 
 
 def get_lf_ndarray(columns,lf):
@@ -225,7 +216,7 @@ def delivery_mode(form):
     elif form.endswith('T'):
         return 'truck'
 
-def search_default_lf(user_df,index_list,default_df,user_lf,default_val):
+def search_default_lf(user_df,index_list,default_df,user_pr,default_val):
     columns_list = default_df.columns.tolist()
     if user_df.empty != True: #user_df.values != []
         diff = list(set(user_df.index.tolist()).difference(set(index_list)))
@@ -238,7 +229,7 @@ def search_default_lf(user_df,index_list,default_df,user_lf,default_val):
         if len(temp)>2:
             for k in temp[2:]:
                 i_ii = i_ii + '_' + k
-        lf = user_lf.loc[g,'lf'] 
+        lf = user_pr.loc[(g,'LF')][0] 
         lfnp = get_lf_ndarray(columns_list,lf)
         try:
             teda = default_df.loc[i_ii]
@@ -248,6 +239,39 @@ def search_default_lf(user_df,index_list,default_df,user_lf,default_val):
             text =  n + ' is not in "Terminal" data bank. Please provide"'
             messagebox.showinfo('Warning',text)    
     return user_df
+
+def find_default(user_df,index_list,g_country,default_df,columns_list=None,default_val=None,index_name=None):
+    """
+    Serach data for user_df 's index_list from default_df.
+    columns_list is the user_df 's columns. Since user_df may be empty, columns_list has to be provided.
+    default_val is default value, if not found in default_df
+    index_name is user_df 's index name. 
+    """
+    if columns_list == None:
+        columns_list = default_df.columns.tolist()
+    #remove the deleted items from user data 
+    old_index_list = [i[0] for i in user_df.index.tolist()]
+    if user_df.empty != True:
+        diff = list(set(old_index_list).difference(set(index_list)))
+        if diff != []:
+            diff_index = user_df.loc[pd.IndexSlice[diff,:],:].index
+            user_df = user_df.drop(diff_index,axis=0)
+    #find new index
+    new_index = list(set(index_list).difference(set(old_index_list)))
+    if new_index != []:
+        for k in new_index:
+            try:
+                new = default_df.loc[pd.IndexSlice[k,:],columns_list]
+            except KeyError:
+                k_g = g_country.loc[k,'country']
+                try:
+                    new = default_df.loc[pd.IndexSlice[k_g,:],columns_list]
+                    new = new.rename(index={k_g:k})
+                except KeyError:
+                    new = default_df.loc[pd.IndexSlice['Default',:],columns_list]
+                    new = new.rename(index={'Default':k})
+            user_df = user_df.append(new,ignore_index=False)     
+    return user_df  
 
 def search_default(user_df,index_list,default_df,columns_list,default_val,index_name):
     """
@@ -335,6 +359,28 @@ def update_by_columns(user_df,to_add,default_df,default_val):
         fill_val.fillna(default_val)
         user_df = user_df.T.fillna(fill_val.to_dict()).T  # Currently only can fill with dict/Series column by column
     return user_df  
+
+def projection(df,years_s):
+    years = [int(i) for i in years_s]
+    year0 = df.values[:,1]
+    year0.astype(int)
+    year0 = year0.reshape((np.shape(year0)[0],1))
+    base = df.values[:,2]
+    base = base.reshape((np.shape(base)[0],1))
+    value = df.values[:,3]
+    value = value.reshape((np.shape(value)[0],1))
+    percent = df.values[:,4]
+    percent = percent.reshape((np.shape(percent)[0],1))
+
+    result1 = value*(years-year0)  # when percent= 0 reuslt2 = base
+    result2 = base*np.power((1+percent),(years-year0))
+    result = result1 + result2
+    result_df = pd.DataFrame(result, index = df.index, columns = years_s,dtype=float)
+    return result_df
+
+def tuple_list_to_df(l,name_l):
+    df = pd.DataFrame(index=pd.MultiIndex.from_tuples(l, names=name_l))
+    return df
 
 def list_to_df(l,name='indexname'):
     df = pd.DataFrame(columns=[name])
@@ -447,7 +493,7 @@ def read_txt(filename):
     content = f.readline()
     return content
 
-def import_file(initialdir,initialfile,filetypes=[('Excel','*.csv')]):
+def import_file(initialdir,initialfile,filetypes=[('Excel','*.csv')],method=1,index=1):
     """
     import initalfile file from initaldir as df. 
     return True and df, if loaded. 
@@ -455,9 +501,8 @@ def import_file(initialdir,initialfile,filetypes=[('Excel','*.csv')]):
 
     selected = tk.filedialog.askopenfile(title='Please choose a file', initialdir=initialdir, initialfile=initialfile, filetypes=filetypes) 
     if selected != None:
-        df= pd.read_csv(selected)
-        first=df.columns.tolist()[0]
-        df= df.set_index(first,drop=True)
+        df =pd.read_csv(selected)
+        df = df.set_index(df.columns.tolist()[0:index],drop=True) 
         return True,df      
     return False,None 
 
@@ -641,7 +686,7 @@ class FrameTreeButton(ttk.LabelFrame):
     Two callback functions are required. 
     """
 
-    def __init__(self, parent, *args, **kwargs):
+    def __init__(self, parent, *args, x_tree=True,y_tree=True,**kwargs):
         self.c_style = custom.C_Style()
         self.c_style.ttk_style()
 
@@ -650,7 +695,7 @@ class FrameTreeButton(ttk.LabelFrame):
         text = kwargs['text']
         ttk.LabelFrame.__init__(self,parent,style='SgEC.TLabelframe')
         self.config(width = width,height =height,text = text)
-        self.tree= Custom_Tree(self,style='SgEC.Treeview')          
+        self.tree= Custom_Tree(self,style='SgEC.Treeview',x_tree=x_tree,y_tree=y_tree)          
         self.tree.place(x=0,y=0,anchor="nw",width=width,height = height-30)   
         try:
             fun_1_n = kwargs['fun_1_n']   
@@ -667,14 +712,28 @@ class FrameTreeButton(ttk.LabelFrame):
             self.button2.place(x=width-1,y=0,anchor="se",width=50) 
         except KeyError:
             pass
-        try:
-            box_val = kwargs['box_val'] 
-            # box_fun = kwargs['box_fun']
+        try:  # box convering frame title
+            box_val = kwargs['box_val']
             self.box = ttk.Combobox(self,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
             self.box.place(x=0,y=0,anchor="sw",width= width-120,height=26)    
             self.box["values"]= box_val
-            # self.box.bind("<<ComboboxSelected>>",box_fun)    
-        
+        except KeyError:
+            pass
+
+        try:  # box convering first column
+            # box_val_1 = kwargs['box_val_1']
+            box_width_1 = kwargs['box_width_1']
+            self.box_1 = ttk.Combobox(self,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
+            self.box_1.place(x=0,y=0,anchor="nw",width= box_width_1,height=25)    
+            # self.box_1["values"]= box_val_1
+        except KeyError:
+            pass
+        try:  # box convering second column
+            # box_val_2 = kwargs['box_val_2']
+            box_width_2 = kwargs['box_width_2']
+            self.box_2 = ttk.Combobox(self,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
+            self.box_2.place(x=box_width_1,y=0,anchor="nw",width=box_width_2,height=25)    
+            # self.box_2["values"]= box_val_2
         except KeyError:
             pass
 
@@ -683,15 +742,26 @@ class Custom_Tree(ttk.Treeview):
     Custom treeview, which includes x and y scrollbar
     """
 
-    def __init__(self, parent, *args, **kwargs):
+    def __init__(self, parent, *args, x_tree=True,y_tree=True, **kwargs):
         ttk.Treeview.__init__(self,parent,show="headings",style=kwargs['style'])       
         self.tree_bar_y = ttk.Scrollbar(self,orient = 'vertical')
         self.tree_bar_x = ttk.Scrollbar(self,orient = 'horizontal')      
         self.configure(yscrollcommand=self.tree_bar_y.set,xscrollcommand=self.tree_bar_x.set)
-        self.tree_bar_x.config(command=self.xview)      
-        self.tree_bar_x.pack(side=tk.BOTTOM,fill=tk.X)         
-        self.tree_bar_y.config(command=self.yview)      
-        self.tree_bar_y.pack(side=tk.RIGHT,fill=tk.Y)  
+        # try:
+        #     self.x_tree = kwargs['x_tree']
+        # except KeyError:
+        #     self.x_tree = True
+        if x_tree == True:
+            self.tree_bar_x.config(command=self.xview)      
+            self.tree_bar_x.pack(side=tk.BOTTOM,fill=tk.X)   
+        # try:
+        #     self.y_tree = kwargs['y_tree']
+        # except KeyError:
+        #     self.y_tree = True
+
+        if y_tree == True:
+            self.tree_bar_y.config(command=self.yview)      
+            self.tree_bar_y.pack(side=tk.RIGHT,fill=tk.Y)  
 
 def run_time(a_func):
     """

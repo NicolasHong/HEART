@@ -99,7 +99,7 @@ def export_gdx(controller,dir,category=''):
     e_list = []
     i_list = []
     for kk in controller.user_production:
-        _,p,e,i = kk.split('_')
+        _,p,e,i = kk
         p_list.append(p)
         e_list.append(e)
         i_list.append(i)
@@ -132,9 +132,6 @@ def export_gdx(controller,dir,category=''):
     db.export("H2SCDataSet.gdx")
 
     if category == 'Basic':
-        indexlf = db.add_set("indexlf", 1, "index")
-        for item in ['lf','rate']:
-            indexlf.add_record(item)   
         indexdi = db.add_set("indexdi", 1, "index")
         for item in ['truck','pipe','ship']:
             indexdi.add_record(item)   
@@ -143,49 +140,34 @@ def export_gdx(controller,dir,category=''):
         for location in controller.user_gcountry.index.tolist():
             country = controller.user_gcountry.loc[location,'country']
             gcountry.add_record([location,country]).value = 1
-        lfrate = db.add_parameter_dc("lfrate", [g,indexlf], "Location factor, lf and rate")
-        for location in controller.user_lf.index.tolist():
-            for index in controller.user_lf.columns.tolist():
-                lfrate.add_record([location,index]).value = float(controller.user_lf.loc[location,index])
+        lfg = db.add_parameter_dc("lfg", [g,t], "Location factor")
+        rateg = db.add_parameter_dc("rateg", [g,t], "Dicount rate")
         gridp = db.add_parameter_dc("gridp", [g,t], "Grid electricity price, $/MWh")
-        for location in controller.user_gridp.index.tolist():
-            for time in controller.user_gridp.columns.tolist():
-                gridp.add_record([location,time]).value = float(controller.user_gridp.loc[location,time])
         gridef = db.add_parameter_dc("gridef", [g,t], "Grid emissions factor, kg CO2/kWh")
-        for location in controller.user_gridef.index.tolist():
-            for time in controller.user_gridef.columns.tolist():
-                gridef.add_record([location,time]).value = float(controller.user_gridef.loc[location,time])
         energyp = db.add_parameter_dc("energyp", [g,e,t], "Energy price, $/MWh")
-        for item in controller.user_energyp_all.index.tolist():
-            for time in controller.user_energyp_all.columns.tolist():
-                (location,energy) = tuple(item.split('_'))
-                if energy in e_list:
-                    energyp.add_record([location,energy,time]).value = float(controller.user_energyp_all.loc[item,time])
         ctax = db.add_parameter_dc("ctax", [g,t], "Carbon tax, $/t CO2")
-        for location in controller.user_ct.index.tolist():
-            for time in controller.user_ct.columns.tolist():
-                ctax.add_record([location,time]).value = float(controller.user_ct.loc[location,time])
         co2ds = db.add_parameter_dc("co2ds", [g,t], "CO2 delivery and sequestration cost, $/t CO2")
-        for location in controller.user_co2ds.index.tolist():
-            for time in controller.user_co2ds.columns.tolist():
-                co2ds.add_record([location,time]).value = float(controller.user_co2ds.loc[location,time])
-        
         eftf = db.add_parameter_dc("eftf", [g,t], "Emissions facotr of trucking fuel, kg CO2/L")
-        for location in controller.user_eftf.index.tolist():
-            for time in controller.user_eftf.columns.tolist():
-                eftf.add_record([location,time]).value = float(controller.user_eftf.loc[location,time])
         efsf = db.add_parameter_dc("efsf", [g,t], "Emissions facotr of shipping fuel, kg CO2/kg")
-        for location in controller.user_efsf.index.tolist():
-            for time in controller.user_efsf.columns.tolist():
-                efsf.add_record([location,time]).value = float(controller.user_efsf.loc[location,time])
         fpt = db.add_parameter_dc("fpt", [g,t], "Fuel price of trucking, $/L")
-        for location in controller.user_fpt.index.tolist():
-            for time in controller.user_fpt.columns.tolist():
-                fpt.add_record([location,time]).value = float(controller.user_fpt.loc[location,time])
         fps = db.add_parameter_dc("fps", [g,t], "Fuel price of shipping, $/tonne")
-        for location in controller.user_fps.index.tolist():
-            for time in controller.user_fps.columns.tolist():
-                fps.add_record([location,time]).value = float(controller.user_fps.loc[location,time])
+        
+        for location in controller.user_locations:
+            for year in controller.user_t_s:
+                lfg.add_record([location,year]).value = float(controller.user_pr.loc[(location,'LF'),year])
+                rateg.add_record([location,year]).value = float(controller.user_pr.loc[(location,'LF'),year])
+                gridp.add_record([location,year]).value = float(controller.user_pr.loc[(location,'GridP'),year])
+                gridef.add_record([location,year]).value = float(controller.user_pr.loc[(location,'GridEF'),year])
+
+                for energy in e_list:
+                    energyp.add_record([location,energy,year]).value = float(controller.user_pr.loc[(location,energy),year])
+        
+                ctax.add_record([location,year]).value = float(controller.user_pr.loc[(location,'CT'),year])
+                co2ds.add_record([location,year]).value = float(controller.user_pr.loc[(location,'CO2DS'),year])
+                eftf.add_record([location,year]).value = float(controller.user_pr.loc[(location,'EFTF'),year])
+                efsf.add_record([location,year]).value = float(controller.user_pr.loc[(location,'EFSF'),year])
+                fpt.add_record([location,year]).value = float(controller.user_pr.loc[(location,'FPT'),year])
+                fps.add_record([location,year]).value = float(controller.user_pr.loc[(location,'FPS'),year])
                                                               
         db.export("H2SCDataBasic.gdx")
 
@@ -197,19 +179,19 @@ def export_gdx(controller,dir,category=''):
         tedp = db.add_parameter_dc("tedp", [g,p,e,i,indexp], "Techno-economic data of production")
         for item in controller.user_h2p_tedp.index.tolist():
             for index in controller.user_h2p_tedp.columns.tolist():
-                (location,technology,energy,form) = tuple(item.split('_'))
+                (location,technology,energy,form) = item
                 tedp.add_record([location,technology,energy,form,index]).value = float(controller.user_h2p_tedp.loc[item,index])
 
         crfp = db.add_parameter_dc("crfp", [p,e,i,t], "Cost reduction factor of production")
         for item in controller.user_h2p_crfp.index.tolist():
             for time in controller.user_h2p_crfp.columns.tolist():
-                (technology,energy,form) = tuple(item.split('_'))
+                (technology,energy,form) = item
                 crfp.add_record([technology,energy,form,time]).value = float(controller.user_h2p_crfp.loc[item,time])
 
         efp = db.add_parameter_dc("efp", [p,e,i,t], "Efficiency factor of production")
         for item in controller.user_h2p_efp.index.tolist():
             for time in controller.user_h2p_efp.columns.tolist():
-                (technology,energy,form) = tuple(item.split('_'))
+                (technology,energy,form) = item
                 efp.add_record([technology,energy,form,time]).value = float(controller.user_h2p_efp.loc[item,time])
         
         db.export("H2SCDataH2P.gdx")

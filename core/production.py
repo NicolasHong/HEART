@@ -113,7 +113,6 @@ def break_down_bar(df,df2,year_1,year_2):
 def production_cost(energyp,electricity,ct,co2d,cr,ei,rate,tpd,coef):
     (ref,capex,fxopex,feed,power,eco2p,cco2p,minc,maxc,lt,sf,mincf,maxcf) = tuple(coef)
     
-
     design_tpd = tpd/maxcf
     unit = np.ceil(design_tpd/maxc)
     single_tpd = design_tpd/unit

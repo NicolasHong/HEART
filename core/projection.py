@@ -68,21 +68,19 @@ def sector_proj(name,b_y,e_y,his_energy,method,base_year,base,rate,dt,tm,K,ratio
     proj_slices = proj[(-1+b_y-e_y):]
     item1 = name
     item2 = name 
-    penetration = logistic(dt,tm,K,b_y,e_y)
-    h2_proj = []
-    for i in range(len(penetration)):
-        h2_proj.append(proj_slices[i]*penetration[i]/ratio)
-    proj_energy = pd.DataFrame({'t':[str(i) for i in years2],item1:proj})
-    proj_energy.set_index(["t"], inplace=True)
-    proj_energy = proj_energy.T
-    proj_energy.index.names = ['cd']
+    penetration = logistic_np(dt,tm,K,b_y,e_y)
+    h2_proj = proj_slices*penetration/ratio
 
-    h2_proj = pd.DataFrame({'t':[str(i) for i in years],item2:h2_proj})
-    h2_proj.set_index(["t"], inplace=True)
-    h2_proj = h2_proj.T
-    h2_proj.index.names = ['cd']
+    m = proj.shape
+    proj = proj.reshape(1,m[0])
+    proj_energy_df = pd.DataFrame(proj,index=pd.MultiIndex.from_tuples([item1], 
+    names=['country', 'sector']),columns = years2.astype(str))
+    m = h2_proj.shape
+    h2_proj = h2_proj.reshape(1,m[0])
+    h2_proj_df = pd.DataFrame(h2_proj,index=pd.MultiIndex.from_tuples([item2], 
+    names=['country', 'sector']),columns = years.astype(str))
 
-    return proj_energy,h2_proj,coef
+    return proj_energy_df,h2_proj_df,coef
 
 def plot_proj(his_energy,proj_energy,h2_proj,title,*args):
 
@@ -183,6 +181,13 @@ def logistic(dt,tm,K,b_y,e_y):
 
     df = pd.DataFrame({'t':years,'Penetration': penetration})
     df.set_index(["t"], inplace=True)
+
+    return penetration
+
+def logistic_np(dt,tm,K,b_y,e_y):    
+    years = np.arange(b_y,e_y+1,1)
+    t = np.arange(1,e_y-b_y+1+1,1)
+    penetration = K/(1+np.exp(-math.log(81)/dt*(t-tm)))
 
     return penetration
 
