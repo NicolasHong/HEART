@@ -15,25 +15,22 @@ import pandas as pd
 import math
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg,NavigationToolbar2Tk
-import win32api,win32con
 import re
 
 from gams import *
-import os
+import os,pathlib
 import sys
 
-#abspath return the absolute path, dirname return the upper path
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-#add dir to sys path
-sys.path.append(BASE_DIR)
+BASE_DIR = pathlib.Path(__file__).parent.parent
+sys.path.append(str(BASE_DIR))
 
 from core import tree
 from core import custom
 from core import miscellaneous as misc
 
-docs_dir = os.path.join(BASE_DIR,'docs\\')
-docs_dir_figure = os.path.join(docs_dir,'figure\\')
-docs_dir_default = os.path.join(docs_dir,'default\\')
+docs_dir = BASE_DIR/"docs"
+docs_dir_figure = docs_dir/"figure"
+docs_dir_default = docs_dir/"default"
 
 class AppGUI_help(tk.Toplevel,tk.Tk):#
         
@@ -50,7 +47,7 @@ class AppGUI_help(tk.Toplevel,tk.Tk):#
         self.config(bg='white')
         self.state('zoomed')    
 
-        self.abbreviation = misc.read_csv(docs_dir_default + 'Abbreviation.csv')    
+        self.abbreviation = misc.read_csv(docs_dir_default / 'Abbreviation.csv')    
         self.c_style = custom.C_Style() 
         self.c_style.ttk_style()
 
@@ -81,7 +78,7 @@ class AppGUI_help(tk.Toplevel,tk.Tk):#
     def create_title_label(self):
         self.l_title = ttk.Label(self,text='HEART',style='SgEC1.TLabel')  # u'H\u2082ERO'     
         self.l_title.place(x=10,y=20,anchor="w")      
-        self.logo_image_file = tk.PhotoImage(file=docs_dir_figure + 'Logo.png') 
+        self.logo_image_file = tk.PhotoImage(file=docs_dir_figure / 'Logo.png') 
         self.logo = ttk.Label(self,image=self.logo_image_file)  #, bd=0height=40,width=280,bg='white',
         self.logo.place(x=1280,y=20,anchor="e")
         
@@ -103,7 +100,7 @@ class H2SC_Structure(ttk.Frame):
         width = 1280 if parent.winfo_width() <=1280 else parent.winfo_width()
         self.scrollable_frame = misc.ScrollableFrame(self,width, parent.winfo_width(),750, parent.winfo_height()-10)
 
-        self.structure_file = tk.PhotoImage(file=docs_dir_figure + 'Structure.png') 
+        self.structure_file = tk.PhotoImage(file=docs_dir_figure / 'Structure.png') 
         self.structure = ttk.Label(self.scrollable_frame,image=self.structure_file)  #, bd=0height=40,width=280,bg='white',
         self.structure.place(x=10,y=0,anchor="nw")
         h2sc = 'The structure of a typical H2 supply chain is shown in the figure. \
@@ -130,7 +127,7 @@ class Tool_Framework(ttk.Frame):
         width = 1280 if parent.winfo_width() <=1280 else parent.winfo_width()
         self.scrollable_frame = misc.ScrollableFrame(self,width, parent.winfo_width(),750, parent.winfo_height()-10)
 
-        self.framework_file = tk.PhotoImage(file=docs_dir_figure + 'Framework.png') 
+        self.framework_file = tk.PhotoImage(file=docs_dir_figure / 'Framework.png') 
         self.framework = ttk.Label(self.scrollable_frame ,image=self.framework_file)  #, bd=0height=40,width=280,bg='white',
         self.framework.place(x=640,y=0,anchor="n")
 
@@ -151,7 +148,7 @@ class Tutorial(ttk.Frame):
         # self.text1["state"] = 'disable'
 
         #basic
-        self.basic_file = tk.PhotoImage(file=docs_dir_figure + 'FlowchartBasic.png') 
+        self.basic_file = tk.PhotoImage(file=docs_dir_figure / 'FlowchartBasic.png') 
         self.basic= ttk.Label(self.scrollable_frame,image=self.basic_file)  #, bd=0height=40,width=280,bg='white',
         self.basic.place(x=640,y=20,anchor="n")
 
@@ -167,7 +164,7 @@ class Tutorial(ttk.Frame):
         self.basic_text["state"] = 'disable'
 
         #demand
-        self.demand_file = tk.PhotoImage(file=docs_dir_figure + 'FlowchartDemand.png') 
+        self.demand_file = tk.PhotoImage(file=docs_dir_figure / 'FlowchartDemand.png') 
         self.demand = ttk.Label(self.scrollable_frame,image=self.demand_file)  #, bd=0height=40,width=280,bg='white',
         self.demand.place(x=640,y=700,anchor="n")
 
@@ -183,7 +180,7 @@ class Tutorial(ttk.Frame):
         self.demand_text.insert('end',demand_tutorial)
         self.demand_text["state"] = 'disable'
         #production
-        self.production_file = tk.PhotoImage(file=docs_dir_figure + 'FlowchartProduction.png') 
+        self.production_file = tk.PhotoImage(file=docs_dir_figure / 'FlowchartProduction.png') 
         self.production = ttk.Label(self.scrollable_frame,image=self.production_file)  #, bd=0height=40,width=280,bg='white',
         self.production.place(x=640,y=1380,anchor="n")
 
@@ -199,7 +196,7 @@ class Tutorial(ttk.Frame):
         self.production_text.insert('end',production_tutorial)
         self.production_text["state"] = 'disable'
         #transport
-        self.transport_file = tk.PhotoImage(file=docs_dir_figure + 'FlowchartTransport.png') 
+        self.transport_file = tk.PhotoImage(file=docs_dir_figure / 'FlowchartTransport.png') 
         self.transport = ttk.Label(self.scrollable_frame,image=self.production_file)  #, bd=0height=40,width=280,bg='white',
         self.transport.place(x=640,y=2060,anchor="n")
 
@@ -223,7 +220,7 @@ class Abbreviations(ttk.Frame):
         self.tree=misc.Custom_Tree(self.scrollable_frame,style='SgEC.Treeview') #Hide the first column             
         self.tree.place(x=20,y=40,anchor="nw",width=1240,height = 650)      
 
-        self.abbreviation = misc.read_csv(docs_dir_default + 'Abbreviation.csv')    
+        self.abbreviation = misc.read_csv(docs_dir_default / 'Abbreviation.csv')    
         tree.treeview_show(self.tree,self.abbreviation,240,1000) 
 
 if __name__ == "__main__":     

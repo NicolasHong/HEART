@@ -17,16 +17,15 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg,NavigationToolbar2Tk
 from matplotlib import rc, font_manager
 
-import win32api,win32con
 import re
 import seaborn as sns
-from sklearn.linear_model import LinearRegression
+from sklearn import linear_model
 from scipy.optimize import curve_fit
 import time
 import datetime
 
 from gams import *
-import os
+import os,pathlib
 import sys
 
 sns.set_style('whitegrid') 
@@ -42,8 +41,8 @@ font3 = {'family' : 'Calibri','weight' : 'bold','size'   : 12,}
 
 ticks_font = font_manager.FontProperties(family='Cambria', style='normal',size=12, weight='bold', stretch='normal')
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.append(BASE_DIR)
+BASE_DIR = pathlib.Path(__file__).parent.parent
+sys.path.append(str(BASE_DIR))
 
 def sector_proj(name,b_y,e_y,his_energy,method,base_year,base,rate,dt,tm,K,ratio):
     years = np.arange(b_y,e_y+1,1)    
@@ -264,7 +263,7 @@ def regression(df,x_new):
     df = df.reset_index(drop=False)
     x=df.iloc[:,0].values.reshape(-1,1)
     y=df.iloc[:,1].values.reshape(-1,1)
-    r=LinearRegression()
+    r=linear_model.LinearRegression()
     r.fit(x,y)
     [a,b] = [r.intercept_,r.coef_]
     x_new = x_new.reshape(-1,1)   

@@ -6,7 +6,6 @@ Plotting for transport cost
 import numpy as np
 import pandas as pd
 import math
-import win32api,win32con
 import re
 import matplotlib as mpl
 import matplotlib.pyplot as plt
@@ -17,11 +16,11 @@ from mpl_toolkits.mplot3d import Axes3D
 from matplotlib import cm
 from matplotlib import rc, font_manager
 import seaborn as sns
-import os
+import os,pathlib
 import sys
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.append(BASE_DIR)
+BASE_DIR = pathlib.Path(__file__).parent.parent
+sys.path.append(str(BASE_DIR))
 
 from core import transport 
 
@@ -46,11 +45,11 @@ n_abc = {'1':'a','2':'b','3':'c','4':'d','5':'e','6':'f','7':'g','8':'h','9':'i'
 col ={'LH2':'C0','MCH':'C1','CH70':'C2','LNH3':'C3','LNH3(DU)':'C4','None':'C20','CH3OH':'C5',
 'BLH2':'C6','BMCH':'C7','BCH70':'C8','BLNH3':'C9','BLNH3(DU)':'C10','BCH3OH':'C11'
 }
-color=['C0','C1','C2','C3','C4','C5','C6','C7']
-marker=['o','v','^','<','>','s','d']
+color=['C0','C1','C2','C3','C4','C5','C6','C7','C8','C9','C10','C11','C12','C13','C14']
+marker=['o','v','^','<','>','s','d','1','2','3','4','8','p']
 
 def curve_year(data,xlabel=None,ylabel=None,title=None,xlim=None,ylim=None,ylim_b_t=[0.1,0.1],size=(6.4,4.8),layout_l=None,filename=None
-    ,legend_col=2,legend_loc='upper left',legend_anchor=(0, 1),legend_off=False,double_y=False,coe_a=0,coe_b=0,ylabel2=None):
+    ,legend_col=1,legend_loc='upper left',legend_anchor=(0, 1),legend_off=False,double_y=False,coe_a=0,coe_b=0,ylabel2=None):
     """
     data: data (given as list) for plottting, if one subplot for one element in the list.
     xlable, ylabel: string, title: given as list, for each subplot
@@ -64,11 +63,11 @@ def curve_year(data,xlabel=None,ylabel=None,title=None,xlim=None,ylim=None,ylim_
     number = len(data)
     (m,n)=size
     fig, ax = plt.subplots(nrows=1, ncols=number, figsize=(m*number,n),squeeze=False)
-
     # convert column from str to int
     for k in range(number):
+        data[k] = data[k].fillna(0) # replace nan by 0, dffillna(0) or df.replace(np.nan,0)
         new_df = data[k].rename(columns={i:int(i) for i in data[k].columns.tolist()})
-        data[k] = new_df
+        data[k] = new_df  
 
     if xlim ==None:
         xmin = min([np.min(data[k].columns) for k in range(number)])

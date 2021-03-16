@@ -6,7 +6,6 @@ Analysis of H2 transport cost
 import numpy as np
 import pandas as pd
 import math
-import win32api,win32con
 import re
 
 import matplotlib.pyplot as plt
@@ -17,11 +16,11 @@ from matplotlib import cm
 from matplotlib import rc, font_manager
 import seaborn as sns
 
-import os
+import os,pathlib
 import sys
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.append(BASE_DIR)
+BASE_DIR = pathlib.Path(__file__).parent.parent
+sys.path.append(str(BASE_DIR))
 
 from core import miscellaneous as misc
 
@@ -38,9 +37,9 @@ font3 = {'family' : 'Calibri','weight' : 'bold','size'   : 12,}
 
 ticks_font = font_manager.FontProperties(family='Cambria', style='normal',size=12, weight='bold', stretch='normal')
 
-docs_dir = os.path.join(BASE_DIR,'docs\\')
-docs_dir_default = os.path.join(docs_dir,'default\\')  
-docs_dir_default_transport = os.path.join(docs_dir_default,'h2_transport\\')   
+docs_dir = BASE_DIR/"docs"
+docs_dir_default = docs_dir/"default"  
+docs_dir_default_transport = docs_dir_default/"h2_transport"  
  
 def af(lt,rate=0.08):
     af = (rate*(1+rate)**lt)/((1+rate)**lt-1)
@@ -66,11 +65,11 @@ rand: random numbers for capital cost of all process
 '''
 def mass_flow(i_t_d_u,demand,dt,dd,sps,spd,user_data=None):
     if user_data == None:
-        delivery= misc.read_csv(docs_dir_default_transport + 'DefaultDelivery.csv')
-        path = misc.read_csv(docs_dir_default_transport + 'DefaultPath.csv')
-        end=misc.read_csv(docs_dir_default_transport + 'DefaultH2E_TEDE.csv') 
-        terminal=misc.read_csv(docs_dir_default_transport + 'DefaultH2T_TEDT.csv')
-        storage=misc.read_csv(docs_dir_default_transport + 'DefaultH2S_TEDS.csv')
+        delivery= misc.read_csv(docs_dir_default_transport / 'DefaultDelivery.csv')
+        path = misc.read_csv(docs_dir_default_transport / 'DefaultPath.csv')
+        end=misc.read_csv(docs_dir_default_transport / 'DefaultH2E_TEDE.csv') 
+        terminal=misc.read_csv(docs_dir_default_transport / 'DefaultH2T_TEDT.csv')
+        storage=misc.read_csv(docs_dir_default_transport / 'DefaultH2S_TEDS.csv')
         user_data = (path,end,delivery,terminal,storage)
 
     i_t,i_d,i_u = i_t_d_u
@@ -88,11 +87,11 @@ def mass_flow(i_t_d_u,demand,dt,dd,sps,spd,user_data=None):
 def main_fun(i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gefs,gefd,effps,effpd,h2p,hef,cts,ctd,
     cfdiesel=0.32,cfhfo=0.33,fpt=0.115,fps=0.0368,user_data=None,rand = None,localcarbon=False,CAPEX=False):
     if user_data == None:
-        delivery= misc.read_csv(docs_dir_default_transport + 'DefaultDelivery.csv')
-        path = misc.read_csv(docs_dir_default_transport + 'DefaultPath.csv')
-        end=misc.read_csv(docs_dir_default_transport + 'DefaultH2E_TEDE.csv') 
-        terminal=misc.read_csv(docs_dir_default_transport + 'DefaultH2T_TEDT.csv')
-        storage=misc.read_csv(docs_dir_default_transport + 'DefaultH2S_TEDS.csv')
+        delivery= misc.read_csv(docs_dir_default_transport / 'DefaultDelivery.csv')
+        path = misc.read_csv(docs_dir_default_transport / 'DefaultPath.csv')
+        end=misc.read_csv(docs_dir_default_transport / 'DefaultH2E_TEDE.csv') 
+        terminal=misc.read_csv(docs_dir_default_transport / 'DefaultH2T_TEDT.csv')
+        storage=misc.read_csv(docs_dir_default_transport / 'DefaultH2S_TEDS.csv')
         user_data = (path,end,delivery,terminal,storage)
     
     if rand ==None:
@@ -445,11 +444,11 @@ def hsc_metrics(i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gef
     cfdiesel=0.32,cfhfo=0.33,fpt=0.115,fps=0.0368,user_data=None,rand = None,localcarbon=False):
 
     if user_data == None:
-        delivery= misc.read_csv(docs_dir_default_transport + 'DefaultDelivery.csv')
-        terminal_path = misc.read_csv(docs_dir_default_transport + 'DefaultTerminalPath.csv')
-        end=misc.read_csv(docs_dir_default_transport + 'DefaultH2E_TEDE.csv') 
-        terminal=misc.read_csv(docs_dir_default_transport + 'DefaultH2T_TEDT.csv')
-        storage=misc.read_csv(docs_dir_default_transport + 'DefaultH2S_TEDS.csv')
+        delivery= misc.read_csv(docs_dir_default_transport / 'DefaultDelivery.csv')
+        terminal_path = misc.read_csv(docs_dir_default_transport / 'DefaultTerminalPath.csv')
+        end=misc.read_csv(docs_dir_default_transport / 'DefaultH2E_TEDE.csv') 
+        terminal=misc.read_csv(docs_dir_default_transport / 'DefaultH2T_TEDT.csv')
+        storage=misc.read_csv(docs_dir_default_transport / 'DefaultH2S_TEDS.csv')
     else:
         (terminal_path,end,delivery,terminal,storage) = user_data 
     

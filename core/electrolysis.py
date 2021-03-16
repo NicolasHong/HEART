@@ -16,15 +16,14 @@ import pandas as pd
 import math
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg,NavigationToolbar2Tk
-import win32api,win32con
 import re
 
 from gams import *
-import os
+import os,pathlib
 import sys
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.append(BASE_DIR)
+BASE_DIR = pathlib.Path(__file__).parent.parent
+sys.path.append(str(BASE_DIR))
 
 from core import tree
 from core import miscellaneous as misc

@@ -20,7 +20,6 @@ import math
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg,NavigationToolbar2Tk
 
-import win32api,win32con
 import re
 import webbrowser
 import datetime
@@ -33,8 +32,10 @@ from gams import *
 import os
 import sys
 import zipfile
+import pathlib
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE_DIR = pathlib.Path(__file__).parent.parent
+sys.path.append(str(BASE_DIR))
 
 import result
 import gui_help
@@ -50,15 +51,17 @@ import miscellaneous as misc
 import gamspy
 import result_figure 
 
-docs_dir = os.path.join(BASE_DIR,'docs\\')
-docs_dir_figure = os.path.join(docs_dir,'figure\\')
-docs_dir_default = os.path.join(docs_dir,'default\\')  
-docs_dir_default_basic = os.path.join(docs_dir_default,'basic_information\\')  
-docs_dir_default_production = os.path.join(docs_dir_default,'h2_production\\')  
-docs_dir_default_demand = os.path.join(docs_dir_default,'h2_demand\\')   
-docs_dir_default_transport = os.path.join(docs_dir_default,'h2_transport\\')   
-docs_dir_user = os.path.join(BASE_DIR,'docs_user\\')
-  
+docs_dir = BASE_DIR / "docs"
+docs_dir_figure = docs_dir / "figure"
+docs_dir_default = docs_dir / "default"
+docs_dir_default_basic = docs_dir_default /"basic_information"
+docs_dir_default_production = docs_dir_default/"h2_production"
+docs_dir_default_demand = docs_dir_default /"h2_demand/"
+docs_dir_default_transport = docs_dir_default /"h2_transport" 
+docs_dir_default_optimization = docs_dir_default / "optimization" 
+
+docs_dir_user = BASE_DIR / "docs_user" 
+
 class AppGUI(tk.Tk):
     """
     Root, containter for frames
@@ -81,7 +84,7 @@ class AppGUI(tk.Tk):
         self.protocol('WM_DELETE_WINDOW', self.exit) #
         self.state('zoomed')
         self.user_id, self.id_type = args   
-        self.user_dir = os.path.join(docs_dir_user,self.user_id + '\\')        
+        self.user_dir = docs_dir_user / self.user_id       
         self.user_dir_basic, self.user_dir_production, self.user_dir_demand, self.user_dir_transport, self.user_dir_optimization,self.user_dir_tool = misc.create_dir(self.user_dir)
         self.initialization()  
         self.update_idletasks() 
@@ -242,7 +245,7 @@ class AppGUI(tk.Tk):
         self.title5 = ttk.Label(self,text = 'T',style='SgEC1_r.TLabel')   #  u'SgEC H\u2080ERO'
         self.title5.place(x=620,y=20,anchor="w")    
 
-        self.logo_image_file = tk.PhotoImage(file=docs_dir_figure + 'Logo.png') 
+        self.logo_image_file = tk.PhotoImage(file=docs_dir_figure / "Logo.png") 
         self.logo = ttk.Label(self,image=self.logo_image_file)  #, bd=0height=40,width=280,bg='white',
         self.logo.place(x=1280,y=20,anchor="e")
 
@@ -380,7 +383,7 @@ class AppGUI(tk.Tk):
             t = [self.tabs_state[i] for i in self.project_page[p]]
             if all(t) == True:
                 self.project = p
-                misc.rewrite_txt(self.user_dir + 'ProjectType.txt','This is a project of ' +'"' + self.project +'"')
+                misc.rewrite_txt(self.user_dir / 'ProjectType.txt','This is a project of ' +'"' + self.project +'"')
 
     def update_next(self):
         for n in self.steps_all[self.project]:
@@ -400,7 +403,7 @@ class AppGUI(tk.Tk):
         For Frames to use, and update dashboard
         """
         self.steps_done = []
-        if self.user_locations != [] and self.user_t != [] and 0 not in self.steps_done:
+        if self.user_locations != [] and self.user_t.size != 0 and 0 not in self.steps_done:
             self.steps_done.append(0)
         if self.user_production != [] and 1 not in self.steps_done:
             self.steps_done.append(1)
@@ -422,7 +425,7 @@ class AppGUI(tk.Tk):
         if filename != '':
             misc.remove_all_file(self.user_dir)   # remove all files in user_dir
             misc.unpack(filename,self.user_dir)    # unpack files to user_dir 
-            content = misc.read_txt(self.user_dir + 'ProjectType.txt')
+            content = misc.read_txt(self.user_dir / 'ProjectType.txt')
             for key in self.project_page:
                 if key in content:
                     p = key
@@ -526,55 +529,55 @@ class AppGUI(tk.Tk):
 
     def load_default(self): #loading default data from Default File, named as default_X. 
         #default set
-        self.default_c,self.default_g,self.default_p,self.default_e,self.default_i,self.default_t,self.default_d,self.default_e_ng,self.default_e_coal,self.default_e_biomass,self.default_e_lcoe = misc.read_set(docs_dir_default_basic + 'DefaultSets.csv')                           
-        self.grayp,self.bluep,self.greenp,self.graye,self.bluee,self.greene = misc.read_green_gray_blue(docs_dir_default_basic + 'GrayBlueGreen.csv')
-        self.ptoe = misc.read_csv(docs_dir_default_basic + 'PtoE.csv')  
-        self.default_clocation = misc.read_csv(docs_dir_default_basic + 'DefaultCLocation.csv')  
-        self.default_gcountry=misc.read_csv(docs_dir_default_basic + 'DefaultGCountry.csv')
+        self.default_c,self.default_g,self.default_p,self.default_e,self.default_i,self.default_t,self.default_d,self.default_e_ng,self.default_e_coal,self.default_e_biomass,self.default_e_lcoe = misc.read_set(docs_dir_default_basic / 'DefaultSets.csv')                           
+        self.grayp,self.bluep,self.greenp,self.graye,self.bluee,self.greene = misc.read_green_gray_blue(docs_dir_default_basic / 'GrayBlueGreen.csv')
+        self.ptoe = misc.read_csv(docs_dir_default_basic / 'PtoE.csv')  
+        self.default_clocation = misc.read_csv(docs_dir_default_basic / 'DefaultCLocation.csv')  
+        self.default_gcountry=misc.read_csv(docs_dir_default_basic / 'DefaultGCountry.csv')
         self.default_b_y=int(self.default_t[0])
         self.default_e_y=int(self.default_t[-1])
         self.default_t=np.arange(self.default_b_y,self.default_e_y+1,1)
         self.default_t_s = [str(i) for i in self.default_t]
         # default electricity, energy, co2ds, lf, dd, etc
-        self.default_ps = misc.read_csv(docs_dir_default_basic + 'DefaultPS.csv', index=2)  
+        self.default_ps = misc.read_csv(docs_dir_default_basic / 'DefaultPS.csv', index=2)  
         self.attributes = list(set([i[1] for i in self.default_ps.index.tolist()]))
         
         #default production technologies
-        self.default_we = misc.read_csv(docs_dir_default_production + 'DefaultWE.csv')       
-        self.default_h2p_tedp = misc.read_csv(docs_dir_default_production + 'DefaultH2P_TEDP.csv',index=3)
-        self.default_h2p_crfp= misc.read_csv(docs_dir_default_production + 'DefaultH2P_CRFP.csv',index=3)
-        self.default_h2p_efp= misc.read_csv(docs_dir_default_production + 'DefaultH2P_EFP.csv',index=3)
+        self.default_we = misc.read_csv(docs_dir_default_production / 'DefaultWE.csv')       
+        self.default_h2p_tedp = misc.read_csv(docs_dir_default_production / 'DefaultH2P_TEDP.csv',index=3)
+        self.default_h2p_crfp= misc.read_csv(docs_dir_default_production / 'DefaultH2P_CRFP.csv',index=3)
+        self.default_h2p_efp= misc.read_csv(docs_dir_default_production / 'DefaultH2P_EFP.csv',index=3)
         
         #default demand, historical energy data, projection setting
-        self.default_his_energy = misc.read_csv(docs_dir_default_demand + 'DefaultHISEnergy.csv',index=2)  
-        self.default_proj_set = misc.read_csv(docs_dir_default_demand + 'DefaultProjectSetting.csv')
+        self.default_his_energy = misc.read_csv(docs_dir_default_demand / 'DefaultHISEnergy.csv',index=2)  
+        self.default_proj_set = misc.read_csv(docs_dir_default_demand / 'DefaultProjectSetting.csv')
 
         #default transport related data
-        self.default_pathway = misc.read_csv(docs_dir_default_transport + 'DefaultPathway.csv') 
-        self.default_terminalpath =  misc.read_csv(docs_dir_default_transport + 'DefaultTerminalPath.csv')
+        self.default_pathway = misc.read_csv(docs_dir_default_transport / 'DefaultPathway.csv') 
+        self.default_terminalpath =  misc.read_csv(docs_dir_default_transport / 'DefaultTerminalPath.csv')
         self.tp_dict = misc.i_ii_dict(self.default_terminalpath.index.tolist())
         
-        self.default_dd = misc.read_csv(docs_dir_default_transport + 'DefaultDD.csv', method=2,index=2)    
+        self.default_dd = misc.read_csv(docs_dir_default_transport / 'DefaultDD.csv', method=2,index=2)    
 
-        self.default_delivery = misc.read_csv(docs_dir_default_transport + 'DefaultDelivery.csv')
+        self.default_delivery = misc.read_csv(docs_dir_default_transport / 'DefaultDelivery.csv')
         self.default_delivery_i = self.default_delivery.index.tolist()
 
-        self.default_path = misc.read_csv(docs_dir_default_transport + 'DefaultPath.csv')
-        self.default_h2e_tede= misc.read_csv(docs_dir_default_transport + 'DefaultH2E_TEDE.csv') 
+        self.default_path = misc.read_csv(docs_dir_default_transport / 'DefaultPath.csv')
+        self.default_h2e_tede= misc.read_csv(docs_dir_default_transport / 'DefaultH2E_TEDE.csv') 
         self.default_end_i = list(np.unique(self.default_path.iloc[:,10].values))     
         self.e_dict = misc.i_ii_dict(self.default_h2e_tede.index.tolist())
 
-        self.default_h2e_crfe= misc.read_csv(docs_dir_default_transport + 'DefaultH2E_CRFE.csv') 
-        self.default_h2e_acfe= misc.read_csv(docs_dir_default_transport + 'DefaultH2E_ACFE.csv') 
+        self.default_h2e_crfe= misc.read_csv(docs_dir_default_transport / 'DefaultH2E_CRFE.csv') 
+        self.default_h2e_acfe= misc.read_csv(docs_dir_default_transport / 'DefaultH2E_ACFE.csv') 
 
-        self.default_h2t_tedt=misc.read_csv(docs_dir_default_transport + 'DefaultH2T_TEDT.csv')
+        self.default_h2t_tedt=misc.read_csv(docs_dir_default_transport / 'DefaultH2T_TEDT.csv')
         self.default_h2t_tedt_g = self.default_h2t_tedt.rename_axis('location_form_form')
-        self.default_h2t_crft=misc.read_csv(docs_dir_default_transport + 'DefaultH2T_CRFT.csv')
-        self.default_h2t_eft=misc.read_csv(docs_dir_default_transport + 'DefaultH2T_EFT.csv')
+        self.default_h2t_crft=misc.read_csv(docs_dir_default_transport / 'DefaultH2T_CRFT.csv')
+        self.default_h2t_eft=misc.read_csv(docs_dir_default_transport / 'DefaultH2T_EFT.csv')
 
-        self.default_h2s_teds=misc.read_csv(docs_dir_default_transport + 'DefaultH2S_TEDS.csv')
+        self.default_h2s_teds=misc.read_csv(docs_dir_default_transport / 'DefaultH2S_TEDS.csv')
         self.default_h2s_teds_g = self.default_h2s_teds.rename_axis('location_form')
-        self.default_h2s_crfs = misc.read_csv(docs_dir_default_transport + 'DefaultH2S_CRFS.csv')
+        self.default_h2s_crfs = misc.read_csv(docs_dir_default_transport / 'DefaultH2S_CRFS.csv')
 
     def create_user_data(self): 
         """
@@ -590,31 +593,36 @@ class AppGUI(tk.Tk):
         self.optimization_data()
         
     def basic_information_data(self):
-        # time set
-        self.user_b_y = 2021
-        self.user_e_y = 2050
-        self.user_t=np.arange(self.user_b_y,self.user_e_y+1,1)
-        self.user_t_s=[str(i) for i in self.user_t]
-        
-        self.user_ps = misc.read_csv(self.user_dir_basic + 'user_ps.csv',default = self.default_ps, index=2)
+        # resource, utility, etc 
+        self.user_ps = misc.read_csv(self.user_dir_basic / 'user_ps.csv',default = self.default_ps, index=2)
         default1 = pd.DataFrame(columns=['location','abbr.'])
         default1.set_index(['location','abbr.'],inplace=True)
-        self.user_pr = misc.read_csv(self.user_dir_basic + 'user_pr.csv',default = default1, index=2)
+        self.user_pr = misc.read_csv(self.user_dir_basic / 'user_pr.csv',default = default1, index=2)
 
         # country set
         self.user_locations = list(set([i[0] for i in self.user_ps.index.tolist()])) 
-        self.user_gcountry = misc.read_csv(self.user_dir_basic + 'user_gcountry.csv',default = self.default_gcountry)
+        self.user_gcountry = misc.read_csv(self.user_dir_basic / 'user_gcountry.csv',default = self.default_gcountry)
         self.user_countries = list(set(self.user_gcountry.loc[:,'country']))
         self.user_clocation = defaultdict(list)
 
+        # time set
+        if self.user_pr.columns.tolist() != []:
+            self.user_b_y = int(self.user_pr.columns.tolist()[0])
+            self.user_e_y = int(self.user_pr.columns.tolist()[-1]) 
+        else:
+            self.user_b_y = 2021
+            self.user_e_y = 2050
+        self.user_t=np.arange(self.user_b_y,self.user_e_y+1,1)
+        self.user_t_s=[str(i) for i in self.user_t]
+        
     def h2_production_data(self):
         #user production technologies
-        self.user_we =  misc.read_csv(self.user_dir_production + 'user_we.csv',default = self.default_we)
+        self.user_we =  misc.read_csv(self.user_dir_production / 'user_we.csv',default = self.default_we)
         default1 = pd.DataFrame(columns=['location','production','energy','form'] + self.default_h2p_tedp.columns.tolist())
         default1.set_index(['location','production','energy','form'],inplace=True)
-        self.user_h2p_tedp =  misc.read_csv(self.user_dir_production + 'user_h2p_tedp.csv',default = default1,index=4)
-        self.user_h2p_crfp =  misc.read_csv(self.user_dir_production + 'user_h2p_crfp.csv',default = self.default_h2p_crfp,index=3)    
-        self.user_h2p_efp = misc.read_csv(self.user_dir_production + 'user_h2p_efp.csv',default = self.default_h2p_efp,index=3)
+        self.user_h2p_tedp =  misc.read_csv(self.user_dir_production / 'user_h2p_tedp.csv',default = default1,index=4)
+        self.user_h2p_crfp =  misc.read_csv(self.user_dir_production / 'user_h2p_crfp.csv',default = self.default_h2p_crfp,index=3)    
+        self.user_h2p_efp = misc.read_csv(self.user_dir_production / 'user_h2p_efp.csv',default = self.default_h2p_efp,index=3)
 
         self.user_production = self.user_h2p_tedp.index.tolist()
         self.user_production_pei = []        
@@ -631,13 +639,13 @@ class AppGUI(tk.Tk):
         default1.set_index('location',inplace=True)
         default2 = pd.DataFrame(columns=['country','sector'])
         default2.set_index(['country','sector'],inplace=True)
-        self.user_h2de = misc.read_csv(self.user_dir_demand + 'user_h2de.csv',default = default1 ) # only selected 
-        self.user_h2de_c = misc.read_csv(self.user_dir_demand + 'user_h2de_c.csv',default = default2, index=2) # only selected 
-        self.user_h2de_c_all = misc.read_csv(self.user_dir_demand + 'user_h2de_c_all.csv',default = default2, index=2) # all
+        self.user_h2de = misc.read_csv(self.user_dir_demand / 'user_h2de.csv',default = default1 ) # only selected 
+        self.user_h2de_c = misc.read_csv(self.user_dir_demand / 'user_h2de_c.csv',default = default2, index=2) # only selected 
+        self.user_h2de_c_all = misc.read_csv(self.user_dir_demand / 'user_h2de_c_all.csv',default = default2, index=2) # all
 
         default3 = pd.DataFrame(columns=['country','sector'])
         default3.set_index(['country','sector'],inplace=True)         
-        self.user_proj_set = misc.read_csv(self.user_dir_demand + 'user_proj_set.csv',default = default3) #
+        self.user_proj_set = misc.read_csv(self.user_dir_demand / 'user_proj_set.csv',default = default3) #
 
         self.user_demand = self.user_h2de.index.tolist()
         self.user_demand_locations = []
@@ -645,90 +653,92 @@ class AppGUI(tk.Tk):
     def h2_transport_data(self):   
         #user transport 
 
-        self.user_dd = misc.read_csv(self.user_dir_transport + 'user_dd.csv',default = self.default_dd)    
+        self.user_dd = misc.read_csv(self.user_dir_transport / 'user_dd.csv',default = self.default_dd)    
         self.user_dd_gg = self.user_dd.index.tolist()
         
         self.user_dd_ggi_dict = defaultdict(int)
         if self.user_dd_gg != []:
-            df = misc.read_csv(self.user_dir_transport + 'user_dd_dict.csv',default = self.default_dd)    
+            df = misc.read_csv(self.user_dir_transport / 'user_dd_dict.csv',default = self.default_dd)    
             for key in df.to_dict('index')[0]:
                 self.user_dd_ggi_dict[key] = df.to_dict('index')[0][key]
  
-        self.user_delivery = misc.read_csv(self.user_dir_transport + 'user_delivery.csv',default = self.default_delivery) 
+        self.user_delivery = misc.read_csv(self.user_dir_transport / 'user_delivery.csv',default = self.default_delivery) 
         self.user_delivery_i = self.user_delivery.index.tolist()
         
         self.user_delivery_i_dict = defaultdict(int)
         if self.user_delivery_i != []:
-            df = misc.read_csv(self.user_dir_transport + 'user_delivery_dict.csv',default = self.default_delivery)    
+            df = misc.read_csv(self.user_dir_transport / 'user_delivery_dict.csv',default = self.default_delivery)    
             for key in df.to_dict('index')[0]:
                 self.user_delivery_i_dict[key] = df.to_dict('index')[0][key]
         
-        self.user_h2t_tedt= misc.read_csv(self.user_dir_transport + 'user_h2t_tedt.csv',default = self.default_h2t_tedt_g)  
+        self.user_h2t_tedt= misc.read_csv(self.user_dir_transport / 'user_h2t_tedt.csv',default = self.default_h2t_tedt_g)  
         self.user_gtii = self.user_h2t_tedt.index.tolist()
         
         self.user_gtii_dict = defaultdict(int)
         if self.user_gtii != []:
-            df = misc.read_csv(self.user_dir_transport + 'user_h2t_tedt_dict.csv',default = self.default_h2t_tedt_g)    
+            df = misc.read_csv(self.user_dir_transport / 'user_h2t_tedt_dict.csv',default = self.default_h2t_tedt_g)    
             for key in df.to_dict('index')[0]:
                 self.user_gtii_dict[key] = df.to_dict('index')[0][key]
     
-        self.user_h2t_crft= misc.read_csv(self.user_dir_transport + 'user_h2t_crft.csv',default = self.default_h2t_crft)  
-        self.user_h2t_eft= misc.read_csv(self.user_dir_transport + 'user_h2t_eft.csv',default = self.default_h2t_eft)  
+        self.user_h2t_crft= misc.read_csv(self.user_dir_transport / 'user_h2t_crft.csv',default = self.default_h2t_crft)  
+        self.user_h2t_eft= misc.read_csv(self.user_dir_transport / 'user_h2t_eft.csv',default = self.default_h2t_eft)  
 
-        self.user_h2s_teds = misc.read_csv(self.user_dir_transport + 'user_h2s_teds.csv',default = self.default_h2s_teds_g) 
+        self.user_h2s_teds = misc.read_csv(self.user_dir_transport / 'user_h2s_teds.csv',default = self.default_h2s_teds_g) 
         self.user_gsi = self.user_h2s_teds.index.tolist()
         
         self.user_gsi_dict = defaultdict(int)
         if self.user_gsi != []:
-            df = misc.read_csv(self.user_dir_transport + 'user_h2s_teds_dict.csv',default = self.default_h2s_teds_g)    
+            df = misc.read_csv(self.user_dir_transport / 'user_h2s_teds_dict.csv',default = self.default_h2s_teds_g)    
             for key in df.to_dict('index')[0]:
                 self.user_gsi_dict[key] = df.to_dict('index')[0][key]
 
-        self.user_h2s_crfs = misc.read_csv(self.user_dir_transport + 'user_h2s_crfs.csv',default = self.default_h2s_crfs) 
+        self.user_h2s_crfs = misc.read_csv(self.user_dir_transport / 'user_h2s_crfs.csv',default = self.default_h2s_crfs) 
 
-        self.user_h2e_tede= misc.read_csv(self.user_dir_transport + 'user_h2e_tede.csv',default = self.default_h2e_tede) 
+        self.user_h2e_tede= misc.read_csv(self.user_dir_transport / 'user_h2e_tede.csv',default = self.default_h2e_tede) 
         self.user_geii = self.user_h2e_tede.index.tolist()
         
         self.user_geii_dict = defaultdict(int)
         if self.user_geii != []:
-            df = misc.read_csv(self.user_dir_transport + 'user_h2e_tede_dict.csv',default = self.default_h2e_tede)    
+            df = misc.read_csv(self.user_dir_transport / 'user_h2e_tede_dict.csv',default = self.default_h2e_tede)    
             for key in df.to_dict('index')[0]:
                 self.user_geii_dict[key] = df.to_dict('index')[0][key]
 
-        self.user_h2e_crfe= misc.read_csv(self.user_dir_transport + 'user_h2e_crfe.csv',default = self.default_h2e_crfe) 
-        self.user_h2e_acfe= misc.read_csv(self.user_dir_transport + 'user_h2e_acfe.csv',default = self.default_h2e_acfe) 
+        self.user_h2e_crfe= misc.read_csv(self.user_dir_transport / 'user_h2e_crfe.csv',default = self.default_h2e_crfe) 
+        self.user_h2e_acfe= misc.read_csv(self.user_dir_transport / 'user_h2e_acfe.csv',default = self.default_h2e_acfe) 
 
         default1 = pd.DataFrame(columns=['HSC','P','T1_In','T1_Out','T2_In','T2_Out','T3_In','T3_Out','T4_In','T4_Out','E_In','E_Out',
         'P_x','T1_In_x','T1_Out_x','T2_In_x','T2_Out_x','T3_In_x','T3_Out_x','T4_In_x','T4_Out_x','E_In_x','E_Out_x',
         'P_e','T1_In_e','T1_Out_e','T2_In_e','T2_Out_e','T3_In_e','T3_Out_e','T4_In_e','T4_Out_e','E_In_e','E_Out_e'])
         default1.set_index('HSC',inplace=True)
-        self.user_hsc_cost = misc.read_csv(self.user_dir_transport + 'user_hsc_cost.csv',default = default1) 
+        self.user_hsc_cost = misc.read_csv(self.user_dir_transport / 'user_hsc_cost.csv',default = default1) 
         # self.user_hsc = self.user_hsc_cost.index.tolist()
-        self.user_hsc = misc.read_csv(self.user_dir_transport + 'user_hsc.csv',default=default1).index.tolist() 
+        self.user_hsc = misc.read_csv(self.user_dir_transport / 'user_hsc.csv',default=default1).index.tolist() 
         default2 = pd.DataFrame(columns=['location'])
         default2.set_index('location',inplace=True)
-        self.user_h2ip = misc.read_csv(self.user_dir_transport + 'user_h2ip.csv',default=default2) 
-        self.user_h2ie = misc.read_csv(self.user_dir_transport + 'user_h2ie.csv',default=default2)
+        self.user_h2ip = misc.read_csv(self.user_dir_transport / 'user_h2ip.csv',default=default2) 
+        self.user_h2ie = misc.read_csv(self.user_dir_transport / 'user_h2ie.csv',default=default2)
 
     def optimization_data(self):
-        default1 = pd.DataFrame(columns=['Case','TAC','TCO2','TBD1','TBD2','TBD3','TBD4'])
-        default1.set_index('Case',inplace=True)
-        default2 = pd.DataFrame(columns=['Index'])
-        default2.set_index('Index',inplace=True)
+        default1 = pd.DataFrame(columns=['case','TAC','TCO2','TBD1','TBD2','TBD3','TBD4'])
+        default1.set_index('case',inplace=True)
+        default2 = pd.DataFrame(columns=['case','location','production','energy','form'])
+        default2.set_index(['case','location','production','energy','form'],inplace=True)
+        default3 = pd.DataFrame(columns=['case','location','form'])
+        default3.set_index(['case','location','form'],inplace=True)
 
-        self.user_result = misc.read_csv(self.user_dir_optimization + 'user_result.csv',default=default1)        
-        self.user_result_cgp= misc.read_csv(self.user_dir_optimization + 'user_result_cgp.csv',default=default2)
-        self.user_result_cgta = misc.read_csv(self.user_dir_optimization + 'user_result_cgta.csv',default=default2)
-        self.user_result_cgtb = misc.read_csv(self.user_dir_optimization + 'user_result_cgtb.csv',default=default2)
-        self.user_result_cgu = misc.read_csv(self.user_dir_optimization + 'user_result_cgu.csv',default=default2)
+        self.user_result = misc.read_csv(self.user_dir_optimization / 'user_result.csv',default=default1)        
+        self.user_result_cgp= misc.read_csv(self.user_dir_optimization / 'user_result_cgp.csv',default=default3,index=3)
+        self.user_result_cgta = misc.read_csv(self.user_dir_optimization / 'user_result_cgta.csv',default=default3,index=3)
+        self.user_result_cgtb = misc.read_csv(self.user_dir_optimization / 'user_result_cgtb.csv',default=default3,index=3)
+        self.user_result_cgu = misc.read_csv(self.user_dir_optimization / 'user_result_cgu.csv',default=default3,index=3)
         
-        self.user_result_c2gp = misc.read_csv(self.user_dir_optimization + 'user_result_c2gp.csv',default=default2)
-        self.user_result_c2gta = misc.read_csv(self.user_dir_optimization + 'user_result_c2gta.csv',default=default2)
-        self.user_result_c2gtb = misc.read_csv(self.user_dir_optimization + 'user_result_c2gtb.csv',default=default2)
-        self.user_result_c2gu = misc.read_csv(self.user_dir_optimization + 'user_result_c2gu.csv',default=default2)
+        self.user_result_c2gp = misc.read_csv(self.user_dir_optimization / 'user_result_c2gp.csv',default=default3,index=3)
+        self.user_result_c2gta = misc.read_csv(self.user_dir_optimization / 'user_result_c2gta.csv',default=default3,index=3)
+        self.user_result_c2gtb = misc.read_csv(self.user_dir_optimization / 'user_result_c2gtb.csv',default=default3,index=3)
+        self.user_result_c2gu = misc.read_csv(self.user_dir_optimization / 'user_result_c2gu.csv',default=default3,index=3)
         
-        self.user_result_prt = misc.read_csv(self.user_dir_optimization + 'user_result_prt.csv',default=default2)
-        self.user_result_prn = misc.read_csv(self.user_dir_optimization + 'user_result_prn.csv',default=default2)
+        self.user_result_prt = misc.read_csv(self.user_dir_optimization / 'user_result_prt.csv',default=default2,index=5)
+        self.user_result_prn = misc.read_csv(self.user_dir_optimization / 'user_result_prn.csv',default=default2,index=5)
 
 """
 Welcome_Page frame as Class
@@ -748,12 +758,12 @@ class Welcome(ttk.Frame):
         self.lable1 = ttk.Label(self.scrollable_frame,text='H2SC Structure...',style='SgEC1.TLabel')    
         self.lable1.place(x=320,y=40,anchor="n")     
         # self.lable1.place(relx=320/1280,y=40,anchor="n")       
-        self.structure_file = tk.PhotoImage(file=docs_dir_figure + 'Structure2.png') 
+        self.structure_file = tk.PhotoImage(file=docs_dir_figure /'Structure2.png') 
         self.structure = ttk.Label(self.scrollable_frame,image=self.structure_file)  #, bd=0height=40,width=280,bg='white',
         self.structure.place(x=320,y=80,anchor="n")
         self.lable2 = ttk.Label(self.scrollable_frame,text='About HEART...',style='SgEC1.TLabel')    # + u'H\u2082ERO...'
         self.lable2.place(x=960,y=40,anchor="n")    
-        self.framework_file = tk.PhotoImage(file=docs_dir_figure + 'Framework2.png') 
+        self.framework_file = tk.PhotoImage(file=docs_dir_figure /'Framework2.png') 
         self.framework = ttk.Label(self.scrollable_frame,image=self.framework_file)  #, bd=0height=40,width=280,bg='white',
         self.framework.place(x=960,y=80,anchor="n")
 
@@ -932,8 +942,8 @@ class Basic_Information(ttk.Frame):
         
         controller.user_pr = controller.user_pr.drop(selected,axis=0)
         controller.user_pr = controller.user_pr.append(new_projection,ignore_index=False)
-        controller.user_pr = controller.user_pr.sort_index()
-        controller.user_pr.to_csv(controller.user_dir_basic+'user_pr.csv') 
+        controller.user_pr = controller.user_pr.sort_index(axis=1)
+        controller.user_pr.to_csv(controller.user_dir_basic/'user_pr.csv') 
         tree.treeview_show(self.FPR_tree,controller.user_pr,100,100,selected)
 
     def plot_pr(self,controller):
@@ -941,7 +951,7 @@ class Basic_Information(ttk.Frame):
         if selected == []:
             messagebox.showinfo('Warning','Please select rows for plotting!')
             return
-        df = controller.user_pr.loc[selected,:]
+        df = controller.user_pr.loc[selected,:].sort_index(axis=1)
         
         try: 
             self.canvas_attached.get_tk_widget().pack_forget()
@@ -970,21 +980,20 @@ class Basic_Information(ttk.Frame):
     def update_data(self,controller):
         # update user_ps first
         controller.user_ps = misc.find_default(controller.user_ps,controller.user_locations,controller.user_gcountry,controller.default_ps)
-        controller.user_ps = controller.user_ps.sort_index()
         # update user_pr 
         new_projection = misc.projection(controller.user_ps,controller.user_t_s)
         controller.user_pr = misc.find_default(controller.user_pr,controller.user_locations,controller.user_gcountry,new_projection)
-        controller.user_pr = controller.user_pr.sort_index()
+        controller.user_pr = controller.user_pr.sort_index(axis=1)
         # save
         self.save_to_csv(controller)
 
     def revise_ps(self,controller,row_val,col_val,new_value):
         controller.user_ps.loc[row_val,col_val] = float(new_value)
-        controller.user_ps.to_csv(controller.user_dir_basic+'user_ps.csv')
+        controller.user_ps.to_csv(controller.user_dir_basic/'user_ps.csv')
 
     def revise_pr(self,controller,row_val,col_val,new_value):
         controller.user_pr.loc[row_val,col_val] = float(new_value)
-        controller.user_pr.to_csv(controller.user_dir_basic+'user_pr.csv')  
+        controller.user_pr.to_csv(controller.user_dir_basic/'user_pr.csv')  
 
     def import_file_ps(self,controller): 
         b,df = misc.import_file(controller.user_dir_basic,'user_ps.csv',index=2)
@@ -994,7 +1003,7 @@ class Basic_Information(ttk.Frame):
     def import_file_pr(self,controller): 
         b,df = misc.import_file(controller.user_dir_basic,'user_pr.csv',index=2)
         controller.user_pr = df if b == True else controller.user_pr
-        controller.user_pr = controller.user_pr.sort_index()
+        controller.user_pr = controller.user_pr.sort_index(axis=1)
         tree.treeview_show(self.FPR_tree,controller.user_pr,100,100)
 
     def user_locations_add(self,location,country,controller):
@@ -1014,7 +1023,7 @@ class Basic_Information(ttk.Frame):
         controller.user_locations.append(location)
         controller.user_gcountry.loc[location] = country
         tree.treeview_show(self.FMGC_tree,controller.user_gcountry,150,150)
-        controller.user_gcountry.to_csv(controller.user_dir_basic+'user_gcountry.csv')
+        controller.user_gcountry.to_csv(controller.user_dir_basic/'user_gcountry.csv')
         controller.user_countries = list(set(controller.user_gcountry.loc[:,'country']))
         
         controller.user_clocation[country].append(location)
@@ -1035,7 +1044,7 @@ class Basic_Information(ttk.Frame):
         to_drop =list(set(controller.user_gcountry.index.tolist()).difference(set(controller.user_locations)))
         controller.user_gcountry= controller.user_gcountry.drop(index=to_drop)
         tree.treeview_show(self.FMGC_tree,controller.user_gcountry,150,150)
-        controller.user_gcountry.to_csv(controller.user_dir_basic+'user_gcountry.csv')
+        controller.user_gcountry.to_csv(controller.user_dir_basic/'user_gcountry.csv')
         controller.user_countries = list(set(controller.user_gcountry.loc[:,'country']))
         # update clocation
         self.update_clocation(controller)
@@ -1052,7 +1061,7 @@ class Basic_Information(ttk.Frame):
         controller.user_locations = []
         controller.user_gcountry= controller.user_gcountry.drop(index=controller.user_gcountry.index)
         tree.treeview_show(self.FMGC_tree,controller.user_gcountry,150,150)
-        controller.user_gcountry.to_csv(controller.user_dir_basic+'user_gcountry.csv')
+        controller.user_gcountry.to_csv(controller.user_dir_basic/'user_gcountry.csv')
         controller.user_countries = list(set(controller.user_gcountry.loc[:,'country']))
         # update clocation
         controller.user_clocation = defaultdict(list)
@@ -1107,23 +1116,24 @@ class Basic_Information(ttk.Frame):
 
         if to_add == [] and to_drop != []:
             controller.user_pr = controller.user_pr.loc[:,controller.user_t_s]
+            controller.user_pr = controller.user_pr.sort_index(axis=1)
 
         if to_add != []:
             controller.user_pr = controller.user_pr.drop(to_drop,axis=1)
             new_projection = misc.projection(controller.user_ps,to_add)
             new = controller.user_pr.columns.tolist() + to_add
             controller.user_pr = controller.user_pr.reindex(columns=new)
-            controller.user_pr.loc[:,to_add]=new_projection.loc[:,to_add]    
-            # controller.user_pr = misc.update_by_columns(controller.user_pr,to_add,new_projection,100)
-            
+            controller.user_pr.loc[:,to_add]=new_projection.loc[:,to_add]
+            controller.user_pr = controller.user_pr.sort_index(axis=1)   
+  
         self.save_to_csv(controller)
         self.refresh_tables(controller)
 
         self.update_user_locations_pages(controller)
 
     def save_to_csv(self,controller):
-        controller.user_ps.to_csv(controller.user_dir_basic+'user_ps.csv') 
-        controller.user_pr.to_csv(controller.user_dir_basic+'user_pr.csv') 
+        controller.user_ps.to_csv(controller.user_dir_basic/'user_ps.csv') 
+        controller.user_pr.to_csv(controller.user_dir_basic/'user_pr.csv') 
 
     def refresh_tables(self,controller,selected=None):
         tree.treeview_show(self.FPS_tree,controller.user_ps,[100,100,300],100,selected)
@@ -1448,7 +1458,7 @@ class H2_Production(ttk.Frame):
 
         controller.user_production_cost = controller.user_production_cost.round(2)
         tree.treeview_show(self.FC_tree,controller.user_production_cost,[100,100,60,60],100)
-        controller.user_production_cost.to_csv(controller.user_dir_production+'user_h2pcost.csv')
+        controller.user_production_cost.to_csv(controller.user_dir_production/'user_h2pcost.csv')
 
         for gpei in new_index:
             (break_c,break_f,break_v,break_ct,break_cd,h2_cost), _ = self.h2_production_cost(controller,gpei,tpd,year_2)
@@ -1456,7 +1466,7 @@ class H2_Production(ttk.Frame):
             controller.user_production_cost_2 = controller.user_production_cost_2.append(pd_series,ignore_index=False)
         
         controller.user_production_cost_2 = controller.user_production_cost_2.round(2)
-        controller.user_production_cost_2.to_csv(controller.user_dir_production +'user_h2pcost2.csv')
+        controller.user_production_cost_2.to_csv(controller.user_dir_production /'user_h2pcost2.csv')
 
         self.plot_h2cost(controller,year_1,year_2)
 
@@ -1469,7 +1479,6 @@ class H2_Production(ttk.Frame):
         (b,m)=controller.user_production_cost_2.shape
         if a !=0 and b !=0:
             self.fig_h2cost = production.break_down_bar(controller.user_production_cost.iloc[:,0:n-1],controller.user_production_cost_2.iloc[:,0:m-1],year_1,year_2)
-            self.fig_h2cost.savefig(controller.user_dir_production+'ProductionCostBreakdown.png',dpi=100,bbox_inches='tight')
             self.figure_h2cost=FigureCanvasTkAgg(self.fig_h2cost,self.canvas_h2cost)
             self.figure_h2cost.draw()
             self.figure_h2cost.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH,expand=1)
@@ -1490,20 +1499,20 @@ class H2_Production(ttk.Frame):
 
     def revise_h2p_tedp_current(self,controller,term):
         controller.user_h2p_tedp.loc[self.current_gpei,term] = float(self.entry_var[term].get())
-        controller.user_h2p_tedp.to_csv(controller.user_dir_production+'user_h2p_tedp.csv')
+        controller.user_h2p_tedp.to_csv(controller.user_dir_production/'user_h2p_tedp.csv')
         self.refresh_tables(controller)
 
     def revise_h2p_tedp(self,controller,row_val,col_val,new_value):
         controller.user_h2p_tedp.loc[row_val,col_val] = float(new_value)
-        controller.user_h2p_tedp.to_csv(controller.user_dir_production+'user_h2p_tedp.csv')
+        controller.user_h2p_tedp.to_csv(controller.user_dir_production/'user_h2p_tedp.csv')
 
     def revise_h2p_crfp(self,controller,row_val,col_val,new_value):
         controller.user_h2p_crfp.loc[row_val,col_val] = float(new_value)
-        controller.user_h2p_crfp.to_csv(controller.user_dir_production+'user_h2p_crfp.csv')
+        controller.user_h2p_crfp.to_csv(controller.user_dir_production/'user_h2p_crfp.csv')
     
     def revise_h2p_efp(self,controller,row_val,col_val,new_value):
         controller.user_h2p_efp.loc[row_val,col_val] = float(new_value)
-        controller.user_h2p_efp.to_csv(controller.user_dir_production+'user_h2p_efp.csv')
+        controller.user_h2p_efp.to_csv(controller.user_dir_production/'user_h2p_efp.csv')
 
     def search_default_h2p_tedp(self,controller):
         if controller.user_h2p_tedp.values != []:
@@ -1569,9 +1578,9 @@ class H2_Production(ttk.Frame):
         tree.treeview_show(self.FC_tree,controller.user_production_cost,[100,100,60,60],100)
 
     def save_to_csv(self,controller):
-        controller.user_h2p_efp.to_csv(controller.user_dir_production+'user_h2p_efp.csv')
-        controller.user_h2p_crfp.to_csv(controller.user_dir_production+'user_h2p_crfp.csv')
-        controller.user_h2p_tedp.to_csv(controller.user_dir_production+'user_h2p_tedp.csv')
+        controller.user_h2p_efp.to_csv(controller.user_dir_production/'user_h2p_efp.csv')
+        controller.user_h2p_crfp.to_csv(controller.user_dir_production/'user_h2p_crfp.csv')
+        controller.user_h2p_tedp.to_csv(controller.user_dir_production/'user_h2p_tedp.csv')
 
     def update_production_location_pages(self,controller): #update information to other pages
         try:
@@ -1824,7 +1833,7 @@ class H2_Demand(ttk.Frame):
     def revise_setting_current(self,controller,term):
         self.selected_proj_set.loc[self.current_cd,term] = float(self.entry_var[term].get())
         controller.user_proj_set.loc[self.current_cd,term] = float(self.entry_var[term].get())
-        controller.user_proj_set.to_csv(controller.user_dir_demand+'user_proj_set.csv')
+        controller.user_proj_set.to_csv(controller.user_dir_demand/'user_proj_set.csv')
         tree.treeview_show(self.FMFS_tree,self.selected_proj_set.iloc[:,1:],[100,100],60,sort_col=False)
 
     def set_setting(self,controller):  
@@ -1836,7 +1845,7 @@ class H2_Demand(ttk.Frame):
             self.selected_proj_set = pd.DataFrame(controller.default_proj_set.values,index=pd.MultiIndex.from_product([[self.selected_country],controller.default_proj_set.index], 
                 names=['country', 'sector']),columns = controller.default_proj_set.columns)
             controller.user_proj_set = controller.user_proj_set.append(self.selected_proj_set.loc[items],ignore_index=False)
-            controller.user_proj_set.to_csv(controller.user_dir_demand+'user_proj_set.csv')
+            controller.user_proj_set.to_csv(controller.user_dir_demand/'user_proj_set.csv')
             
         col = ['country','sector']
         col.extend(controller.user_clocation[self.selected_country])
@@ -1863,12 +1872,12 @@ class H2_Demand(ttk.Frame):
         item = (self.selected_country, val)
         self.selected_proj_set.loc[item,'select'] = self.FMFS_checkbutton_v[val].get()
         controller.user_proj_set.loc[item,'select'] = self.FMFS_checkbutton_v[val].get()
-        controller.user_proj_set.to_csv(controller.user_dir_demand+'user_proj_set.csv')
+        controller.user_proj_set.to_csv(controller.user_dir_demand/'user_proj_set.csv')
 
     def revise_setting(self,controller,row_val,col_val,new_value):
         self.selected_proj_set.loc[row_val,col_val] = float(new_value) 
         controller.user_proj_set.loc[row_val,col_val] = float(new_value)
-        controller.user_proj_set.to_csv(controller.user_dir_demand+'user_proj_set.csv')
+        controller.user_proj_set.to_csv(controller.user_dir_demand/'user_proj_set.csv')
 
     def revise_percentage(self,controller,row_val,col_val,new_value):
         self.current_per.loc[row_val,col_val] = float(new_value)
@@ -1880,7 +1889,7 @@ class H2_Demand(ttk.Frame):
             pass
         controller.user_h2de_c_all = controller.user_h2de_c_all.append(df,ignore_index=False) 
         controller.user_h2de_c_all = misc.round_df(controller.user_h2de_c_all,2)
-        controller.user_h2de_c_all.to_csv(controller.user_dir_demand+'user_h2de_c_all.csv')
+        controller.user_h2de_c_all.to_csv(controller.user_dir_demand/'user_h2de_c_all.csv')
         tree.treeview_show(self.FCD_tree,controller.user_h2de_c_all,[100,100],100)
         
     def import_file_h2de(self,controller): 
@@ -1966,7 +1975,7 @@ class H2_Demand(ttk.Frame):
         tree.treeview_show(self.FGD_tree,controller.user_h2de,200,100)
         
     def save_to_csv(self,controller):
-        controller.user_h2de.to_csv(controller.user_dir_demand+'user_h2de.csv')        
+        controller.user_h2de.to_csv(controller.user_dir_demand/'user_h2de.csv')        
 
     def update_demand_locations_pages(self,controller):
         try:
@@ -3120,6 +3129,8 @@ class H2_Transport(ttk.Frame):
             pass  
 
     def get_h2ip_h2ie(self,controller):
+        if self.FM_cbb_pg_var.get() != 0:
+            return
         location = self.FM_cbb_pg.get()
         i = self.FM_cbb_pi.get()
         l_i = location+'_'+i
@@ -3152,43 +3163,43 @@ class H2_Transport(ttk.Frame):
 
     def revise_dd(self,controller,row_val,col_val,new_value):
         controller.user_dd.loc[row_val,col_val] = float(new_value)
-        controller.user_dd.to_csv(controller.user_dir_transport+'user_dd.csv')
+        controller.user_dd.to_csv(controller.user_dir_transport/'user_dd.csv')
     def revise_h2t_tedt(self,controller,row_val,col_val,new_value):
         controller.user_h2t_tedt.loc[row_val,col_val] = float(new_value)
-        controller.user_h2t_tedt.to_csv(controller.user_dir_transport+'user_h2t_tedt.csv')
+        controller.user_h2t_tedt.to_csv(controller.user_dir_transport/'user_h2t_tedt.csv')
     def revise_h2t_crft(self,controller,row_val,col_val,new_value):
         controller.user_h2t_crft.loc[row_val,col_val] = float(new_value)
-        controller.user_h2t_crft.to_csv(controller.user_dir_transport+'user_h2t_crft.csv')
+        controller.user_h2t_crft.to_csv(controller.user_dir_transport/'user_h2t_crft.csv')
     def revise_h2t_eft(self,controller,row_val,col_val,new_value):
         controller.user_h2t_eft.loc[row_val,col_val] = float(new_value)
-        controller.user_h2t_eft.to_csv(controller.user_dir_transport+'user_h2t_eft.csv')
+        controller.user_h2t_eft.to_csv(controller.user_dir_transport/'user_h2t_eft.csv')
 
     def revise_h2s_teds(self,controller,row_val,col_val,new_value):
         controller.user_h2s_teds.loc[row_val,col_val] = float(new_value)
-        controller.user_h2s_teds.to_csv(controller.user_dir_transport+'user_h2s_teds.csv')
+        controller.user_h2s_teds.to_csv(controller.user_dir_transport/'user_h2s_teds.csv')
     def revise_h2s_crfs(self,controller,row_val,col_val,new_value):
         controller.user_h2s_crfs.loc[row_val,col_val] = float(new_value)
-        controller.user_h2s_crfs.to_csv(controller.user_dir_transport+'user_h2s_crfs.csv')    
+        controller.user_h2s_crfs.to_csv(controller.user_dir_transport/'user_h2s_crfs.csv')    
 
     def revise_delivery(self,controller,row_val,col_val,new_value):
         controller.user_delivery.loc[row_val,col_val] = float(new_value)
-        controller.user_delivery.to_csv(controller.user_dir_transport+'user_delivery.csv')
+        controller.user_delivery.to_csv(controller.user_dir_transport/'user_delivery.csv')
     def revise_h2e_tede(self,controller,row_val,col_val,new_value):
         controller.user_h2e_tede.loc[row_val,col_val] = float(new_value)
-        controller.user_h2e_tede.to_csv(controller.user_dir_transport+'user_h2e_tede.csv')
+        controller.user_h2e_tede.to_csv(controller.user_dir_transport/'user_h2e_tede.csv')
     def revise_h2e_crfe(self,controller,row_val,col_val,new_value):
         controller.user_h2e_crfe.loc[row_val,col_val] = float(new_value)
-        controller.user_h2e_crfe.to_csv(controller.user_dir_transport+'user_h2e_crfe.csv')
+        controller.user_h2e_crfe.to_csv(controller.user_dir_transport/'user_h2e_crfe.csv')
     def revise_h2e_efe(self,controller,row_val,col_val,new_value):
         controller.user_h2e_acfe.loc[row_val,col_val] = float(new_value)
-        controller.user_h2e_acfe.to_csv(controller.user_dir_transport+'user_h2e_acfe.csv')
+        controller.user_h2e_acfe.to_csv(controller.user_dir_transport/'user_h2e_acfe.csv')
         
     def revise_h2ip(self,controller,row_val,col_val,new_value):
         controller.user_h2ip.loc[row_val,col_val] = float(new_value)
-        controller.user_h2ip.to_csv(controller.user_dir_transport+'user_h2ip.csv')
+        controller.user_h2ip.to_csv(controller.user_dir_transport/'user_h2ip.csv')
     def revise_h2ie(self,controller,row_val,col_val,new_value):
         controller.user_h2ie.loc[row_val,col_val] = float(new_value)
-        controller.user_h2ie.to_csv(controller.user_dir_transport+'user_h2ie.csv')  
+        controller.user_h2ie.to_csv(controller.user_dir_transport/'user_h2ie.csv')  
 
     def search_default_dd(self,controller):
         self.cc_list = []
@@ -3322,29 +3333,29 @@ class H2_Transport(ttk.Frame):
                 
 
     def save_to_csv(self,controller):
-        pd.DataFrame(controller.user_gtii_dict,index=[0]).to_csv(controller.user_dir_transport+'user_h2t_tedt_dict.csv')
-        pd.DataFrame(controller.user_geii_dict,index=[0]).to_csv(controller.user_dir_transport+'user_h2e_tede_dict.csv')
-        pd.DataFrame(controller.user_gsi_dict,index=[0]).to_csv(controller.user_dir_transport+'user_h2s_teds_dict.csv')
-        pd.DataFrame(controller.user_delivery_i_dict,index=[0]).to_csv(controller.user_dir_transport+'user_delivery_dict.csv')
-        pd.DataFrame(controller.user_dd_ggi_dict,index=[0]).to_csv(controller.user_dir_transport+'user_dd_dict.csv')
+        pd.DataFrame(controller.user_gtii_dict,index=[0]).to_csv(controller.user_dir_transport/'user_h2t_tedt_dict.csv')
+        pd.DataFrame(controller.user_geii_dict,index=[0]).to_csv(controller.user_dir_transport/'user_h2e_tede_dict.csv')
+        pd.DataFrame(controller.user_gsi_dict,index=[0]).to_csv(controller.user_dir_transport/'user_h2s_teds_dict.csv')
+        pd.DataFrame(controller.user_delivery_i_dict,index=[0]).to_csv(controller.user_dir_transport/'user_delivery_dict.csv')
+        pd.DataFrame(controller.user_dd_ggi_dict,index=[0]).to_csv(controller.user_dir_transport/'user_dd_dict.csv')
         
-        controller.user_h2t_tedt.to_csv(controller.user_dir_transport+'user_h2t_tedt.csv')
-        controller.user_h2s_teds.to_csv(controller.user_dir_transport+'user_h2s_teds.csv')
-        controller.user_delivery.to_csv(controller.user_dir_transport+'user_delivery.csv')        
-        controller.user_h2e_tede.to_csv(controller.user_dir_transport+'user_h2e_tede.csv')                
-        controller.user_dd.to_csv(controller.user_dir_transport+'user_dd.csv')
+        controller.user_h2t_tedt.to_csv(controller.user_dir_transport/'user_h2t_tedt.csv')
+        controller.user_h2s_teds.to_csv(controller.user_dir_transport/'user_h2s_teds.csv')
+        controller.user_delivery.to_csv(controller.user_dir_transport/'user_delivery.csv')        
+        controller.user_h2e_tede.to_csv(controller.user_dir_transport/'user_h2e_tede.csv')                
+        controller.user_dd.to_csv(controller.user_dir_transport/'user_dd.csv')
 
-        controller.user_h2t_crft.to_csv(controller.user_dir_transport+'user_h2t_crft.csv')
-        controller.user_h2t_eft.to_csv(controller.user_dir_transport+'user_h2t_eft.csv')
-        controller.user_h2s_crfs.to_csv(controller.user_dir_transport+'user_h2s_crfs.csv')      
-        controller.user_h2e_crfe.to_csv(controller.user_dir_transport+'user_h2e_crfe.csv')  
-        controller.user_h2e_acfe.to_csv(controller.user_dir_transport+'user_h2e_acfe.csv')  
+        controller.user_h2t_crft.to_csv(controller.user_dir_transport/'user_h2t_crft.csv')
+        controller.user_h2t_eft.to_csv(controller.user_dir_transport/'user_h2t_eft.csv')
+        controller.user_h2s_crfs.to_csv(controller.user_dir_transport/'user_h2s_crfs.csv')      
+        controller.user_h2e_crfe.to_csv(controller.user_dir_transport/'user_h2e_crfe.csv')  
+        controller.user_h2e_acfe.to_csv(controller.user_dir_transport/'user_h2e_acfe.csv')  
 
-        controller.user_h2ip.to_csv(controller.user_dir_transport+'user_h2ip.csv')  
-        controller.user_h2ie.to_csv(controller.user_dir_transport+'user_h2ie.csv')  
+        controller.user_h2ip.to_csv(controller.user_dir_transport/'user_h2ip.csv')  
+        controller.user_h2ie.to_csv(controller.user_dir_transport/'user_h2ie.csv')  
 
-        misc.list_to_df(controller.user_hsc,'location_form_location_form').to_csv(controller.user_dir_transport+'user_hsc.csv')
-        controller.user_hsc_cost.to_csv(controller.user_dir_transport+'user_hsc_cost.csv')  
+        misc.list_to_df(controller.user_hsc,'location_form_location_form').to_csv(controller.user_dir_transport/'user_hsc.csv')
+        controller.user_hsc_cost.to_csv(controller.user_dir_transport/'user_hsc_cost.csv')  
 
 
     def update_pages(self,controller): #update information to other pages
@@ -3412,18 +3423,16 @@ class Optimization(ttk.Frame):
         self.FMFC_tree.bind('<<TreeviewSelect>>',lambda event:self.FMFC_tree_selected(controller))    
         
         self.display_option = tk.IntVar()
-        self.display_option.set(3)
-        self.FM_rb_1 = ttk.Radiobutton(self.frame_main, text='Single', variable=self.display_option,value=1,style='SgEC.TCheckbutton')
-        self.FM_rb_1.place(x=800,y=5,anchor="nw") 
-        self.FM_rb_2 = ttk.Radiobutton(self.frame_main, text='Multiple', variable=self.display_option,value=2,style='SgEC.TCheckbutton')
-        self.FM_rb_2.place(x=900,y=5,anchor="nw") 
-        self.FM_rb_3 = ttk.Radiobutton(self.frame_main, text='Display All', variable=self.display_option,value=3,style='SgEC.TCheckbutton')
+        self.display_option.set(2)
+        self.FM_rb_1 = ttk.Radiobutton(self.frame_main, text='Selected', variable=self.display_option,value=1,style='SgEC.TCheckbutton')
+        self.FM_rb_1.place(x=900,y=5,anchor="nw") 
+        self.FM_rb_3 = ttk.Radiobutton(self.frame_main, text='Display All', variable=self.display_option,value=2,style='SgEC.TCheckbutton')
         self.FM_rb_3.place(x=1000,y=5,anchor="nw") 
         self.FM_rb_3.bind('<Button-1>', lambda event:self.refresh_tables(controller,selected=None))   
 
         self.FM_button_add_frame = ttk.Button(self.frame_main,text='Add Table',style='SgEC3.TButton',command=lambda:self.res_frame_add(controller))   
         self.FM_button_add_frame.place(x=600,y=330,anchor="nw",width=120) 
-        self.FM_button_delete_frame = ttk.Button(self.frame_main,text='Delete Tabel',style='SgEC3.TButton',command=lambda:self.res_frame_delete(controller))   
+        self.FM_button_delete_frame = ttk.Button(self.frame_main,text='Delete Table',style='SgEC3.TButton',command=lambda:self.res_frame_delete(controller))   
         self.FM_button_delete_frame.place(x=740,y=330,anchor="nw",width=120) 
         self.FM_button_clear_frame = ttk.Button(self.frame_main,text='Delete All',style='SgEC3.TButton',command=lambda:self.res_frame_clear(controller))   
         self.FM_button_clear_frame.place(x=880,y=330,anchor="nw",width=120) 
@@ -3459,6 +3468,19 @@ class Optimization(ttk.Frame):
         
         'Total producation capacity, TPD':controller.user_result_prt,
         'New productaion capacity, TPD':controller.user_result_prn
+        }
+        self.res_dict_index ={'H2 Cost at the outlet of productaion, $/kg':3,
+        'H2 Cost at the inlet of terminal, $/kg':3,
+        'H2 Cost at the outlet of terminal, $/kg':3,
+        'H2 Cost at the outlet of end node, $/kg':3,
+
+        'Emissions factor at the outlet of productaion, kg CO2/kg H2':3,
+        'Emissions factor at the inlet of terminal, kg CO2/kg H2':3,
+        'Emissions factor at the outlet of terminal, kg CO2/kg H2':3,
+        'Emissions factor at the outlet of end node, kg CO2/kg H2':3,
+        
+        'Total producation capacity, TPD':5,
+        'New productaion capacity, TPD':5
         }
 
     def res_frame_add(self,controller):
@@ -3502,11 +3524,11 @@ class Optimization(ttk.Frame):
         if self.res_frame_box[key].get() =='':
             return
         self.res_frame_df[key] = self.res_dict[self.res_frame_box[key].get()]
-        tree.treeview_show(self.res_frame_tree[key],self.res_frame_df[key],200,100)    
+        tree.treeview_show(self.res_frame_tree[key],self.res_frame_df[key],50,100)    
         self.h2_curve(controller,key)
 
     def FMFC_tree_selected(self,controller):
-        if self.display_option.get()==3:
+        if self.display_option.get()==2:
             pass
         else:
             self.refresh_tables(controller,selected=tree.treeview_current_selection(self.FMFC_tree,value=True))
@@ -3523,11 +3545,11 @@ class Optimization(ttk.Frame):
             filename = "H2SC.gms"
         
         self.creat_gdx(controller)
-        # gamspy.copy_file(controller.user_dir_optimization,filename)
-        # self.db = gamspy.run_gams(controller.user_dir_optimization,filename,controller)
-        # self.load_result(controller)
+        gamspy.copy_file(controller.user_dir_optimization,filename)
+        self.db = gamspy.run_gams(controller.user_dir_optimization,filename,controller)
+        self.load_result(controller)
 
-        # self.FM_var_case.set('')
+        self.FM_var_case.set('')
 
     def creat_gdx(self,controller):
         gamspy.export_gdx(controller,dir=controller.user_dir_optimization)
@@ -3540,15 +3562,16 @@ class Optimization(ttk.Frame):
         TAC = gamspy.read_result_single(self.db,'TC')
         TCO2 = gamspy.read_result_single(self.db,'TCO2')
 
-        [cgp,cgta,cgtb,cgu] = gamspy.read_result(self.db,name=['cgp','cgta','cgtb','cgu'],prefix=self.FM_var_case.get(),axis_name='Index')
-        [c2gp,c2gta,c2gtb,c2gu] = gamspy.read_result(self.db,name=['c2gp','c2gta','c2gtb','c2gu'],prefix=self.FM_var_case.get(),axis_name='Index')
-        [prt,prn] = gamspy.read_result(self.db,name=['nzprt','nzprn'],prefix=self.FM_var_case.get(),axis_name='Index')
+        [cgp,cgta, cgtb, cgu]= gamspy.read_result(self.db,name=['cgp','cgta','cgtb','cgu'],prefix=self.FM_var_case.get(),axis_name=['case','location','form'])
+              
+        [c2gp,c2gta,c2gtb,c2gu] = gamspy.read_result(self.db,name=['c2gp','c2gta','c2gtb','c2gu'],prefix=self.FM_var_case.get(),axis_name=['case','location','form'])
+        [prt,prn] = gamspy.read_result(self.db,name=['nzprt','nzprn'],prefix=self.FM_var_case.get(),axis_name=['case','location','production','energy','form'])
         
         self.FM_var_TAC.set(TAC)
         self.FM_var_TCO2.set(TCO2)
 
-        new_df = pd.DataFrame({'Case':self.FM_var_case.get(),'TAC':TAC,'TCO2':TCO2})
-        new_df.set_index('Case',inplace=True)
+        new_df = pd.DataFrame({'case':self.FM_var_case.get(),'TAC':TAC,'TCO2':TCO2})
+        new_df.set_index('case',inplace=True)
         controller.user_result = self.add_result(controller.user_result,new_df)
 
         controller.user_result_cgp = self.add_result(controller.user_result_cgp,cgp)
@@ -3569,7 +3592,7 @@ class Optimization(ttk.Frame):
         for key in self.res_frame:
             self.res_frame_combobox(controller,key=key)
 
-        tree.treeview_show(self.FMFC_tree,controller.user_result,100,100,None)   
+        tree.treeview_show(self.FMFC_tree,controller.user_result,50,100,None)   
         self.refresh_tables(controller)
         self.save_to_csv(controller)
 
@@ -3610,7 +3633,7 @@ class Optimization(ttk.Frame):
         selected_item = []
         for i in selected:
             for k in df.index.tolist():
-                if k.startswith(i):
+                if i in k:
                     selected_item.append(k)
         if ind ==1:
             return selected_item
@@ -3625,26 +3648,26 @@ class Optimization(ttk.Frame):
         if selected != None:
             for key in self.res_frame:
                 selected_item = self.get_case_result(self.res_frame_df[key],selected)
-                tree.treeview_show(self.res_frame_tree[key],self.res_frame_df[key],200,100,selected_item) 
+                tree.treeview_show(self.res_frame_tree[key],self.res_frame_df[key],50,100,selected_item) 
         else:
             for key in self.res_frame:
-                tree.treeview_show(self.res_frame_tree[key],self.res_frame_df[key],200,100)
+                tree.treeview_show(self.res_frame_tree[key],self.res_frame_df[key],50,100)
 
     def save_to_csv(self,controller):
-        controller.user_result.to_csv(controller.user_dir_optimization+'user_result.csv')  
+        controller.user_result.to_csv(controller.user_dir_optimization/'user_result.csv')  
 
-        controller.user_result_cgp.to_csv(controller.user_dir_optimization+'user_result_cgp.csv')  
-        controller.user_result_cgta.to_csv(controller.user_dir_optimization+'user_result_cgta.csv')  
-        controller.user_result_cgtb.to_csv(controller.user_dir_optimization+'user_result_cgtb.csv')  
-        controller.user_result_cgu.to_csv(controller.user_dir_optimization+'user_result_cgu.csv')  
+        controller.user_result_cgp.to_csv(controller.user_dir_optimization/'user_result_cgp.csv')  
+        controller.user_result_cgta.to_csv(controller.user_dir_optimization/'user_result_cgta.csv')  
+        controller.user_result_cgtb.to_csv(controller.user_dir_optimization/'user_result_cgtb.csv')  
+        controller.user_result_cgu.to_csv(controller.user_dir_optimization/'user_result_cgu.csv')  
 
-        controller.user_result_c2gp.to_csv(controller.user_dir_optimization+'user_result_c2gp.csv')  
-        controller.user_result_c2gta.to_csv(controller.user_dir_optimization+'user_result_c2gta.csv')  
-        controller.user_result_c2gtb.to_csv(controller.user_dir_optimization+'user_result_c2gtb.csv')  
-        controller.user_result_c2gu.to_csv(controller.user_dir_optimization+'user_result_c2gu.csv')  
+        controller.user_result_c2gp.to_csv(controller.user_dir_optimization/'user_result_c2gp.csv')  
+        controller.user_result_c2gta.to_csv(controller.user_dir_optimization/'user_result_c2gta.csv')  
+        controller.user_result_c2gtb.to_csv(controller.user_dir_optimization/'user_result_c2gtb.csv')  
+        controller.user_result_c2gu.to_csv(controller.user_dir_optimization/'user_result_c2gu.csv')  
 
-        controller.user_result_prt.to_csv(controller.user_dir_optimization+'user_result_prt.csv')  
-        controller.user_result_prn.to_csv(controller.user_dir_optimization+'user_result_prn.csv')  
+        controller.user_result_prt.to_csv(controller.user_dir_optimization/'user_result_prt.csv')  
+        controller.user_result_prn.to_csv(controller.user_dir_optimization/'user_result_prn.csv')  
 
     def h2_curve(self,controller,key):
         try: 
@@ -3653,12 +3676,20 @@ class Optimization(ttk.Frame):
             pass
         except KeyError:
             pass
+        if len(self.res_frame_df[key].index.tolist()) == 0:
+            return
+        else:
+            index_n = len(self.res_frame_df[key].index.tolist()[0])
 
-        selected = tree.treeview_current_selection(self.res_frame_tree[key],value=True)
+        selected = tree.treeview_current_selection(self.res_frame_tree[key],value=True,index=index_n)
         if selected !=[]:
-            sub_data = self.res_frame_df[key].loc[selected]
-        else: 
-            sub_data = self.res_frame_df[key]
+            sub_data = self.res_frame_df[key].loc[selected].sort_index(axis=1)
+        else:
+            return 
+            sub_data = self.res_frame_df[key].sort_index(axis=1)
+        print
+        if sub_data.size == 0:
+            return
         title = self.res_frame_box[key].get()
         ylabel = self.res_frame_box[key].get().split(',')[1]
         fig= result_figure.curve_year([sub_data],xlabel='Year',ylabel=ylabel,title=[title])

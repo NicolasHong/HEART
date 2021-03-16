@@ -38,9 +38,9 @@ font3 = {'family' : 'Calibri','weight' : 'bold','size'   : 12,}
 
 ticks_font = font_manager.FontProperties(family='Cambria', style='normal',size=12, weight='bold', stretch='normal')
 
-docs_dir = os.path.join(BASE_DIR,'docs\\')
-docs_dir_default = os.path.join(docs_dir,'default\\')  
-docs_dir_default_transport = os.path.join(docs_dir_default,'h2_transport\\')   
+docs_dir = os.path.join(BASE_DIR,"doc")
+docs_dir_default = os.path.join(docs_dir,"default")  
+docs_dir_default_transport = os.path.join(docs_dir_default,"h2_transport")   
  
 def af(lt,rate=0.08):
     af = (rate*(1+rate)**lt)/((1+rate)**lt-1)

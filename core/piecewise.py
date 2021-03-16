@@ -14,17 +14,17 @@ import pandas as pd
 import math
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg,NavigationToolbar2Tk
-import win32api,win32con
 import re
 
 from gams import *
-import os
+import os,pathlib
 import sys
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.append(BASE_DIR)
-docs_dir = os.path.join(BASE_DIR,'docs\\')
-docs_dir_gams = os.path.join(docs_dir,'GAMS\\')
+BASE_DIR = pathlib.Path(__file__).parent.parent
+sys.path.append(str(BASE_DIR))
+
+docs_dir = BASE_DIR/"docs"
+docs_dir_gams = docs_dir/"GAMS"
 
 def run_gams(filename,xx,yy,c,s,lo,up,t,de,mi,mk,time):
     #wdir=os.getcwd()

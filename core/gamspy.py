@@ -8,14 +8,13 @@ from __future__ import print_function
 import numpy as np
 import pandas as pd
 import math
-import win32api,win32con
 import re
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg,NavigationToolbar2Tk
 from matplotlib.ticker import MultipleLocator, FormatStrFormatter, FuncFormatter 
 from matplotlib import rc, font_manager
 import seaborn as sns
-import os,shutil
+import os,shutil,pathlib
 import sys
 
 sns.set_style('whitegrid') 
@@ -35,44 +34,30 @@ ticks_font = font_manager.FontProperties(family='Calibri', style='normal',size=1
 from gams import *
 import os
 import sys
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE_DIR = pathlib.Path(__file__).parent.parent
 
-docs_dir = os.path.join(BASE_DIR,'docs\\')
-docs_dir_figure = os.path.join(docs_dir,'figure\\')
-docs_dir_user = os.path.join(BASE_DIR,'docs_user\\')
-docs_dir_default = os.path.join(docs_dir,'default\\')  
-docs_dir_gams = os.path.join(docs_dir,'GAMS\\')  
+docs_dir = BASE_DIR/"docs"
+docs_dir_default = docs_dir/"default"
+docs_dir_default_optimization = docs_dir_default/"optimization"
   
 def run_gams(dir,filename,controller):
     if len(sys.argv) > 1:        
-        ws = GamsWorkspace(system_directory = sys.argv[1])
+        ws = GamsWorkspace(working_directory=dir,system_directory = sys.argv[1])
     else:
-        ws = GamsWorkspace(dir)
-
-    # db = ws.add_database() #prepare a gdx database for gams, refer to transport4.py about importing data from python data strucuture
-    # opt = ws.add_options()
-    # opt.all_model_types = "cplex"        
-    # # file = open(os.path.join(ws.working_directory, "xpress.opt"), "w")
-    # # file.write("algorithm=barrier")
-    # # file.close()         
-    # # opt.defines["gdxincname"] = db.name    
-    # t1 = ws.add_job_from_string(get_model_text())   # Need to define a get_model_text function
-    # opt.optfile = 1   
+        ws = GamsWorkspace(working_directory=dir,system_directory=None)
 
     t1 = ws.add_job_from_file(filename)  # Need to save .gms file in docs_dir
     t1.run(output=sys.stdout,create_out_db=False) #databases = db,
     # db = t1.out_db # result databank, gdx file
-    # t1.out_db.export(os.path.join(ws.working_directory, "result.gdx"))
     db = ws.add_database_from_gdx('H2SCResult.gdx')
     return db
     
 def export_gdx(controller,dir,category=''):
     if len(sys.argv) > 1:        
-        ws = GamsWorkspace(system_directory = sys.argv[1])
+        ws = GamsWorkspace(working_directory=dir,system_directory = sys.argv[1])
     else:
-        ws = GamsWorkspace(dir)
+        ws = GamsWorkspace(working_directory=dir,system_directory=None)
     db = ws.add_database()
-    
     # Define Sets first
     c = db.add_set("c", 1, "Countries")
     if controller.user_countries != []:
@@ -151,11 +136,13 @@ def export_gdx(controller,dir,category=''):
         efsf = db.add_parameter_dc("efsf", [g,t], "Emissions facotr of shipping fuel, kg CO2/kg")
         fpt = db.add_parameter_dc("fpt", [g,t], "Fuel price of trucking, $/L")
         fps = db.add_parameter_dc("fps", [g,t], "Fuel price of shipping, $/tonne")
+        ir = db.add_parameter_dc("ir", [g,t], "Inflation rate compared to the previous year")
+        
         
         for location in controller.user_locations:
             for year in controller.user_t_s:
                 lfg.add_record([location,year]).value = float(controller.user_pr.loc[(location,'LF'),year])
-                rateg.add_record([location,year]).value = float(controller.user_pr.loc[(location,'LF'),year])
+                rateg.add_record([location,year]).value = float(controller.user_pr.loc[(location,'Rate'),year])
                 gridp.add_record([location,year]).value = float(controller.user_pr.loc[(location,'GridP'),year])
                 gridef.add_record([location,year]).value = float(controller.user_pr.loc[(location,'GridEF'),year])
 
@@ -168,6 +155,7 @@ def export_gdx(controller,dir,category=''):
                 efsf.add_record([location,year]).value = float(controller.user_pr.loc[(location,'EFSF'),year])
                 fpt.add_record([location,year]).value = float(controller.user_pr.loc[(location,'FPT'),year])
                 fps.add_record([location,year]).value = float(controller.user_pr.loc[(location,'FPS'),year])
+                ir.add_record([location,year]).value = float(controller.user_pr.loc[(location,'IR'),year])
                                                               
         db.export("H2SCDataBasic.gdx")
 
@@ -279,14 +267,26 @@ def export_gdx(controller,dir,category=''):
                 (location,location2) = tuple(item.split('_'))
                 distance.add_record([location,location2,index]).value = float(controller.user_dd.loc[item,index])
 
+        h2ip = db.add_parameter_dc("h2ip", [g,i,t], "Imported H2 price")
+        for item in controller.user_h2ip.index.tolist():
+            for year in controller.user_h2ip.columns.tolist():
+                (location,form) = tuple(item.split('_'))
+                h2ip.add_record([location,form,year]).value = float(controller.user_h2ip.loc[item,year])        
+        h2ie = db.add_parameter_dc("h2ie", [g,i,t], "Imported H2 emission factor")
+        for item in controller.user_h2ie.index.tolist():
+            for year in controller.user_h2ie.columns.tolist():
+                (location,form) = tuple(item.split('_'))
+                h2ie.add_record([location,form,year]).value = float(controller.user_h2ie.loc[item,year])        
+
+
         db.export("H2SCDataH2TH2S.gdx")
 
     if category == 'Others':
         
         db.export("H2SCDataOthers.gdx")
 
-def copy_file(dir,filename = 'H2SC.gms',dir_source=docs_dir_gams):
-    filePath = dir_source + filename
+def copy_file(dir,filename = 'H2SC.gms',dir_source=docs_dir_default_optimization):
+    filePath = dir_source / filename
     shutil.copy(filePath, dir)
 
 def read_result_single(db,name):
@@ -294,31 +294,51 @@ def read_result_single(db,name):
     return res
 
 def read_result(db,name,prefix,axis_name):
-    # t = [ rec.keys[0] for rec in db["t"] ]
-    # costt = {rec.keys[0]:rec.value for rec in db["costt"] }
-    # cgdd = dict( (tuple(rec.keys), rec.value) for rec in db["cgdd"] )
-    # PRT = dict( (tuple(rec.keys), rec.level) for rec in db["PRT"] )
     result = []
     for n in name:
         result_dict={}
         for rec in db[n]:
-            new_key = prefix + '_' + connect(rec.keys[:-1])
+            new_key = (prefix,) + tuple(rec.keys[:-1])
             if new_key not in result_dict:
                 result_dict[new_key] = {rec.keys[-1]:rec.value}
             else:
                 temp = result_dict[new_key]
-                temp[rec.keys[-1]] = rec.value
+                temp[rec.keys[-1]] = rec.value  # parameters: use rec.value variables: use rec.level
                 result_dict[new_key] = temp
         result_df = pd.DataFrame.from_dict(result_dict,orient='index')
-        result_df = result_df.rename_axis(axis_name)
+        try: # If result_df.empty != Ture:
+            result_df.index.names = axis_name
+        except ValueError:
+            pass
         result.append(result_df)
     return result
 
-def connect(l):
-    r = str(l[0])
-    for i in l[1:]:
-        r = r + '_' + str(i)
-    return r
+# def read_result(db,name,prefix,axis_name):
+#     # t = [ rec.keys[0] for rec in db["t"] ]
+#     # costt = {rec.keys[0]:rec.value for rec in db["costt"] }
+#     # cgdd = dict( (tuple(rec.keys), rec.value) for rec in db["cgdd"] )
+#     # PRT = dict( (tuple(rec.keys), rec.level) for rec in db["PRT"] )
+#     result = []
+#     for n in name:
+#         result_dict={}
+#         for rec in db[n]:
+#             new_key = prefix + '_' + connect(rec.keys[:-1])
+#             if new_key not in result_dict:
+#                 result_dict[new_key] = {rec.keys[-1]:rec.value}
+#             else:
+#                 temp = result_dict[new_key]
+#                 temp[rec.keys[-1]] = rec.value
+#                 result_dict[new_key] = temp
+#         result_df = pd.DataFrame.from_dict(result_dict,orient='index')
+#         result_df = result_df.rename_axis(axis_name)
+#         result.append(result_df)
+#     return result
+
+# def connect(l):
+#     r = str(l[0])
+#     for i in l[1:]:
+#         r = r + '_' + str(i)
+#     return r
 
 if __name__ == '__main__':
     pass

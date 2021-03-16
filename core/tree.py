@@ -13,14 +13,13 @@ from tkinter import messagebox
 import numpy as np
 import pandas as pd
 import math
-import win32api,win32con
 import re
 
-import os
+import os,pathlib
 import sys
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.append(BASE_DIR)
+BASE_DIR = pathlib.Path(__file__).parent.parent
+sys.path.append(str(BASE_DIR))
 
 from core import custom
 
@@ -77,7 +76,8 @@ def treeview_set_value(event,tv,first_col_width,col_width,controller_fun,control
             try:
                 f = float(newvalue)                
             except ValueError:
-                win32api.MessageBox(0, "Please enter a value", "Warning",win32con.MB_ICONWARNING)                
+                # win32api.MessageBox(0, "Please enter a value", "Warning",win32con.MB_ICONWARNING)      
+                messagebox.showinfo('Warning','Please enter a value')          
                 return 1
             tv.set(item, column=column, value=newvalue)
             
@@ -152,7 +152,8 @@ def treeview_sort_column(tv, col, reverse):
     try:
         l = [(float(tv.set(k, col)), k) for k in tv.get_children('')]                
     except ValueError:
-        win32api.MessageBox(0, "Cannot be sorted", "Warning",win32con.MB_ICONWARNING)
+        # win32api.MessageBox(0, "Cannot be sorted", "Warning",win32con.MB_ICONWARNING)
+        messagebox.showinfo('Warning','Cannot be sorted!')    
         return
     l.sort(reverse=reverse) # reverse=True decreasing order reverse=False increasing order
     for index, (val, k) in enumerate(l):

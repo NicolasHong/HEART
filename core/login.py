@@ -16,20 +16,21 @@ from tkinter import messagebox
 
 import pandas as pd
 import numpy as np
-import os
+import os,pathlib
 import sys
 import hashlib
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))#abspath return the absolute path, dirname return the upper path
-sys.path.append(BASE_DIR)#add dir to sys path
+BASE_DIR = pathlib.Path(__file__).parent.parent
+sys.path.append(str(BASE_DIR))
+
 from core import gui
 from core import custom
 from core import miscellaneous as misc
 
-docs_dir = os.path.join(BASE_DIR,'docs\\')
-docs_dir_figure = os.path.join(docs_dir,'figure\\')
-docs_dir_password = os.path.join(docs_dir,'password\\')
-docs_dir_user = os.path.join(BASE_DIR,'docs_user\\')
+docs_dir = BASE_DIR/"docs"
+docs_dir_figure = docs_dir/"figure"
+docs_dir_password = docs_dir/"password"
+docs_dir_user = BASE_DIR/"docs_user"
 
 class Login(tk.Tk):
     def __init__(self,*args,**kwargs):
@@ -53,7 +54,7 @@ class Login(tk.Tk):
         Get user ID and password information
         """   
 
-        self.db=pd.read_csv(docs_dir_password + 'UserPassword.csv')    
+        self.db=pd.read_csv(docs_dir_password / 'UserPassword.csv')    
         self.db = self.db.set_index('User_ID',drop=True)
         self.user_id = self.db.index.tolist()        
         
@@ -62,7 +63,7 @@ class Login(tk.Tk):
         Add widgets, including logos, labels and entries for ID and passwords. 
         """    
 
-        self.logo_image_file = tk.PhotoImage(file=docs_dir_figure + 'Welcome.png') 
+        self.logo_image_file = tk.PhotoImage(file=docs_dir_figure / 'Welcome.png') 
         self.logo = ttk.Label(self,image=self.logo_image_file,style='SgEC2.TLabel')  
         self.logo.place(x=225,y=0,anchor="n")
         
@@ -103,7 +104,7 @@ class Login(tk.Tk):
                 tk.messagebox.showinfo(title='SgECH2Tool', message=user_id +' exists!')
             else:
                 self.db.loc[user_id] = [password_md5,'User']
-                self.db.to_csv(docs_dir_password + 'UserPassword.csv')
+                self.db.to_csv(docs_dir_password / 'UserPassword.csv')
                 tk.messagebox.showinfo(title='SgECH2Tool', message='Done! Welcome, ' + user_id)
                 # misc.send_mail(user_id)
     
@@ -175,8 +176,8 @@ def creat_path(user_id):
     Creat a path for the user. Check if the path exists first.
     """     
 
-    user_dir =  os.path.join(docs_dir_user,user_id)
-    isExists=os.path.exists(user_dir)
+    user_dir =  docs_dir_user/user_id
+    isExists=pathlib.Path.exists(user_dir)
     if not isExists:
         '''
         os.mkdir(path) vs os.makedirs(path)   os.mkdir works only when the parent path exits.

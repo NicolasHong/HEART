@@ -13,11 +13,10 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg,NavigationToolba
 from matplotlib.ticker import MultipleLocator, FormatStrFormatter
 from matplotlib import rc, font_manager
 import seaborn as sns
-import win32api,win32con
 import re
 
 from gams import *
-import os
+import os,pathlib
 import sys
 
 sns.set_style('whitegrid') 
@@ -33,8 +32,8 @@ font3 = {'family' : 'Calibri','weight' : 'bold','size'   : 12,}
 
 ticks_font = font_manager.FontProperties(family='Cambria', style='normal',size=12, weight='bold', stretch='normal')
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.append(BASE_DIR)
+BASE_DIR = pathlib.Path(__file__).parent.parent
+sys.path.append(str(BASE_DIR))
 
 def break_down_bar(df,df2,year_1,year_2):   
     fig, ax = plt.subplots(nrows=1, ncols=1,figsize=(12,8))#,        

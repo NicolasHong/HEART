@@ -11,16 +11,14 @@ from tkinter import ttk
 from tkinter import messagebox
 import numpy as np
 import pandas as pd
-import win32api,win32con
 import re
 
-import os
+import os,pathlib
 import sys
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.append(BASE_DIR)
-
-docs_dir = os.path.join(BASE_DIR,'docs\\')
+BASE_DIR = pathlib.Path(__file__).parent.parent
+sys.path.append(str(BASE_DIR))
+docs_dir = BASE_DIR / "docs"
 
 class C_Style(object):
     def __init__(self):
@@ -58,7 +56,7 @@ class C_Style(object):
         self.customed_style.configure('SgEC5.TLabel',font=self.f2, foreground='navy',background='white') 
         self.customed_style.configure('SgEC6.TLabel',font=self.f5, foreground='black',background='white') 
 
-        self.customed_style.configure('SgEC1.TEntry',font=self.f5, foreground='red',background='red',borderwidth=5) 
+        self.customed_style.configure('SgEC1.TEntry',font=self.f5, foreground='red',background='white',borderwidth=5) 
         # self.customed_style.configure('SgEC1.TButton',font=self.f3, foreground='black',background='white') 
         # self.customed_style.configure('SgEC2.TButton',font=self.f4, foreground='black',background='white') 
         # self.customed_style.configure('SgEC3.TButton',font=self.f5, foreground='black',background='white') 

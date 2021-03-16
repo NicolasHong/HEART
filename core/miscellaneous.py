@@ -13,30 +13,28 @@ from tkinter import messagebox
 import numpy as np
 import pandas as pd
 import math
-import win32api,win32con
 import re
 import time
 
-import os,shutil
+import os,shutil,pathlib
 import sys
 import zipfile,tarfile,gzip
 from functools import wraps
-
 
 import smtplib
 from email.mime.text import MIMEText
 from email.utils import formataddr
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.append(BASE_DIR)
+BASE_DIR = pathlib.Path(__file__).parent.parent
+sys.path.append(str(BASE_DIR))
 
 from core import custom
 from core import tree
 
-docs_dir = os.path.join(BASE_DIR,'docs\\')
-docs_dir_default = os.path.join(docs_dir,'default\\')  
-docs_dir_default_basic = os.path.join(docs_dir_default,'basic_information\\')  
-            
+docs_dir = BASE_DIR / "docs"
+docs_dir_default = docs_dir / "default"
+docs_dir_default_basic = docs_dir_default /"basic_information"
+         
 def read_set(filename):
     """
     Read 'Set' from a csv file, given by filename
@@ -107,7 +105,7 @@ def read_green_gray_blue(filename):
     Read green, gray, blue H2 production technologies and resources.
     """
 
-    data = read_set(docs_dir_default_basic + 'DefaultSets.csv')
+    data = read_set(docs_dir_default_basic / 'DefaultSets.csv')
     default_p = data[2]
     default_e = data[3]
     graybluegreen = pd.read_csv(filename)
@@ -148,7 +146,7 @@ def read_csv(filename,method=1,index=1,default=None):
     Default as None because no default data is required when loading default data.
     """
     
-    if os.path.exists(filename) == False:
+    if pathlib.Path.exists(filename) == False:
         default_blank = default.drop(default.index,axis=0)
         return default_blank
     pd_data =pd.read_csv(filename) 
@@ -513,12 +511,12 @@ def create_dir(source_dir):
     return path.
     """
 
-    basic_information = source_dir + 'basic_information\\'
-    h2_production = source_dir + 'h2_production\\'
-    h2_demand = source_dir + 'h2_demand\\'
-    h2_transport = source_dir + 'h2_transport\\'
-    optimization = source_dir + 'optimization\\'
-    tool = source_dir +'tool\\'
+    basic_information = source_dir/"basic_information"
+    h2_production = source_dir/"h2_production"
+    h2_demand = source_dir/"h2_demand"
+    h2_transport = source_dir/"h2_transport"
+    optimization = source_dir/"optimization"
+    tool = source_dir/"tool" 
 
     try:
         os.mkdir(basic_information)

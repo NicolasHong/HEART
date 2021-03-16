@@ -1,4 +1,3 @@
-
 # -*- coding: utf-8 -*-
 """
 Toplevel of Tool GUI and Frames 
@@ -17,31 +16,30 @@ import pandas as pd
 import math
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg,NavigationToolbar2Tk
-import win32api,win32con
 import re
 
 from gams import *
-import os
+import os,pathlib
 import sys
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.append(BASE_DIR)
+BASE_DIR = pathlib.Path(__file__).parent.parent
+sys.path.append(str(BASE_DIR))
 
 from core import tree
 from core import piecewise
 from core import electrolysis as we
 from core import custom
-from core import projection
+# from core import projection
 from core import miscellaneous as misc
 from core import transport
 from core import transport_figure
 
-docs_dir = os.path.join(BASE_DIR,'docs\\')
-docs_dir_figure = os.path.join(docs_dir,'figure\\')
-docs_dir_user = os.path.join(BASE_DIR,'docs_user\\')
-docs_dir_default = os.path.join(docs_dir,'default\\')  
-docs_dir_default_production = os.path.join(docs_dir_default,'h2_production\\')  
-docs_dir_default_transport = os.path.join(docs_dir_default,'h2_transport\\')   
+docs_dir = BASE_DIR/"docs"
+docs_dir_figure = docs_dir/"figure"
+docs_dir_user = BASE_DIR/"docs_user"
+docs_dir_default = docs_dir/"default"  
+docs_dir_default_production = docs_dir_default/"h2_production"
+docs_dir_default_transport = docs_dir_default/"h2_transport"
 
 class AppGUI_tool(tk.Tk,tk.Toplevel):
         
@@ -87,7 +85,7 @@ class AppGUI_tool(tk.Tk,tk.Toplevel):
     def create_title_label(self):
         self.l_title = ttk.Label(self,text='HEART',style='SgEC1.TLabel')      # u'H\u2082ERO' 
         self.l_title.place(x=10,y=20,anchor="w")      
-        self.logo_image_file = tk.PhotoImage(file=docs_dir_figure + 'Logo.png') 
+        self.logo_image_file = tk.PhotoImage(file=docs_dir_figure / 'Logo.png') 
         self.logo = ttk.Label(self,image=self.logo_image_file)  #, bd=0height=40,width=280,bg='white',
         self.logo.place(x=1280,y=20,anchor="e")
         
@@ -98,24 +96,24 @@ class AppGUI_tool(tk.Tk,tk.Toplevel):
             if controller ==  None:
                 controller = self
                 
-                self.default_we = misc.read_csv(docs_dir_default_production + 'DefaultWE.csv') 
+                self.default_we = misc.read_csv(docs_dir_default_production / 'DefaultWE.csv') 
                 self.user_we = self.default_we.drop(self.default_we.index,axis=0)
                 self.user_b_y = 2021
                 self.user_e_y = 2050
                 self.user_t=np.arange(self.user_b_y,self.user_e_y+1,1)
-                self.user_dir = os.path.join(docs_dir_user,'User\\') 
+                self.user_dir = docs_dir_user/"User" 
                 try:
-                    os.mkdir(self.user_dir + 'tool\\')
+                    pathlib.Path.mkdir(self.user_dir/"tool")
                 except FileExistsError:
                     pass
-                self.user_dir_tool = os.path.join(self.user_dir,'tool\\')    
+                self.user_dir_tool = self.user_dir/"tool"   
 
-                self.default_pathway = misc.read_csv(docs_dir_default_transport + 'DefaultPathway.csv') 
-                self.default_path = misc.read_csv(docs_dir_default_transport + 'DefaultPath.csv') 
-                self.default_h2e_tede = misc.read_csv(docs_dir_default_transport + 'DefaultH2E_TEDE.csv') 
-                self.default_delivery = misc.read_csv(docs_dir_default_transport + 'DefaultDelivery.csv')
-                self.default_h2t_tedt = misc.read_csv(docs_dir_default_transport + 'DefaultH2T_TEDT.csv') 
-                self.default_h2s_teds = misc.read_csv(docs_dir_default_transport + 'DefaultH2S_TEDS.csv') 
+                self.default_pathway = misc.read_csv(docs_dir_default_transport / 'DefaultPathway.csv') 
+                self.default_path = misc.read_csv(docs_dir_default_transport / 'DefaultPath.csv') 
+                self.default_h2e_tede = misc.read_csv(docs_dir_default_transport / 'DefaultH2E_TEDE.csv') 
+                self.default_delivery = misc.read_csv(docs_dir_default_transport / 'DefaultDelivery.csv')
+                self.default_h2t_tedt = misc.read_csv(docs_dir_default_transport / 'DefaultH2T_TEDT.csv') 
+                self.default_h2s_teds = misc.read_csv(docs_dir_default_transport / 'DefaultH2S_TEDS.csv') 
 
             tab = F(self.tabControl,controller)
             self.tabControl.add(tab, text=F.__name__.replace('_',' '))
@@ -586,7 +584,8 @@ class Water_Electrolysis(ttk.Frame):
         self.we_t = self.we_t.round({'Year':0,'Eic':1, 'SL':1, 'Ref_CAPEX':1, 'Power':1, 'Cost':1})   
         self.we_t[u'Eff'] = self.we_t[u'Eff'].apply(lambda x: format(x, '.1%'))         
 
-        name = controller.user_dir_tool + 'user_' + self.cbb1.get() +'.csv'         
+        filename = 'user_' + self.cbb1.get() +'.csv'
+        name = controller.user_dir_tool / filename       
         self.we_t.to_csv(name,index=False)
 
         tree.treeview_show(self.tree,self.we_t,100,100)
@@ -623,7 +622,7 @@ class Water_Electrolysis(ttk.Frame):
             controller.user_we = controller.user_we.append(controller.default_we.loc[self.selected_p],ignore_index=False)  
             for column in self.columns:
                 self.entry_var[column].set(round(controller.user_we.loc[self.selected_p,column],4))       
-            controller.user_we.to_csv(controller.user_dir_tool+'user_we.csv')                   
+            controller.user_we.to_csv(controller.user_dir_tool/'user_we.csv')                   
 
         # default data assume exponential    
         self.cbb2.current(2)
@@ -634,7 +633,7 @@ class Water_Electrolysis(ttk.Frame):
     def update_we_data(self,event,controller,column):
         self.selected_p = self.cbb1.get() 
         controller.user_we.loc[self.selected_p,column] = self.entry_var[column].get()
-        controller.user_we.to_csv(controller.user_dir_tool+'user_we.csv')
+        controller.user_we.to_csv(controller.user_dir_tool/'user_we.csv')
 
         self.we_cal('',controller)
         self.we_proj_cal('',controller)
