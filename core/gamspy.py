@@ -170,17 +170,17 @@ def export_gdx(controller,dir,category=''):
                 (location,technology,energy,form) = item
                 tedp.add_record([location,technology,energy,form,index]).value = float(controller.user_h2p_tedp.loc[item,index])
 
-        crfp = db.add_parameter_dc("crfp", [p,e,i,t], "Cost reduction factor of production")
+        crfp = db.add_parameter_dc("crfp", [g,p,e,i,t], "Cost reduction factor of production")
         for item in controller.user_h2p_crfp.index.tolist():
             for time in controller.user_h2p_crfp.columns.tolist():
-                (technology,energy,form) = item
-                crfp.add_record([technology,energy,form,time]).value = float(controller.user_h2p_crfp.loc[item,time])
+                (location,technology,energy,form) = item
+                crfp.add_record([location,technology,energy,form,time]).value = float(controller.user_h2p_crfp.loc[item,time])
 
-        efp = db.add_parameter_dc("efp", [p,e,i,t], "Efficiency factor of production")
+        efp = db.add_parameter_dc("efp", [g,p,e,i,t], "Efficiency factor of production")
         for item in controller.user_h2p_efp.index.tolist():
             for time in controller.user_h2p_efp.columns.tolist():
-                (technology,energy,form) = item
-                efp.add_record([technology,energy,form,time]).value = float(controller.user_h2p_efp.loc[item,time])
+                (location,technology,energy,form) = item
+                efp.add_record([location,technology,energy,form,time]).value = float(controller.user_h2p_efp.loc[item,time])
         
         db.export("H2SCDataH2P.gdx")
 
@@ -203,16 +203,16 @@ def export_gdx(controller,dir,category=''):
             for index in controller.user_h2t_tedt.columns.tolist():
                 (location,form,form2) = tuple(item.split('_'))
                 tedt.add_record([location,form,form2,index]).value = float(controller.user_h2t_tedt.loc[item,index])
-        crft = db.add_parameter_dc("crft", [i,i,t], "Cost reduction factor of terminal process")
+        crft = db.add_parameter_dc("crft", [g,i,i,t], "Cost reduction factor of terminal process")
         for item in controller.user_h2t_crft.index.tolist():
             for index in controller.user_h2t_crft.columns.tolist():
-                (form,form2) = tuple(item.split('_'))
-                crft.add_record([form,form2,index]).value = float(controller.user_h2t_crft.loc[item,index])
-        eft = db.add_parameter_dc("eft", [i,i,t], "Efficiency factor of terminal process")
+                (location,form,form2) = tuple(item.split('_'))
+                crft.add_record([location,form,form2,index]).value = float(controller.user_h2t_crft.loc[item,index])
+        eft = db.add_parameter_dc("eft", [g,i,i,t], "Efficiency factor of terminal process")
         for item in controller.user_h2t_eft.index.tolist():
             for index in controller.user_h2t_eft.columns.tolist():
-                (form,form2) = tuple(item.split('_'))
-                eft.add_record([form,form2,index]).value = float(controller.user_h2t_eft.loc[item,index])
+                (location,form,form2) = tuple(item.split('_'))
+                eft.add_record([location,form,form2,index]).value = float(controller.user_h2t_eft.loc[item,index])
 
         indexs = db.add_set("indexs", 1, "index")
         for item in controller.user_h2s_teds.columns.tolist():
@@ -223,10 +223,11 @@ def export_gdx(controller,dir,category=''):
             for index in controller.user_h2s_teds.columns.tolist():
                 (location,form) = tuple(item.split('_'))
                 teds.add_record([location,form,index]).value = float(controller.user_h2s_teds.loc[item,index])
-        crfs = db.add_parameter_dc("crfs", [i,t], "Cost reduction factor of storage")
+        crfs = db.add_parameter_dc("crfs", [g,i,t], "Cost reduction factor of storage")
         for item in controller.user_h2s_crfs.index.tolist():
             for index in controller.user_h2s_crfs.columns.tolist():
-                crfs.add_record([item,index]).value = float(controller.user_h2s_crfs.loc[item,index])
+                (location,form) = tuple(item.split('_'))
+                crfs.add_record([location,form,index]).value = float(controller.user_h2s_crfs.loc[item,index])
 
         indexe = db.add_set("indexe", 1, "index")
         for item in controller.user_h2e_tede.columns.tolist():
@@ -237,16 +238,16 @@ def export_gdx(controller,dir,category=''):
             for index in controller.user_h2e_tede.columns.tolist():
                 (location,form,form2) = tuple(item.split('_'))
                 tede.add_record([location,form,form2,index]).value = float(controller.user_h2e_tede.loc[item,index])
-        crfe = db.add_parameter_dc("crfe", [i,i,t], "Cost reduction factor of end node operation")
+        crfe = db.add_parameter_dc("crfe", [g,i,i,t], "Cost reduction factor of end node operation")
         for item in controller.user_h2e_crfe.index.tolist():
             for index in controller.user_h2e_crfe.columns.tolist():
-                (form,form2) = tuple(item.split('_'))
-                crfe.add_record([form,form2,index]).value = float(controller.user_h2e_crfe.loc[item,index])
-        acfe = db.add_parameter_dc("acfe", [i,i,t], "Cost reduction factor of end node operation")
-        for item in controller.user_h2e_acfe.index.tolist():
-            for index in controller.user_h2e_acfe.columns.tolist():
-                (form,form2) = tuple(item.split('_'))
-                acfe.add_record([form,form2,index]).value = float(controller.user_h2e_acfe.loc[item,index])
+                (location,form,form2) = tuple(item.split('_'))
+                crfe.add_record([location,form,form2,index]).value = float(controller.user_h2e_crfe.loc[item,index])
+        mcfe = db.add_parameter_dc("mcfe", [g,i,i,t], "Maximum operationg capacity factor of end node operation")
+        for item in controller.user_h2e_mcfe.index.tolist():
+            for index in controller.user_h2e_mcfe.columns.tolist():
+                (location,form,form2) = tuple(item.split('_'))
+                mcfe.add_record([location,form,form2,index]).value = float(controller.user_h2e_mcfe.loc[item,index])
 
         indexd = db.add_set("indexd", 1, "index")
         for item in controller.user_delivery.columns.tolist():

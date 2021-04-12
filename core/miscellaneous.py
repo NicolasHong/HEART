@@ -24,6 +24,7 @@ from functools import wraps
 import smtplib
 from email.mime.text import MIMEText
 from email.utils import formataddr
+import xlrd
 
 BASE_DIR = pathlib.Path(__file__).parent.parent
 sys.path.append(str(BASE_DIR))
@@ -150,6 +151,37 @@ def read_csv(filename,method=1,index=1,default=None):
         default_blank = default.drop(default.index,axis=0)
         return default_blank
     pd_data =pd.read_csv(filename) 
+
+    if method == 1:
+        pd_data = pd_data.set_index(pd_data.columns.tolist()[0:index],drop=True)  
+    elif method == 2 and index > 1:
+        f_col = pd_data.columns.tolist()[0]
+        for i in range(index-1):
+            pd_data.iloc[:,0] = pd_data.iloc[:,0] + '_'+ pd_data.iloc[:,i+1]
+            col_new = f_col + '_'+ pd_data.columns.tolist()[i+1] 
+        for i in range(index-1):
+            col_d = pd_data.columns.tolist()[i+1]
+            pd_data = pd_data.drop(columns= col_d)
+        pd_data = pd_data.rename(columns={f_col:col_new})
+        pd_data = pd_data.set_index(col_new,drop=True)          
+    
+    return pd_data 
+
+
+def read_excel(filename,method=1,index=1,default=None): 
+    """
+    Read data from filename. 
+    method = 1, do not combine columns
+    method = 2, combine columns
+    
+    When file does not exist, return default.
+    Default as None because no default data is required when loading default data.
+    """
+    
+    if pathlib.Path.exists(filename) == False:
+        default_blank = default.drop(default.index,axis=0)
+        return default_blank
+    pd_data =pd.read_excel(filename,engine='openpyxl') 
 
     if method == 1:
         pd_data = pd_data.set_index(pd_data.columns.tolist()[0:index],drop=True)  
@@ -357,24 +389,6 @@ def update_by_columns(user_df,to_add,default_df,default_val):
         fill_val.fillna(default_val)
         user_df = user_df.T.fillna(fill_val.to_dict()).T  # Currently only can fill with dict/Series column by column
     return user_df  
-
-def projection(df,years_s):
-    years = [int(i) for i in years_s]
-    year0 = df.values[:,1]
-    year0.astype(int)
-    year0 = year0.reshape((np.shape(year0)[0],1))
-    base = df.values[:,2]
-    base = base.reshape((np.shape(base)[0],1))
-    value = df.values[:,3]
-    value = value.reshape((np.shape(value)[0],1))
-    percent = df.values[:,4]
-    percent = percent.reshape((np.shape(percent)[0],1))
-
-    result1 = value*(years-year0)  # when percent= 0 reuslt2 = base
-    result2 = base*np.power((1+percent),(years-year0))
-    result = result1 + result2
-    result_df = pd.DataFrame(result, index = df.index, columns = years_s,dtype=float)
-    return result_df
 
 def tuple_list_to_df(l,name_l):
     df = pd.DataFrame(index=pd.MultiIndex.from_tuples(l, names=name_l))

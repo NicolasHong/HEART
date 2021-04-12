@@ -273,3 +273,56 @@ def regression(df,x_new):
     return y_pred
 
 
+def projection(df,years_s):
+    years = [int(i) for i in years_s]
+    year0 = df.values[:,1]
+    year0.astype(int)
+    year0 = year0.reshape((np.shape(year0)[0],1))
+    base = df.values[:,2]
+    base = base.reshape((np.shape(base)[0],1))
+    value = df.values[:,3]
+    value = value.reshape((np.shape(value)[0],1))
+    percent = df.values[:,4]
+    percent = percent.reshape((np.shape(percent)[0],1))
+
+    result1 = value*(years-year0)  # when percent= 0 reuslt2 = base
+    result2 = base*np.power((1+percent),(years-year0))
+    result = result1 + result2
+    result_df = pd.DataFrame(result, index = df.index, columns = years_s,dtype=float)
+    return result_df
+
+def projection2(df,years_s):
+    years = [int(i) for i in years_s]
+    year0 = df.values[:,0]
+    year0.astype(int)
+    year0 = year0.reshape((np.shape(year0)[0],1))
+    value = df.values[:,1]
+    value = value.reshape((np.shape(value)[0],1))
+    percent = df.values[:,2]
+    percent = percent.reshape((np.shape(percent)[0],1))
+
+    result1 = value*(years-year0)  # when percent= 0 reuslt2 = 1
+    result2 = 1*np.power((1+percent),(years-year0))
+    result = result1 + result2
+    result_df = pd.DataFrame(result, index = df.index, columns = years_s,dtype=float)
+    return result_df
+
+def projection3(df,years_s):
+    years = [int(i) for i in years_s]
+    year0 = df.values[:,0]
+    year0.astype(int)
+    year0 = year0.reshape((np.shape(year0)[0],1))
+    low = df.values[:,1]
+    low = low.reshape((np.shape(low)[0],1))
+    up = df.values[:,2]
+    up = up.reshape((np.shape(up)[0],1))
+    K = up - low
+    e_y = years[-1] 
+    b_y = years[0]
+    dt = (e_y - b_y)/2
+    tm = (e_y - b_y)/2
+
+    result = low + logistic_np(dt,tm,K,b_y,e_y)
+    result_df = pd.DataFrame(result, index = df.index, columns = years_s,dtype=float)
+    return result_df
+
