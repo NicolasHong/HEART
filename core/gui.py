@@ -34,9 +34,7 @@ import sys
 import zipfile
 import pathlib
 
-BASE_DIR = pathlib.Path(__file__).parent.parent
-sys.path.append(str(BASE_DIR))
-
+# internal python file
 import result
 import gui_help
 import gui_tool
@@ -51,6 +49,10 @@ import miscellaneous as misc
 import gamspy
 import result_figure 
 
+
+BASE_DIR = pathlib.Path(__file__).parent.parent
+sys.path.append(str(BASE_DIR))
+
 docs_dir = BASE_DIR / "docs"
 docs_dir_figure = docs_dir / "figure"
 docs_dir_default = docs_dir / "default"
@@ -60,7 +62,17 @@ docs_dir_default_demand = docs_dir_default /"h2_demand/"
 docs_dir_default_transport = docs_dir_default /"h2_transport" 
 docs_dir_default_optimization = docs_dir_default / "optimization" 
 
-docs_dir_user = BASE_DIR / "docs_user" 
+
+user_home = pathlib.Path(os.path.expanduser('~')) # find user_home dir
+docs_dir_user =  user_home / "HEART"  # add a file named HEART
+try:
+    os.mkdir(docs_dir_user)
+except FileExistsError:
+    pass
+try:
+    os.mkdir(docs_dir_user/"User") # add a default file named User, if no one login. 
+except FileExistsError:
+    pass
 
 class AppGUI(tk.Tk):
     """

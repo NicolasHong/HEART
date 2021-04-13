@@ -16,6 +16,7 @@ from matplotlib import rc, font_manager
 import seaborn as sns
 import os,shutil,pathlib
 import sys
+from gams import *
 
 sns.set_style('whitegrid') 
 
@@ -30,10 +31,6 @@ font3 = {'family' : 'Calibri','weight' : 'bold','size'   : 12,}
 
 ticks_font = font_manager.FontProperties(family='Calibri', style='normal',size=12, weight='bold', stretch='normal')
 
-
-from gams import *
-import os
-import sys
 BASE_DIR = pathlib.Path(__file__).parent.parent
 
 docs_dir = BASE_DIR/"docs"

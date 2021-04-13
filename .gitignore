@@ -1,6 +1,10 @@
 /.history
+/.ipynb_checkpoints
+/.vscode
 
 *.png
+
+*.DS_Store
 
 *.csv
 *.xlsx
@@ -9,3 +13,5 @@
 *.gdx
 *.lst
 *.opt
+
+log.txt

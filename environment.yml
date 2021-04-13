@@ -1,0 +1,18 @@
+name: HEART
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - pandas #>=1.0.5
+  - numpy #>=1.19.5
+  - matplotlib #>=3.3.4
+  - seaborn #>=0.11.1
+  - brokenaxes #>=0.4.2
+  - xlrd #>=2.0.1
+  - notebook #>=6.3
+  - pip # Python's package-management system
+  - python=3.6.8 # Python! Not using latest version as some libs lack support
+  - scipy #>=1.5.4 # scientific/technical computing library
+  - wheel # built-package format for pip
+  - pip:
+    - sklearn

@@ -22,6 +22,7 @@ with open('LICENSE') as f:
     # maintainer_email='chehx@nus.edu.sg',    
     # url='https://github.com/',  #Online
     # license=license,
-    # packages=find_packages(exclude=('tests', 'docs'))
+    # packages=find_packages(),
+    # package_data={'':['*.csv'],'bandwidth_reporter':['*.csv']},
 # )
 

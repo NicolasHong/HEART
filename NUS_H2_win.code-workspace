@@ -10,5 +10,7 @@
 			"path": "."
 		}
 	],
-	"settings": {}
+	"settings": {
+		"python.pythonPath": "c:\\program files\\python\\python36\\python.exe"
+	}
 }
