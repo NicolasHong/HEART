@@ -11,7 +11,7 @@
 *.png 
 # ignore all .png file
 
-.DS_Store 
+*.DS_Store 
 # ignore all .DS_Store file
 *.code-workspace 
 # ingore all file
