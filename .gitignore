@@ -1,13 +1,20 @@
-/.history # ignore /.history dir
-/.ipynb_checkpoints # ignore /.ipynb_checkpoints dir
-/.vscode # ignore /.vscode dir
+/.history 
+# ignore /.history dir
+/.ipynb_checkpoints 
+# ignore /.ipynb_checkpoints dir
+/.vscode
+# ignore /.vscode dir
 
-**/__pycache__ # ignore /__pycache__  a/__pycache__ a/b/__pycache__
+**/__pycache__ 
+# ignore /__pycache__  a/__pycache__ a/b/__pycache__
 
-*.png # ignore all .png file
+*.png 
+# ignore all .png file
 
-*.DS_Store # ignore all .DS_Store file
-*.code-workspace # ingore all file
+*.DS_Store 
+# ignore all .DS_Store file
+*.code-workspace 
+# ingore all file
 
 *.csv
 *.xlsx
@@ -17,5 +24,5 @@
 *.lst
 *.opt
 
-log.txt # ignore all log.txt
-
+log.txt 
+# ignore all log.txt
