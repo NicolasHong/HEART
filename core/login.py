@@ -8,21 +8,22 @@ Two main functions: user login in and register
 """
 
 from __future__ import print_function  
-
+# Standard
 import tkinter as tk
 import tkinter.font as tkFont
 from tkinter import ttk
 from tkinter import messagebox
-
-import pandas as pd
-import numpy as np
-import os,pathlib
+import os
+import pathlib
 import sys
 import hashlib
+# Third party
+import pandas as pd
+import numpy as np
 
 BASE_DIR = pathlib.Path(__file__).parent.parent
 sys.path.append(str(BASE_DIR))
-
+# Local
 from core import gui
 from core import custom
 from core import miscellaneous as misc
@@ -30,7 +31,13 @@ from core import miscellaneous as misc
 docs_dir = BASE_DIR/"docs"
 docs_dir_figure = docs_dir/"figure"
 docs_dir_password = docs_dir/"password"
-docs_dir_user = BASE_DIR/"docs_user"
+
+user_home = pathlib.Path(os.path.expanduser('~')) # find user_home dir
+docs_dir_user =  user_home / "HEART"  # add a file named HEART
+try:
+    os.mkdir(docs_dir_user)
+except FileExistsError:
+    pass
 
 class Login(tk.Tk):
     def __init__(self,*args,**kwargs):

@@ -4,20 +4,21 @@ Costing and plotting function for H2 production
 """
 
 from __future__ import print_function   # With this, we can fuction in other versions, if more than one systems exist. 
-
+# Standard
+import re
+import math
+import os
+import pathlib
+import sys
+# Third party
 import numpy as np
 import pandas as pd
-import math
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg,NavigationToolbar2Tk
 from matplotlib.ticker import MultipleLocator, FormatStrFormatter
 from matplotlib import rc, font_manager
 import seaborn as sns
-import re
-
 from gams import *
-import os,pathlib
-import sys
 
 sns.set_style('whitegrid') 
 

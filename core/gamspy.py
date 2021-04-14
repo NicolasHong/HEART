@@ -4,31 +4,31 @@ Connecting gams with python
 """
 
 from __future__ import print_function  
-
-import numpy as np
-import pandas as pd
+# Standard
 import math
 import re
+import os
+import shutil
+import pathlib
+import sys
+# Third party
+import numpy as np
+import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg,NavigationToolbar2Tk
 from matplotlib.ticker import MultipleLocator, FormatStrFormatter, FuncFormatter 
 from matplotlib import rc, font_manager
 import seaborn as sns
-import os,shutil,pathlib
-import sys
 from gams import *
 
 sns.set_style('whitegrid') 
-
 plt.rcParams['image.interpolation'] = 'nearest' 
 plt.rcParams['image.cmap'] = 'gray'
 plt.rcParams['savefig.dpi'] = 300 
 plt.rcParams['figure.dpi'] = 300 
-
 font1 = {'family' : 'Calibri','weight' : 'bold','size'   : 18,}
 font2 = {'family' : 'Calibri','weight' : 'bold','size'   : 15,}
 font3 = {'family' : 'Calibri','weight' : 'bold','size'   : 12,}
-
 ticks_font = font_manager.FontProperties(family='Calibri', style='normal',size=12, weight='bold', stretch='normal')
 
 BASE_DIR = pathlib.Path(__file__).parent.parent

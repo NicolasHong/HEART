@@ -4,31 +4,33 @@ Miscellaneous functions and classes for others to use
 """
 
 from __future__ import print_function   # With this, we can fuction in other versions, if more than one systems exist. 
-
+# Standard
 import tkinter as tk
 import tkinter.font as tkFont
 from tkinter import ttk
 from tkinter import messagebox
-
-import numpy as np
-import pandas as pd
 import math
 import re
 import time
-
-import os,shutil,pathlib
+import os
+import shutil
+import pathlib
 import sys
-import zipfile,tarfile,gzip
+import zipfile
+import tarfile
+import gzip
 from functools import wraps
-
 import smtplib
 from email.mime.text import MIMEText
 from email.utils import formataddr
+# Third party
+import numpy as np
+import pandas as pd
 import xlrd
 
 BASE_DIR = pathlib.Path(__file__).parent.parent
 sys.path.append(str(BASE_DIR))
-
+# Local
 from core import custom
 from core import tree
 

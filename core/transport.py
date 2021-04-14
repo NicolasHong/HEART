@@ -2,12 +2,15 @@
 """
 Analysis of H2 transport cost
 """
-
-import numpy as np
-import pandas as pd
+# Standard
 import math
 import re
-
+import os
+import pathlib
+import sys
+# Third part 
+import numpy as np
+import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg,NavigationToolbar2Tk
 from matplotlib.ticker import MultipleLocator, FormatStrFormatter, FuncFormatter 
@@ -16,25 +19,19 @@ from matplotlib import cm
 from matplotlib import rc, font_manager
 import seaborn as sns
 
-import os,pathlib
-import sys
-
 BASE_DIR = pathlib.Path(__file__).parent.parent
 sys.path.append(str(BASE_DIR))
-
+# Local
 from core import miscellaneous as misc
 
 sns.set_style('whitegrid') 
-
 plt.rcParams['image.interpolation'] = 'nearest' 
 plt.rcParams['image.cmap'] = 'gray'
 plt.rcParams['savefig.dpi'] = 100 
 plt.rcParams['figure.dpi'] = 100 
-
 font1 = {'family' : 'Calibri','weight' : 'bold','size'   : 15,}
 font2 = {'family' : 'Calibri','weight' : 'bold','size'   : 12,}
 font3 = {'family' : 'Calibri','weight' : 'bold','size'   : 12,}
-
 ticks_font = font_manager.FontProperties(family='Cambria', style='normal',size=12, weight='bold', stretch='normal')
 
 docs_dir = BASE_DIR/"docs"

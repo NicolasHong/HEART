@@ -2,22 +2,23 @@
 """
 Customize fonts and styles
 """
-
 from __future__ import print_function   
-
+# Standard library
 import tkinter as tk
 import tkinter.font as tkFont
 from tkinter import ttk
 from tkinter import messagebox
+import re
+import os
+import pathlib
+import sys
+# Third party
 import numpy as np
 import pandas as pd
-import re
-
-import os,pathlib
-import sys
 
 BASE_DIR = pathlib.Path(__file__).parent.parent
 sys.path.append(str(BASE_DIR))
+
 docs_dir = BASE_DIR / "docs"
 
 class C_Style(object):

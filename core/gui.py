@@ -5,53 +5,48 @@ Define Main Interface and frames.
 """
 
 from __future__ import print_function   # With this, we can fuction in other versions, if more than one systems exist. 
-
+# Standard 
 import tkinter as tk
 from tkinter.constants import FALSE
 import tkinter.font as tkFont
 from tkinter import Widget, ttk
 from tkinter import messagebox
 from tkinter import scrolledtext
-
-import numpy as np
-import pandas as pd
-
 import math
-import matplotlib.pyplot as plt
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg,NavigationToolbar2Tk
-
 import re
 import webbrowser
 import datetime
 import time
 from collections import defaultdict
-
 from PIL import Image, ImageTk 
-
-from gams import *
 import os
 import sys
 import zipfile
 import pathlib
-
-# internal python file
-import result
-import gui_help
-import gui_tool
-import tree
-import electrolysis as we
-import custom
-import projection
-import production
-import transport
-import transport_figure
-import miscellaneous as misc
-import gamspy
-import result_figure 
-
+# Third Party
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg,NavigationToolbar2Tk
+from gams import *
 
 BASE_DIR = pathlib.Path(__file__).parent.parent
 sys.path.append(str(BASE_DIR))
+
+# Local
+from core import result
+from core import gui_help
+from core import gui_tool
+from core import tree
+from core import electrolysis as we
+from core import custom
+from core import projection
+from core import production
+from core import transport
+from core import transport_figure
+from core import miscellaneous as misc
+from core import gamspy
+from core import result_figure 
 
 docs_dir = BASE_DIR / "docs"
 docs_dir_figure = docs_dir / "figure"
@@ -61,7 +56,6 @@ docs_dir_default_production = docs_dir_default/"h2_production"
 docs_dir_default_demand = docs_dir_default /"h2_demand/"
 docs_dir_default_transport = docs_dir_default /"h2_transport" 
 docs_dir_default_optimization = docs_dir_default / "optimization" 
-
 
 user_home = pathlib.Path(os.path.expanduser('~')) # find user_home dir
 docs_dir_user =  user_home / "HEART"  # add a file named HEART

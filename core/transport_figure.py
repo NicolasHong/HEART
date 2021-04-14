@@ -2,11 +2,15 @@
 """
 Plotting for transport cost
 """
-
-import numpy as np
-import pandas as pd
+# Standard
 import math
 import re
+import os
+import pathlib
+import sys
+# Third party
+import numpy as np
+import pandas as pd
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 from brokenaxes import brokenaxes
@@ -16,21 +20,17 @@ from mpl_toolkits.mplot3d import Axes3D
 from matplotlib import cm
 from matplotlib import rc, font_manager
 import seaborn as sns
-import os,pathlib
-import sys
 
 BASE_DIR = pathlib.Path(__file__).parent.parent
 sys.path.append(str(BASE_DIR))
-
+# Local 
 from core import transport 
 
 sns.set_style('whitegrid') 
-
 plt.rcParams['image.interpolation'] = 'nearest' 
 plt.rcParams['image.cmap'] = 'gray'
 plt.rcParams['savefig.dpi'] = 100 
 plt.rcParams['figure.dpi'] = 100 
-
 font1 = {'family' : 'Cambria','weight' : 'bold','size'   : 18,} #18 15  #
 font2 = {'family' : 'Cambria','weight' : 'bold','size'   : 15,} #15 12  # title
 font3 = {'family' : 'Cambria','weight' : 'bold','size'   : 10,} #10 12  # legend

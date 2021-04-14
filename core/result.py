@@ -4,19 +4,19 @@ Results data processing
 """
 
 from __future__ import print_function   # With this, we can fuction in other versions, if more than one systems exist. 
-
+# Standard
+import math
+import re
+import os
+import pathlib
+import sys
+# Third party
 import numpy as np
 import pandas as pd
-import math
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg,NavigationToolbar2Tk
 from matplotlib.ticker import MultipleLocator, FormatStrFormatter
-
-import re
-
 from gams import *
-import os,pathlib
-import sys
 
 BASE_DIR = pathlib.Path(__file__).parent.parent
 sys.path.append(str(BASE_DIR))

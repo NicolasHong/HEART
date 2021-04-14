@@ -4,27 +4,26 @@ Costing and plotting functions for Water Electrolysis
 """
 
 from __future__ import print_function   # With this, we can fuction in other versions, if more than one systems exist. 
-
+# Standard 
 import tkinter as tk
 import tkinter.font as tkFont
 from tkinter import ttk
 from tkinter import messagebox
-
+import math
+import re
+import os
+import pathlib
+import sys
+# Third party
 import numpy as np
 import pandas as pd
-
-import math
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg,NavigationToolbar2Tk
-import re
-
 from gams import *
-import os,pathlib
-import sys
 
 BASE_DIR = pathlib.Path(__file__).parent.parent
 sys.path.append(str(BASE_DIR))
-
+# Local
 from core import tree
 from core import miscellaneous as misc
 

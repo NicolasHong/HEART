@@ -4,41 +4,37 @@ Projecting and plotting functions for H2 demand
 """
 
 from __future__ import print_function   # With this, we can fuction in other versions, if more than one systems exist. 
-
+# Standard
 import tkinter as tk
 import tkinter.font as tkFont
 from tkinter import ttk
 from tkinter import messagebox
-
+import math
+import re
+import time
+import datetime
+import os
+import pathlib
+import sys
+# Third party
 import numpy as np
 import pandas as pd
-import math
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg,NavigationToolbar2Tk
 from matplotlib import rc, font_manager
-
-import re
 import seaborn as sns
 from sklearn import linear_model
 from scipy.optimize import curve_fit
-import time
-import datetime
-
 from gams import *
-import os,pathlib
-import sys
 
 sns.set_style('whitegrid') 
-
 plt.rcParams['image.interpolation'] = 'nearest' 
 plt.rcParams['image.cmap'] = 'gray'
 plt.rcParams['savefig.dpi'] = 100 
 plt.rcParams['figure.dpi'] = 100 
-
 font1 = {'family' : 'Calibri','weight' : 'bold','size'   : 15,}
 font2 = {'family' : 'Calibri','weight' : 'bold','size'   : 12,}
 font3 = {'family' : 'Calibri','weight' : 'bold','size'   : 12,}
-
 ticks_font = font_manager.FontProperties(family='Cambria', style='normal',size=12, weight='bold', stretch='normal')
 
 BASE_DIR = pathlib.Path(__file__).parent.parent

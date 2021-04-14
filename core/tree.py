@@ -4,23 +4,23 @@ Functions for Widget Treeview, including displaying, revising, reading data
 """
 
 from __future__ import print_function   # With this, we can fuction in other versions, if more than one systems exist. 
-
+# Standard
 import tkinter as tk
 import tkinter.font as tkFont
 from tkinter import ttk
 from tkinter import messagebox
-
-import numpy as np
-import pandas as pd
 import math
 import re
-
-import os,pathlib
+import os
+import pathlib
 import sys
+# Third party
+import numpy as np
+import pandas as pd
 
 BASE_DIR = pathlib.Path(__file__).parent.parent
 sys.path.append(str(BASE_DIR))
-
+# Local
 from core import custom
 
 def treeview_current_selection(tv,value=False,index=1):
