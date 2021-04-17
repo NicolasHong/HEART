@@ -23,39 +23,33 @@ docs_dir = BASE_DIR / "docs"
 
 class C_Style(object):
     def __init__(self):
-        self.f1=tkFont.Font(family='Calibri', size=25, weight='bold')   #Title       
-        self.f2=tkFont.Font(family='Calibri', size=15, weight='bold')   #Tab, Frame 
-        self.f3=tkFont.Font(family='Calibri', size=15, weight='normal') #Content
+        self.f1=tkFont.Font(family='Calibri', size=25, weight='bold')   # Title       
+        self.f2=tkFont.Font(family='Calibri', size=15, weight='bold')   # Tab, Frame 
+        self.f3=tkFont.Font(family='Calibri', size=15, weight='normal') # Content
         self.f4=tkFont.Font(family='Calibri', size=10, weight='normal')
         self.f5=tkFont.Font(family='Calibri', size=12, weight='normal')
 
     def ttk_style(self):
         self.customed_style = ttk.Style()
-        self.customed_style.configure('SgEC1.TNotebook.Tab', padding=[1, 1],font=self.f2, foreground='seagreen',background='white', width=25,height=3)        
-        self.customed_style.configure('SgEC1.TNotebook', tabposition='c')   #, background='white' 
-        self.customed_style.configure('SgEC2.TNotebook.Tab', padding=[1, 1],font=self.f2, foreground='darkslategray',background='white', width=25,height=3)        
-        self.customed_style.configure('SgEC2.TNotebook', tabposition='c')   #, background='white' 
-        self.customed_style.configure('SgEC3.TNotebook.Tab', padding=[1, 1],font=self.f2, foreground='royalblue',background='white', width=50,height=3)        
-        self.customed_style.configure('SgEC3.TNotebook', tabposition='c')   #, background='white' 
+        self.customed_style.configure('SgEC1.TNotebook.Tab',font=self.f2,foreground='seagreen',background='white',width=25)        
+        self.customed_style.configure('SgEC1.TNotebook', tabposition='c',background='white')   #,padding=[5, 2],height=3, background='white' ,foreground='darkslategray',foreground='royalblue',
         self.customed_style.configure('SgEC.TFrame',font=self.f3,background='white')
         self.customed_style.configure('SgEC.TLabelframe.Label',font=self.f2,background='white')
         self.customed_style.configure('SgEC.TLabelframe',      font=self.f2,background='white')
-        self.customed_style.configure('SgEC.TCombobox',font=self.f3,background='white')
+        self.customed_style.configure('SgEC.TCombobox',font=self.f3, foreground='black', background='white') #font doesn't work
         self.customed_style.configure('SgEC.TCheckbutton',font=self.f3,background='white')   
         self.customed_style.configure('SgEC2.TCheckbutton',font=self.f5,background='white')       
         self.customed_style.configure('SgEC.Treeview',        font=self.f3, rowheight=25,background='white')        
         self.customed_style.configure('SgEC.Treeview.Heading',font=self.f3, rowheight=25,background='white')       #rowheight does's work   
         # self.customed_style.layout("SgEC.Treeview", [('SgEC.Treeview.treearea', {'sticky': 'nswe'})]) # remove border
-        self.customed_style.configure('SgEC.TCombobox',font=self.f3, foreground='black', background='white')    #font doesn't work
         self.customed_style.configure('SgEC.TRadiobutton',font=self.f3, foreground='black', background='white')            
         self.customed_style.configure('SgEC1.TLabel',font=self.f1, foreground='black',background='white')
         self.customed_style.configure('SgEC1_r.TLabel',font=self.f1, foreground='red',background='white')
         self.customed_style.configure('SgEC2.TLabel',font=self.f3, foreground='black',background='white') 
-
         self.customed_style.configure('SgEC3.TLabel',font=self.f2, foreground='red',background='white') 
         self.customed_style.configure('SgEC4.TLabel',font=self.f2, foreground='red',background='light gray') 
         self.customed_style.configure('SgEC5.TLabel',font=self.f2, foreground='navy',background='white') 
-        self.customed_style.configure('SgEC6.TLabel',font=self.f5, foreground='black',background='white') 
+        self.customed_style.configure('SgEC6.TLabel',font=self.f5, foreground='black',background='white') #,justify='left'
 
         self.customed_style.configure('SgEC1.TEntry',font=self.f5, foreground='red',background='white',borderwidth=5) 
         # self.customed_style.configure('SgEC1.TButton',font=self.f3, foreground='black',background='white') 

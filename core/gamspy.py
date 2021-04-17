@@ -3,7 +3,7 @@
 Connecting gams with python
 """
 
-from __future__ import print_function  
+from __future__ import print_function
 # Standard
 import math
 import re
@@ -44,8 +44,19 @@ def run_gams(dir,filename,controller):
         ws = GamsWorkspace(working_directory=dir,system_directory=None)
 
     t1 = ws.add_job_from_file(filename)  # Need to save .gms file in docs_dir
-    t1.run(output=sys.stdout,create_out_db=False) #databases = db,
-    # db = t1.out_db # result databank, gdx file
+    opt = ws.add_options()
+    opt.lp="CPLEX"
+    opt.reslim=controller.time
+
+    # file = open(dir/"cplex.opt", "w")
+    # file.write("threads=0")
+    # file.write('\n')
+    # file.write("optrcr=0.00")
+    # file.close()
+    # opt.optfile = 1
+
+    t1.run(opt,output=sys.stdout,create_out_db=False) #databases = db # db = t1.out_db # result databank, gdx file
+    
     db = ws.add_database_from_gdx('H2SCResult.gdx')
     return db
     
@@ -55,6 +66,22 @@ def export_gdx(controller,dir,category=''):
     else:
         ws = GamsWorkspace(working_directory=dir,system_directory=None)
     db = ws.add_database()
+    try:
+        os.mkdir(dir/'GDXF')
+    except FileExistsError:
+        pass
+
+    if category == 'M':
+        
+        wmtr = db.add_parameter("wmtr", 0, "Which model to run")
+        wmtr.add_record().value = controller.wmtr
+        papo = db.add_parameter("papo", 0, "Pareto-Points") 
+        papo.add_record().value = controller.papo
+        co2n = db.add_parameter("co2n", 0, "Zero Carbon")  
+        co2n.add_record().value = controller.co2n
+        
+        db.export(dir/'GDXF'/"H2SCDataM.gdx")
+    
     # Define Sets first
     c = db.add_set("c", 1, "Countries")
     if controller.user_countries != []:
@@ -111,7 +138,7 @@ def export_gdx(controller,dir,category=''):
     for item in i_list: #controller.default_i
         i.add_record(item)
     
-    db.export("H2SCDataSet.gdx")
+    db.export(dir/'GDXF'/"H2SCDataSet.gdx")
 
     if category == 'Basic':
         indexdi = db.add_set("indexdi", 1, "index")
@@ -127,14 +154,18 @@ def export_gdx(controller,dir,category=''):
         gridp = db.add_parameter_dc("gridp", [g,t], "Grid electricity price, $/MWh")
         gridef = db.add_parameter_dc("gridef", [g,t], "Grid emissions factor, kg CO2/kWh")
         energyp = db.add_parameter_dc("energyp", [g,e,t], "Energy price, $/MWh")
+        energyc = db.add_parameter_dc("energyc", [g,e,t], "Energy constraint, MW")
+        energyghg = db.add_parameter_dc("energyghg", [g,e,t], "Energy supply chain emissions, kg CO2/kWh")
         ctax = db.add_parameter_dc("ctax", [g,t], "Carbon tax, $/t CO2")
         co2ds = db.add_parameter_dc("co2ds", [g,t], "CO2 delivery and sequestration cost, $/t CO2")
+        co2ds_c = db.add_parameter_dc("co2ds_c", [g,t], "CO2 delivery and sequestration constraint, t CO2/day")
         eftf = db.add_parameter_dc("eftf", [g,t], "Emissions facotr of trucking fuel, kg CO2/L")
         efsf = db.add_parameter_dc("efsf", [g,t], "Emissions facotr of shipping fuel, kg CO2/kg")
         fpt = db.add_parameter_dc("fpt", [g,t], "Fuel price of trucking, $/L")
         fps = db.add_parameter_dc("fps", [g,t], "Fuel price of shipping, $/tonne")
         ir = db.add_parameter_dc("ir", [g,t], "Inflation rate compared to the previous year")
-        
+        gdp = db.add_parameter_dc("gdp", [g,t], "GDP, Billion Dollar")
+        gdp_c = db.add_parameter_dc("gdp_c", [g,t], "GDP constraint, %")
         
         for location in controller.user_locations:
             for year in controller.user_t_s:
@@ -145,16 +176,25 @@ def export_gdx(controller,dir,category=''):
 
                 for energy in e_list:
                     energyp.add_record([location,energy,year]).value = float(controller.user_pr.loc[(location,energy),year])
-        
+                    e_c = energy + '-C'
+                    energyc.add_record([location,energy,year]).value = float(controller.user_pr.loc[(location,e_c),year])
+                    e_ghg = energy + '-GHG'
+                    try:
+                        energyghg.add_record([location,energy,year]).value = float(controller.user_pr.loc[(location,e_ghg),year])
+                    except KeyError:
+                        pass
                 ctax.add_record([location,year]).value = float(controller.user_pr.loc[(location,'CT'),year])
                 co2ds.add_record([location,year]).value = float(controller.user_pr.loc[(location,'CO2DS'),year])
+                co2ds_c.add_record([location,year]).value = float(controller.user_pr.loc[(location,'CO2DS-C'),year])
                 eftf.add_record([location,year]).value = float(controller.user_pr.loc[(location,'EFTF'),year])
                 efsf.add_record([location,year]).value = float(controller.user_pr.loc[(location,'EFSF'),year])
                 fpt.add_record([location,year]).value = float(controller.user_pr.loc[(location,'FPT'),year])
                 fps.add_record([location,year]).value = float(controller.user_pr.loc[(location,'FPS'),year])
                 ir.add_record([location,year]).value = float(controller.user_pr.loc[(location,'IR'),year])
-                                                              
-        db.export("H2SCDataBasic.gdx")
+                gdp.add_record([location,year]).value = float(controller.user_pr.loc[(location,'GDP'),year])
+                gdp_c.add_record([location,year]).value = float(controller.user_pr.loc[(location,'GDP-C'),year])
+
+        db.export(dir/'GDXF'/"H2SCDataBasic.gdx")
 
     if category == 'H2P':
         indexp = db.add_set("indexp", 1, "index")
@@ -179,7 +219,7 @@ def export_gdx(controller,dir,category=''):
                 (location,technology,energy,form) = item
                 efp.add_record([location,technology,energy,form,time]).value = float(controller.user_h2p_efp.loc[item,time])
         
-        db.export("H2SCDataH2P.gdx")
+        db.export(dir/'GDXF'/"H2SCDataH2P.gdx")
 
     if category == 'H2DE':
 
@@ -188,7 +228,7 @@ def export_gdx(controller,dir,category=''):
             for time in controller.user_h2de.columns.tolist():
                 h2de.add_record([location,time]).value = float(controller.user_h2de.loc[location,time])
         
-        db.export("H2SCDataH2DE.gdx")
+        db.export(dir/'GDXF'/"H2SCDataH2DE.gdx")
 
     if category == 'H2TH2S':
         indext = db.add_set("indext", 1, "index")
@@ -276,20 +316,24 @@ def export_gdx(controller,dir,category=''):
                 (location,form) = tuple(item.split('_'))
                 h2ie.add_record([location,form,year]).value = float(controller.user_h2ie.loc[item,year])        
 
-
-        db.export("H2SCDataH2TH2S.gdx")
-
-    if category == 'Others':
-        
-        db.export("H2SCDataOthers.gdx")
+        db.export(dir/'GDXF'/"H2SCDataH2TH2S.gdx")
 
 def copy_file(dir,filename = 'H2SC.gms',dir_source=docs_dir_default_optimization):
     filePath = dir_source / filename
     shutil.copy(filePath, dir)
 
-def read_result_single(db,name):
-    res = [rec.level for rec in db[name]]
-    return res
+def read_result_single(db,name): # zero-dimension variable 
+    result = []
+    for n in name:
+        result.append(db[n].find_record().level)
+    return result
+
+def read_result_parameter(db,name): # one-dimensional 
+    result =[]
+    for n in name:
+        a = { rec.keys[0]:rec.value for rec in db[n] }
+        result.append(a)
+    return result
 
 def read_result(db,name,prefix,axis_name):
     result = []

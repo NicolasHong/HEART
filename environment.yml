@@ -10,6 +10,7 @@ dependencies:
   - brokenaxes #>=0.4.2
   - xlrd #>=2.0.1
   - notebook #>=6.3
+  - openpyxl
   - pip # Python's package-management system
   - python=3.6.8 # Python! Not using latest version as some libs lack support
   - scipy #>=1.5.4 # scientific/technical computing library

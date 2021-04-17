@@ -62,11 +62,11 @@ rand: random numbers for capital cost of all process
 '''
 def mass_flow(i_t_d_u,demand,dt,dd,sps,spd,user_data=None):
     if user_data == None:
-        delivery= misc.read_csv(docs_dir_default_transport / 'DefaultDelivery.csv')
-        path = misc.read_csv(docs_dir_default_transport / 'DefaultPath.csv')
-        end=misc.read_csv(docs_dir_default_transport / 'DefaultH2E_TEDE.csv') 
-        terminal=misc.read_csv(docs_dir_default_transport / 'DefaultH2T_TEDT.csv')
-        storage=misc.read_csv(docs_dir_default_transport / 'DefaultH2S_TEDS.csv')
+        delivery= misc.read_excel(docs_dir_default_transport / 'DefaultDelivery.xlsx')
+        path = misc.read_excel(docs_dir_default_transport / 'DefaultPath.xlsx')
+        end=misc.read_excel(docs_dir_default_transport / 'DefaultH2E_TEDE.xlsx') 
+        terminal=misc.read_excel(docs_dir_default_transport / 'DefaultH2T_TEDT.xlsx')
+        storage=misc.read_excel(docs_dir_default_transport / 'DefaultH2S_TEDS.xlsx')
         user_data = (path,end,delivery,terminal,storage)
 
     i_t,i_d,i_u = i_t_d_u
@@ -84,11 +84,11 @@ def mass_flow(i_t_d_u,demand,dt,dd,sps,spd,user_data=None):
 def main_fun(i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gefs,gefd,effps,effpd,h2p,hef,cts,ctd,
     cfdiesel=0.32,cfhfo=0.33,fpt=0.115,fps=0.0368,user_data=None,rand = None,localcarbon=False,CAPEX=False):
     if user_data == None:
-        delivery= misc.read_csv(docs_dir_default_transport / 'DefaultDelivery.csv')
-        path = misc.read_csv(docs_dir_default_transport / 'DefaultPath.csv')
-        end=misc.read_csv(docs_dir_default_transport / 'DefaultH2E_TEDE.csv') 
-        terminal=misc.read_csv(docs_dir_default_transport / 'DefaultH2T_TEDT.csv')
-        storage=misc.read_csv(docs_dir_default_transport / 'DefaultH2S_TEDS.csv')
+        delivery= misc.read_excel(docs_dir_default_transport / 'DefaultDelivery.xlsx')
+        path = misc.read_excel(docs_dir_default_transport / 'DefaultPath.xlsx')
+        end=misc.read_excel(docs_dir_default_transport / 'DefaultH2E_TEDE.xlsx') 
+        terminal=misc.read_excel(docs_dir_default_transport / 'DefaultH2T_TEDT.xlsx')
+        storage=misc.read_excel(docs_dir_default_transport / 'DefaultH2S_TEDS.xlsx')
         user_data = (path,end,delivery,terminal,storage)
     
     if rand ==None:
@@ -441,11 +441,11 @@ def hsc_metrics(i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gef
     cfdiesel=0.32,cfhfo=0.33,fpt=0.115,fps=0.0368,user_data=None,rand = None,localcarbon=False):
 
     if user_data == None:
-        delivery= misc.read_csv(docs_dir_default_transport / 'DefaultDelivery.csv')
-        terminal_path = misc.read_csv(docs_dir_default_transport / 'DefaultTerminalPath.csv')
-        end=misc.read_csv(docs_dir_default_transport / 'DefaultH2E_TEDE.csv') 
-        terminal=misc.read_csv(docs_dir_default_transport / 'DefaultH2T_TEDT.csv')
-        storage=misc.read_csv(docs_dir_default_transport / 'DefaultH2S_TEDS.csv')
+        delivery= misc.read_excel(docs_dir_default_transport / 'DefaultDelivery.xlsx')
+        terminal_path = misc.read_excel(docs_dir_default_transport / 'DefaultTerminalPath.xlsx')
+        end=misc.read_excel(docs_dir_default_transport / 'DefaultH2E_TEDE.xlsx') 
+        terminal=misc.read_excel(docs_dir_default_transport / 'DefaultH2T_TEDT.xlsx')
+        storage=misc.read_excel(docs_dir_default_transport / 'DefaultH2S_TEDS.xlsx')
     else:
         (terminal_path,end,delivery,terminal,storage) = user_data 
     
@@ -805,17 +805,6 @@ def get_e_cost(df,i_ii,tpd,lf,dr,uf,ep,rn=1):
     else:
         return 0,0,0,0,0,0
 
-# literature
-# user_data=(path,end,delivery,terminal,storage)
-# eff,carbon,cost,b_cost_1,b_cost_2 =main_fun(i_u='CH20',i_t='LH2S',i_d='CH40P',demand=380,dt=23407,dd=0,lfs=1.3,lfd=1.23,ufs=0.90,ufd=0.90,sps=35,spd=66,drs=0.075,drd=0.075,eps=46,epd=160,gefs=0.016,gefd=0.367,effps=0.45,effpd=0.45,h2p=2,hef=0.5,cts=0.0,ctd=0.0,fpt=0.115,fps=0.0527,user_data=user_data)#12*1.1*1.11/(1000000/3600)
-# print('Efficiency:',eff,'Carbon:',carbon,'Cost:',cost)
-# print('Breakdown by processes:',b_cost_1)
-# print('Breakdown by entities:',b_cost_2)
-
-# eff,carbon,cost,b_cost_1,b_cost_2 =main_fun(i_u='CH20',i_t='LNH3S',i_d='CH40P',demand=360,dt=23407,dd=0,lfs=1.3,lfd=1.23,ufs=0.90,ufd=0.90,sps=36,spd=53,drs=0.075,drd=0.075,eps=46,epd=160,gefs=0.016,gefd=0.3672,effps=0.45,effpd=0.45,h2p=2,hef=0.5,cts=0.0,ctd=0.0,fpt=0.115,fps=0.0527,user_data=user_data)
-# print('Efficiency:',eff,'Carbon:',carbon,'Cost:',cost)
-# print('Breakdown by processes:',b_cost_1)
-# print('Breakdown by entities:',b_cost_2)
 
 
 

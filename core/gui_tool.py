@@ -36,10 +36,20 @@ from core import transport_figure
 
 docs_dir = BASE_DIR/"docs"
 docs_dir_figure = docs_dir/"figure"
-docs_dir_user = BASE_DIR/"docs_user"
 docs_dir_default = docs_dir/"default"  
 docs_dir_default_production = docs_dir_default/"h2_production"
 docs_dir_default_transport = docs_dir_default/"h2_transport"
+
+user_home = pathlib.Path(os.path.expanduser('~')) # find user_home dir
+docs_dir_user =  user_home / "HEART"  # add a file named HEART
+try:
+    os.mkdir(docs_dir_user)
+except FileExistsError:
+    pass
+try:
+    os.mkdir(docs_dir_user/"User") # add a default file named User, if no one login. 
+except FileExistsError:
+    pass
 
 class AppGUI_tool(tk.Tk,tk.Toplevel):
         
@@ -96,7 +106,7 @@ class AppGUI_tool(tk.Tk,tk.Toplevel):
             if controller ==  None:
                 controller = self
                 
-                self.default_we = misc.read_csv(docs_dir_default_production / 'DefaultWE.csv') 
+                self.default_we = misc.read_excel(docs_dir_default_production / 'DefaultWE.xlsx') 
                 self.user_we = self.default_we.drop(self.default_we.index,axis=0)
                 self.user_b_y = 2021
                 self.user_e_y = 2050
@@ -108,12 +118,12 @@ class AppGUI_tool(tk.Tk,tk.Toplevel):
                     pass
                 self.user_dir_tool = self.user_dir/"tool"   
 
-                self.default_pathway = misc.read_csv(docs_dir_default_transport / 'DefaultPathway.csv') 
-                self.default_path = misc.read_csv(docs_dir_default_transport / 'DefaultPath.csv') 
-                self.default_h2e_tede = misc.read_csv(docs_dir_default_transport / 'DefaultH2E_TEDE.csv') 
-                self.default_delivery = misc.read_csv(docs_dir_default_transport / 'DefaultDelivery.csv')
-                self.default_h2t_tedt = misc.read_csv(docs_dir_default_transport / 'DefaultH2T_TEDT.csv') 
-                self.default_h2s_teds = misc.read_csv(docs_dir_default_transport / 'DefaultH2S_TEDS.csv') 
+                self.default_pathway = misc.read_excel(docs_dir_default_transport / 'DefaultPathway.xlsx') 
+                self.default_path = misc.read_excel(docs_dir_default_transport / 'DefaultPath.xlsx') 
+                self.default_h2e_tede = misc.read_excel(docs_dir_default_transport / 'DefaultH2E_TEDE.xlsx') 
+                self.default_delivery = misc.read_excel(docs_dir_default_transport / 'DefaultDelivery.xlsx')
+                self.default_h2t_tedt = misc.read_excel(docs_dir_default_transport / 'DefaultH2T_TEDT.xlsx') 
+                self.default_h2s_teds = misc.read_excel(docs_dir_default_transport / 'DefaultH2S_TEDS.xlsx') 
 
             tab = F(self.tabControl,controller)
             self.tabControl.add(tab, text=F.__name__.replace('_',' '))

@@ -43,7 +43,7 @@ def read_set(filename):
     Read 'Set' from a csv file, given by filename
     """
 
-    default_sets=pd.read_csv(filename)
+    default_sets=pd.read_excel(filename,engine='openpyxl')
 
     default_sets_c=default_sets['country']
     default_sets_g=default_sets['location']
@@ -108,10 +108,10 @@ def read_green_gray_blue(filename):
     Read green, gray, blue H2 production technologies and resources.
     """
 
-    data = read_set(docs_dir_default_basic / 'DefaultSets.csv')
+    data = read_set(docs_dir_default_basic / 'DefaultSets.xlsx')
     default_p = data[2]
     default_e = data[3]
-    graybluegreen = pd.read_csv(filename)
+    graybluegreen = pd.read_excel(filename,engine='openpyxl')
 
     graylist = graybluegreen['gray'].tolist() 
     bluelist = graybluegreen['blue'].tolist()
@@ -170,7 +170,7 @@ def read_csv(filename,method=1,index=1,default=None):
     return pd_data 
 
 
-def read_excel(filename,method=1,index=1,default=None): 
+def read_excel(filename,sheet_name=None,method=1,index=1,default=None): 
     """
     Read data from filename. 
     method = 1, do not combine columns
@@ -183,7 +183,7 @@ def read_excel(filename,method=1,index=1,default=None):
     if pathlib.Path.exists(filename) == False:
         default_blank = default.drop(default.index,axis=0)
         return default_blank
-    pd_data =pd.read_excel(filename,engine='openpyxl') 
+    pd_data =pd.read_excel(filename,sheet_name=sheet_name,engine='openpyxl') 
 
     if method == 1:
         pd_data = pd_data.set_index(pd_data.columns.tolist()[0:index],drop=True)  
@@ -715,7 +715,7 @@ class FrameTreeButton(ttk.LabelFrame):
             fun_1_n = kwargs['fun_1_n']   
             fun_1 = kwargs['fun_1']         
             self.button1 = ttk.Button(self,text=fun_1_n,style='SgEC2.TButton',command=fun_1)    
-            self.button1.place(x=width-1-60,y=0,anchor="se",width=50) 
+            self.button1.place(x=width-1-90,y=0,anchor="se",width=80) 
         except KeyError:
             pass
 
@@ -723,7 +723,7 @@ class FrameTreeButton(ttk.LabelFrame):
             fun_2_n = kwargs['fun_2_n']   
             fun_2 = kwargs['fun_2']           
             self.button2 = ttk.Button(self,text=fun_2_n,style='SgEC2.TButton',command=fun_2)    
-            self.button2.place(x=width-1,y=0,anchor="se",width=50) 
+            self.button2.place(x=width-1,y=0,anchor="se",width=80) 
         except KeyError:
             pass
         try:  # box convering frame title

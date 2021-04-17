@@ -48,7 +48,7 @@ class AppGUI_help(tk.Toplevel,tk.Tk):#
         self.config(bg='white')
         self.state('zoomed')    
 
-        self.abbreviation = misc.read_csv(docs_dir_default / 'Abbreviation.csv')    
+        self.abbreviation = misc.read_excel(docs_dir_default / 'Abbreviation.xlsx')    
         self.c_style = custom.C_Style() 
         self.c_style.ttk_style()
 
@@ -74,7 +74,10 @@ class AppGUI_help(tk.Toplevel,tk.Tk):#
         if controller ==  None:
             controller = self
         controller.help_root_exit = 0
-        self.destroy()
+        try:
+            self.destroy()
+        except AttributeError:
+            pass
 
     def create_title_label(self):
         self.l_title = ttk.Label(self,text='HEART',style='SgEC1.TLabel')  # u'H\u2082ERO'     
@@ -221,7 +224,7 @@ class Abbreviations(ttk.Frame):
         self.tree=misc.Custom_Tree(self.scrollable_frame,style='SgEC.Treeview') #Hide the first column             
         self.tree.place(x=20,y=40,anchor="nw",width=1240,height = 650)      
 
-        self.abbreviation = misc.read_csv(docs_dir_default / 'Abbreviation.csv')    
+        self.abbreviation = misc.read_excel(docs_dir_default / 'Abbreviation.xlsx')    
         tree.treeview_show(self.tree,self.abbreviation,240,1000) 
 
 if __name__ == "__main__":     

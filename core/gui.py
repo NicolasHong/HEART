@@ -82,6 +82,7 @@ class AppGUI(tk.Tk):
         tk.Tk.__init__(self, *args, **kwargs)
 
         self.w, self.h = self.winfo_screenwidth(),self.winfo_screenheight() # self.w, self.h = tk.Tk.maxsize(self)
+
         self.geometry("{}x{}".format(self.w,self.h))# self.geometry("1280x800+100+0") #1920x1080
         self.update()
         self.title('HEART')   #u'H\u2082ERO'
@@ -240,22 +241,22 @@ class AppGUI(tk.Tk):
         self.l_title_text.set('Hydrogen Economy Assessment & Resource Tool (HEART)')   # + u'(H\u2082ERO)'
         self.l_title.place(x=10,y=20,anchor="w")    
 
-        self.title1 = ttk.Label(self,text = 'H',style='SgEC1_r.TLabel')   #  u'SgEC H\u2080ERO'
-        self.title1.place(x=10,y=20,anchor="w")     
-        self.title2 = ttk.Label(self,text = 'E',style='SgEC1_r.TLabel')   #  u'SgEC H\u2080ERO'
-        self.title2.place(x=151,y=20,anchor="w")  
-        self.title3 = ttk.Label(self,text = 'A',style='SgEC1_r.TLabel')   #  u'SgEC H\u2080ERO'
-        self.title3.place(x=286,y=20,anchor="w")  
-        self.title4 = ttk.Label(self,text = 'R',style='SgEC1_r.TLabel')   #  u'SgEC H\u2080ERO'
-        self.title4.place(x=485,y=20,anchor="w")    
-        self.title5 = ttk.Label(self,text = 'T',style='SgEC1_r.TLabel')   #  u'SgEC H\u2080ERO'
-        self.title5.place(x=620,y=20,anchor="w")    
+        # self.title1 = ttk.Label(self,text = 'H',style='SgEC1_r.TLabel')   #  u'SgEC H\u2080ERO'
+        # self.title1.place(x=10,y=20,anchor="w")     
+        # self.title2 = ttk.Label(self,text = 'E',style='SgEC1_r.TLabel')   #  u'SgEC H\u2080ERO'
+        # self.title2.place(x=151,y=20,anchor="w")  
+        # self.title3 = ttk.Label(self,text = 'A',style='SgEC1_r.TLabel')   #  u'SgEC H\u2080ERO'
+        # self.title3.place(x=286,y=20,anchor="w")  
+        # self.title4 = ttk.Label(self,text = 'R',style='SgEC1_r.TLabel')   #  u'SgEC H\u2080ERO'
+        # self.title4.place(x=485,y=20,anchor="w")    
+        # self.title5 = ttk.Label(self,text = 'T',style='SgEC1_r.TLabel')   #  u'SgEC H\u2080ERO'
+        # self.title5.place(x=620,y=20,anchor="w")    
 
         self.logo_image_file = tk.PhotoImage(file=docs_dir_figure / "Logo.png") 
         self.logo = ttk.Label(self,image=self.logo_image_file)  #, bd=0height=40,width=280,bg='white',
         self.logo.place(x=1280,y=20,anchor="e")
 
-    @misc.logit
+    # @misc.logit
     def create_tab_control(self):                
         self.tabControl = ttk.Notebook(self,style='SgEC1.TNotebook')     # Create Tab Control 
         self.tabs = {}
@@ -263,7 +264,7 @@ class AppGUI(tk.Tk):
         self.update()
         # self.tabControl.place(x=0,y=40,anchor="nw",relwidth=1,relheight=1)
 
-    @misc.logit
+    # @misc.logit
     def add_page(self,page):
         """
         Add page and update edit menu, project type, and next step.
@@ -289,7 +290,7 @@ class AppGUI(tk.Tk):
         self.update_project()
         self.update_next()
 
-    @misc.logit
+    # @misc.logit
     def delete_page(self,page,B=None):
         """
         Delete page and update edit menu, project type, next step, and dashboard.
@@ -322,11 +323,11 @@ class AppGUI(tk.Tk):
         """
 
         self.l_title_text.set('HEART')#u'H\u2082ERO'
-        self.title1.destroy()
-        self.title2.destroy()
-        self.title3.destroy()
-        self.title4.destroy()
-        self.title5.destroy()
+        # self.title1.destroy()
+        # self.title2.destroy()
+        # self.title3.destroy()
+        # self.title4.destroy()
+        # self.title5.destroy()
         self.create_user_data()   # either create new data or loading data from loaded project
 
         self.project = project
@@ -535,45 +536,43 @@ class AppGUI(tk.Tk):
 
     def load_default(self): #loading default data from Default File, named as default_X. 
         #default set
-        self.default_c,self.default_g,self.default_p,self.default_e,self.default_i,self.default_t,self.default_d,self.default_e_ng,self.default_e_coal,self.default_e_biomass,self.default_e_lcoe = misc.read_set(docs_dir_default_basic / 'DefaultSets.csv')                           
-        self.grayp,self.bluep,self.greenp,self.graye,self.bluee,self.greene = misc.read_green_gray_blue(docs_dir_default_basic / 'GrayBlueGreen.csv')
-        self.ptoe = misc.read_csv(docs_dir_default_basic / 'PtoE.csv')  
-        self.default_clocation = misc.read_csv(docs_dir_default_basic / 'DefaultCLocation.csv')  
-        self.default_gcountry=misc.read_csv(docs_dir_default_basic / 'DefaultGCountry.csv')
+        self.default_c,self.default_g,self.default_p,self.default_e,self.default_i,self.default_t,self.default_d,self.default_e_ng,self.default_e_coal,self.default_e_biomass,self.default_e_lcoe = misc.read_set(docs_dir_default_basic / 'DefaultSets.xlsx')                           
+        self.ptoe = misc.read_excel(docs_dir_default_basic / 'PtoE.xlsx')  
+        self.default_clocation = misc.read_excel(docs_dir_default_basic / 'DefaultCLocation.xlsx')  
+        self.default_gcountry=misc.read_excel(docs_dir_default_basic / 'DefaultGCountry.xlsx')
         self.default_b_y=int(self.default_t[0])
         self.default_e_y=int(self.default_t[-1])
         self.default_t=np.arange(self.default_b_y,self.default_e_y+1,1)
         self.default_t_s = [str(i) for i in self.default_t]
         # default electricity, energy, co2ds, lf, dd, etc
-        self.default_ps = misc.read_csv(docs_dir_default_basic / 'DefaultPS.csv', index=2)  
+        self.default_ps = misc.read_excel(docs_dir_default_basic / 'DefaultPS.xlsx', index=2)  
         self.attributes = list(set([i[1] for i in self.default_ps.index.tolist()]))
         
         #default production technologies
-        self.default_we = misc.read_csv(docs_dir_default_production / 'DefaultWE.csv')       
-        self.default_h2p_tedp = misc.read_csv(docs_dir_default_production / 'DefaultH2P_TEDP.csv',index=3)
+        self.default_we = misc.read_excel(docs_dir_default_production / 'DefaultWE.xlsx')       
+        self.default_h2p_tedp = misc.read_excel(docs_dir_default_production / 'DefaultH2P_TEDP.xlsx',index=3)
         
         #default demand, historical energy data, projection setting
-        self.default_his_energy = misc.read_csv(docs_dir_default_demand / 'DefaultHISEnergy.csv',index=2)  
-        self.default_proj_set = misc.read_csv(docs_dir_default_demand / 'DefaultProjectSetting.csv')
+        self.default_his_energy = misc.read_excel(docs_dir_default_demand / 'DefaultHISEnergy.xlsx',index=2)  
+        self.default_proj_set = misc.read_excel(docs_dir_default_demand / 'DefaultProjectSetting.xlsx')
 
         #default transport related data
-        self.default_pathway = misc.read_csv(docs_dir_default_transport / 'DefaultPathway.csv') 
-        self.default_terminalpath =  misc.read_csv(docs_dir_default_transport / 'DefaultTerminalPath.csv')
+        self.default_terminalpath =  misc.read_excel(docs_dir_default_transport / 'DefaultTerminalPath.xlsx')
         self.tp_dict = misc.i_ii_dict(self.default_terminalpath.index.tolist())
         
-        self.default_dd = misc.read_csv(docs_dir_default_transport / 'DefaultDD.csv', method=2,index=2)    
+        self.default_dd = misc.read_excel(docs_dir_default_transport / 'DefaultDD.xlsx', method=2,index=2)    
 
-        self.default_delivery = misc.read_csv(docs_dir_default_transport / 'DefaultDelivery.csv')
+        self.default_delivery = misc.read_excel(docs_dir_default_transport / 'DefaultDelivery.xlsx')
         self.default_delivery_i = self.default_delivery.index.tolist()
 
-        self.default_path = misc.read_csv(docs_dir_default_transport / 'DefaultPath.csv')
-        self.default_h2e_tede= misc.read_csv(docs_dir_default_transport / 'DefaultH2E_TEDE.csv') 
+        self.default_path = misc.read_excel(docs_dir_default_transport / 'DefaultPath.xlsx')
+        self.default_h2e_tede= misc.read_excel(docs_dir_default_transport / 'DefaultH2E_TEDE.xlsx') 
         self.default_end_i = list(np.unique(self.default_path.iloc[:,10].values))     
         self.e_dict = misc.i_ii_dict(self.default_h2e_tede.index.tolist())
 
-        self.default_h2t_tedt=misc.read_csv(docs_dir_default_transport / 'DefaultH2T_TEDT.csv')
+        self.default_h2t_tedt=misc.read_excel(docs_dir_default_transport / 'DefaultH2T_TEDT.xlsx')
         self.default_h2t_tedt_g = self.default_h2t_tedt.rename_axis('location_form_form')
-        self.default_h2s_teds=misc.read_csv(docs_dir_default_transport / 'DefaultH2S_TEDS.csv')
+        self.default_h2s_teds=misc.read_excel(docs_dir_default_transport / 'DefaultH2S_TEDS.xlsx')
         self.default_h2s_teds_g = self.default_h2s_teds.rename_axis('location_form')
         
     def create_user_data(self): 
@@ -720,7 +719,7 @@ class AppGUI(tk.Tk):
         self.user_h2ie = misc.read_csv(self.user_dir_transport / 'user_h2ie.csv',default=default2)
 
     def optimization_data(self):
-        default1 = pd.DataFrame(columns=['case','TAC','TCO2','TBD1','TBD2','TBD3','TBD4'])
+        default1 = pd.DataFrame(columns=['case','TC','TCO2','TBD1','TBD2','TBD3','TBD4'])
         default1.set_index('case',inplace=True)
         default2 = pd.DataFrame(columns=['case','location','production','energy','form'])
         default2.set_index(['case','location','production','energy','form'],inplace=True)
@@ -741,6 +740,8 @@ class AppGUI(tk.Tk):
         self.user_result_prt = misc.read_csv(self.user_dir_optimization / 'user_result_prt.csv',default=default2,index=5)
         self.user_result_prn = misc.read_csv(self.user_dir_optimization / 'user_result_prn.csv',default=default2,index=5)
 
+        self.user_result_crt = misc.read_csv(self.user_dir_optimization / 'user_result_crt.csv',default=default2,index=2)
+        self.user_result_invt = misc.read_csv(self.user_dir_optimization / 'user_result_invt.csv',default=default2,index=2)
 """
 Welcome_Page frame as Class
 """
@@ -828,31 +829,31 @@ class Basic_Information(ttk.Frame):
         self.analysis_years = tk.StringVar()
         self.analysis_years.set(str(controller.user_b_y) +'-'+ str(controller.user_e_y))
         self.FM_entry_be_y = ttk.Entry(self.frame_main,textvariable=self.analysis_years,font=self.c_style.f3)    
-        self.FM_entry_be_y.place(x=160,y=5,anchor="nw",width=100)       
+        self.FM_entry_be_y.place(x=160,y=5,anchor="nw",width=120)       
         self.FM_entry_be_y.bind('<Return>', lambda event:self.update_t(event,controller))    
         
         self.FM_lable1 = ttk.Label(self.frame_main,text='Country:',style='SgEC2.TLabel')    
         self.FM_lable1.place(x=20,y=45,anchor="nw")    
         self.FM_cbb_country = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox') 
         self.FM_cbb_country["values"]=controller.default_c
-        self.FM_cbb_country.place(x=120,y=45,anchor="nw",width=140)     
+        self.FM_cbb_country.place(x=120,y=45,anchor="nw",width=160)     
         self.FM_cbb_country.bind("<<ComboboxSelected>>",lambda event:self.refresh_cbb_location(item=self.FM_cbb_country.get(),controller=controller))
         
         self.FM_lable_location = ttk.Label(self.frame_main,text='Location:',style='SgEC2.TLabel')    
         self.FM_lable_location.place(x=20,y=85,anchor="nw")    
         self.FM_cbb_location = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox') 
-        self.FM_cbb_location.place(x=120,y=85,anchor="nw",width=140)     
+        self.FM_cbb_location.place(x=120,y=85,anchor="nw",width=160)     
         self.FM_cbb_location.bind("<<ComboboxSelected>>",lambda event:self.user_locations_add(location=self.FM_cbb_location.get(),country=self.FM_cbb_country.get(),controller=controller))
         self.FM_cbb_location.bind('<Return>', lambda event:self.user_locations_add(location=self.FM_cbb_location.get(),country=self.FM_cbb_country.get(),controller=controller))   
       
         self.FM_button_add = ttk.Button(self.frame_main,text='Add',style='SgEC3.TButton',command= lambda :self.user_locations_add(location=self.FM_cbb_location.get(),country=self.FM_cbb_country.get(),controller=controller))    
         self.FM_button_add.place(x=20,y=125,anchor="nw",width=60)
         self.FM_button_delete = ttk.Button(self.frame_main,text='Delete',style='SgEC3.TButton',command= lambda :self.user_locations_delete(controller))    
-        self.FM_button_delete.place(x=90,y=125,anchor="nw",width=60)
+        self.FM_button_delete.place(x=90,y=125,anchor="nw",width=80)
         self.FM_button_deleteall = ttk.Button(self.frame_main,text='Delete All',style='SgEC3.TButton',command= lambda :self.user_locations_clear(controller))    
-        self.FM_button_deleteall.place(x=160,y=125,anchor="nw",width=100)
+        self.FM_button_deleteall.place(x=180,y=125,anchor="nw",width=100)
 
-        self.FM_frame_gc = misc.FrameTreeButton(self.frame_main,width=250,height=200,text='Locations') 
+        self.FM_frame_gc = misc.FrameTreeButton(self.frame_main,width=260,height=200,text='Locations') 
         self.FM_frame_gc.place(x=20,y=170,anchor="nw") 
         self.FMGC_tree = self.FM_frame_gc.tree
         self.FMGC_tree.bind('<<TreeviewSelect>>',lambda event:self.FM_tree_cg_selected(event,controller))  
@@ -2160,20 +2161,20 @@ class H2_Transport(ttk.Frame):
         self.FM_entry_e_x_out.place(x=1010+120-50,y=220,anchor="nw",width=60) 
         self.FM_entry_e_x_out.bind("<Return>",lambda event:self.entry_enter(controller,self.FM_entry_e_x_out_var))
         self.FM_button_add_t = ttk.Button(self.frame_main,text='Add Terminal',style='SgEC3.TButton',command=lambda:self.add_terminal_cbb(controller))   
-        self.FM_button_add_t.place(x=100,y=260,anchor="nw",width=120) 
+        self.FM_button_add_t.place(x=80,y=260,anchor="nw",width=140) 
         self.FM_button_delete_t = ttk.Button(self.frame_main,text='Delete Terminal',style='SgEC3.TButton',command=lambda:self.delete_terminal_cbb(controller))   
-        self.FM_button_delete_t.place(x=250,y=260,anchor="nw",width=120) 
+        self.FM_button_delete_t.place(x=250,y=260,anchor="nw",width=140) 
 
         self.FM_button_add_sc = ttk.Button(self.frame_main,text='Add HSC',style='SgEC3.TButton',command=lambda:self.user_hsc_add(controller))   
         self.FM_button_add_sc.place(x=600,y=260,anchor="nw",width=100) 
         self.FM_button_delete_sc = ttk.Button(self.frame_main,text='Delete HSC',style='SgEC3.TButton',command=lambda:self.user_hsc_delete(controller))   
-        self.FM_button_delete_sc.place(x=720,y=260,anchor="nw",width=100) 
+        self.FM_button_delete_sc.place(x=710,y=260,anchor="nw",width=120) 
         self.FM_button_clear_sc = ttk.Button(self.frame_main,text='Delete All',style='SgEC3.TButton',command=lambda:self.user_hsc_clear(controller))   
-        self.FM_button_clear_sc.place(x=840,y=260,anchor="nw",width=100) 
+        self.FM_button_clear_sc.place(x=840,y=260,anchor="nw",width=120) 
         self.FM_button_calculate_sc = ttk.Button(self.frame_main,text='Update HSC',style='SgEC3.TButton',command=lambda:self.user_hsc_update(controller))   
-        self.FM_button_calculate_sc.place(x=960,y=260,anchor="nw",width=100) 
+        self.FM_button_calculate_sc.place(x=970,y=260,anchor="nw",width=120) 
         self.FM_button_refresh_sc = ttk.Button(self.frame_main,text='New',style='SgEC3.TButton',command=lambda:self.hsc_new(controller))   
-        self.FM_button_refresh_sc.place(x=1080,y=260,anchor="nw",width=100) 
+        self.FM_button_refresh_sc.place(x=1100,y=260,anchor="nw",width=100) 
 
         self.FM_frame_hsc = misc.FrameTreeButton(self.frame_main,width=600,height=250,text='Selected HSC') 
         self.FM_frame_hsc.place(x=600,y=310,anchor="nw") 
@@ -3543,39 +3544,44 @@ class Optimization(ttk.Frame):
         self.FM_var_case = tk.StringVar()
         self.FM_var_case.set('#1')
         self.FM_entry_case = ttk.Entry(self.frame_main,textvariable=self.FM_var_case,font=self.c_style.f3)    
-        self.FM_entry_case.place(x=120,y=5,anchor="nw",width=80) 
+        self.FM_entry_case.place(x=140,y=5,anchor="nw",width=80) 
    
         self.FM_label_time = ttk.Label(self.frame_main,text='Time, hours:',style='SgEC2.TLabel')    
         self.FM_label_time.place(x=10,y=45,anchor="nw")         
         self.FM_var_time= tk.StringVar()
         self.FM_var_time.set('8')
         self.FM_entry_time = ttk.Entry(self.frame_main,textvariable=self.FM_var_time,font=self.c_style.f3)    
-        self.FM_entry_time.place(x=120,y=45,anchor="nw",width=80)   
+        self.FM_entry_time.place(x=140,y=45,anchor="nw",width=80)   
 
-        self.FM_label_point = ttk.Label(self.frame_main,text='Points',style='SgEC2.TLabel')    
+        self.FM_label_point = ttk.Label(self.frame_main,text='Pareto-Points',style='SgEC2.TLabel')    
         self.FM_label_point.place(x=10,y=85,anchor="nw")         
         self.FM_var_point= tk.StringVar()
-        self.FM_var_point.set('')
+        self.FM_var_point.set('3')
         self.FM_entry_point = ttk.Entry(self.frame_main,textvariable=self.FM_var_point,font=self.c_style.f3)    
-        self.FM_entry_point.place(x=120,y=85,anchor="nw",width=80)   
+        self.FM_entry_point.place(x=140,y=85,anchor="nw",width=80)   
+
+        self.FM_var_co2n = tk.IntVar()
+        self.FM_var_co2n.set(0)
+        self.FM_cb_co2n = ttk.Checkbutton(self.frame_main, text='Zero-Carbon', variable=self.FM_var_co2n,onvalue=1,offvalue=0,style='SgEC.TCheckbutton',command = lambda:self.co2n_selected(controller))  
+        self.FM_cb_co2n.place(x=10, y=125,anchor="nw")   
 
         self.FM_FS_button1=ttk.Button(self.frame_main, text='Cost',style='SgEC1.TButton',command= lambda:self.run_model(controller,1))
         self.FM_FS_button1.place(x=250,y=5,anchor="nw",width=140)        
-        self.FM_FS_button2=ttk.Button(self.frame_main, text='CO2 Emission',style='SgEC1.TButton',command= lambda:self.run_model(controller,2))
+        self.FM_FS_button2=ttk.Button(self.frame_main, text='Emissions',style='SgEC1.TButton',command= lambda:self.run_model(controller,2))
         self.FM_FS_button2.place(x=250,y=45,anchor="nw",width=140)       
         self.FM_FS_button3=ttk.Button(self.frame_main, text='Multi-Obj',style='SgEC1.TButton',command= lambda:self.run_model(controller,3))
         self.FM_FS_button3.place(x=250,y=85,anchor="nw",width=140)
 
-        self.FM_label_TAC = ttk.Label(self.frame_main,text='TAC, M$',style='SgEC2.TLabel')    
-        self.FM_label_TAC.place(x=10,y=145,anchor="nw")         
-        self.FM_var_TAC = tk.StringVar()
-        self.FM_entry_TAC = ttk.Entry(self.frame_main,textvariable=self.FM_var_TAC,font=self.c_style.f3)    
-        self.FM_entry_TAC.place(x=120,y=145,anchor="nw",width=80)     
-        self.FM_label_TCO2 = ttk.Label(self.frame_main,text='TCO2, tonne',style='SgEC2.TLabel')    
-        self.FM_label_TCO2.place(x=10,y=185,anchor="nw")         
+        self.FM_label_TC = ttk.Label(self.frame_main,text='Total Cost (TC), M$',style='SgEC2.TLabel')    
+        self.FM_label_TC.place(x=10,y=185,anchor="nw")         
+        self.FM_var_TC = tk.StringVar()
+        self.FM_entry_TC = ttk.Entry(self.frame_main,textvariable=self.FM_var_TC,font=self.c_style.f3)    
+        self.FM_entry_TC.place(x=250,y=185,anchor="nw",width=140)     
+        self.FM_label_TCO2 = ttk.Label(self.frame_main,text='Total Emissions (TCO2), Mt',style='SgEC2.TLabel')    
+        self.FM_label_TCO2.place(x=10,y=225,anchor="nw")         
         self.FM_var_TCO2 = tk.StringVar()
         self.FM_entry_TCO2 = ttk.Entry(self.frame_main,textvariable=self.FM_var_TCO2,font=self.c_style.f3)    
-        self.FM_entry_TCO2.place(x=120,y=185,anchor="nw",width=80)       
+        self.FM_entry_TCO2.place(x=250,y=225,anchor="nw",width=140)       
 
         self.FM_frame_case = misc.FrameTreeButton(self.frame_main,width=600,height=300,text='Case Result',fun_2_n='Delete',fun_2=lambda:self.delete_case(controller)) 
         self.FM_frame_case.place(x=600,y=10,anchor="nw") 
@@ -3627,7 +3633,10 @@ class Optimization(ttk.Frame):
         'Emissions factor at the outlet of end node, kg CO2/kg H2':controller.user_result_c2gu,
         
         'Total producation capacity, TPD':controller.user_result_prt,
-        'New productaion capacity, TPD':controller.user_result_prn
+        'New productaion capacity, TPD':controller.user_result_prn,
+
+        'Total CO2 delivery ammount, TPD':controller.user_result_crt,
+        'Total investment, M$':controller.user_result_invt,
         }
         self.res_dict_index ={'H2 Cost at the outlet of productaion, $/kg':3,
         'H2 Cost at the inlet of terminal, $/kg':3,
@@ -3640,7 +3649,9 @@ class Optimization(ttk.Frame):
         'Emissions factor at the outlet of end node, kg CO2/kg H2':3,
         
         'Total producation capacity, TPD':5,
-        'New productaion capacity, TPD':5
+        'New productaion capacity, TPD':5,
+        'Total CO2 delivery ammount, TPD':2,
+        'Total investment, M$':2,
         }
 
     def res_frame_add(self,controller):
@@ -3693,21 +3704,45 @@ class Optimization(ttk.Frame):
         else:
             self.refresh_tables(controller,selected=tree.treeview_current_selection(self.FMFC_tree,value=True))
 
+    def co2n_selected(self,controller):
+        if self.FM_var_co2n.get() == 1:
+            a = messagebox.askyesnocancel('Warning','Negative Emissions Technologies Included?') 
+            if a == False:
+                self.FM_var_co2n.set(0)
+            elif a == True:
+                pass
+            else: #a == None
+                self.FM_var_co2n.set(0)
+
     def run_model(self,controller,model=1):
         if self.FM_var_case.get()== '':
             messagebox.showinfo('Warning','Case Name is empty!')
             return
+        controller.co2n = self.FM_var_co2n.get()
+        controller.wmtr = int(model)
+        controller.papo = 0   
+        if model == 3:
+            try:
+                controller.papo = int(self.FM_var_point.get())
+            except ValueError:
+                messagebox.showinfo('Warning','ValueError for "Pareto-Points"')
+                return
+            if controller.papo < 3:
+                messagebox.showinfo('Warning','At least 3 "Pareto-Points"')
+                return 
+        try:
+            controller.time = int(self.FM_var_time.get())*3600 # in seconds
+        except ValueError:
+            messagebox.showinfo('Warning','ValueError for "Time"')
+            return  
 
-        filename = "H2SC.gms" # model =1
-        if model ==2:
-            filename = "H2SC.gms"
-        elif model ==3:
-            filename = "H2SC.gms"
+        filename = "H2SC.gms" 
         
         self.creat_gdx(controller)
         gamspy.copy_file(controller.user_dir_optimization,filename)
         self.db = gamspy.run_gams(controller.user_dir_optimization,filename,controller)
-        self.load_result(controller)
+
+        self.load_result(controller,model)
 
         self.FM_var_case.set('')
 
@@ -3717,40 +3752,58 @@ class Optimization(ttk.Frame):
         gamspy.export_gdx(controller,dir=controller.user_dir_optimization,category='H2P')
         gamspy.export_gdx(controller,dir=controller.user_dir_optimization,category='H2DE')
         gamspy.export_gdx(controller,dir=controller.user_dir_optimization,category='H2TH2S')
+        gamspy.export_gdx(controller,dir=controller.user_dir_optimization,category='M')
 
-    def load_result(self,controller):
-        TAC = gamspy.read_result_single(self.db,'TC')
-        TCO2 = gamspy.read_result_single(self.db,'TCO2')
+    def load_result(self,controller,model):
+        if model !=3:
+            [TC,TCO2] = gamspy.read_result_single(self.db,['TC','TCO2'])
 
-        [cgp,cgta, cgtb, cgu]= gamspy.read_result(self.db,name=['cgp','cgta','cgtb','cgu'],prefix=self.FM_var_case.get(),axis_name=['case','location','form'])
-              
-        [c2gp,c2gta,c2gtb,c2gu] = gamspy.read_result(self.db,name=['c2gp','c2gta','c2gtb','c2gu'],prefix=self.FM_var_case.get(),axis_name=['case','location','form'])
-        [prt,prn] = gamspy.read_result(self.db,name=['nzprt','nzprn'],prefix=self.FM_var_case.get(),axis_name=['case','location','production','energy','form'])
+            [cgp,cgta, cgtb, cgu]= gamspy.read_result(self.db,name=['cgp','cgta','cgtb','cgu'],prefix=self.FM_var_case.get(),axis_name=['case','location','form'])
+                
+            [c2gp,c2gta,c2gtb,c2gu] = gamspy.read_result(self.db,name=['c2gp','c2gta','c2gtb','c2gu'],prefix=self.FM_var_case.get(),axis_name=['case','location','form'])
+            [prt,prn] = gamspy.read_result(self.db,name=['nzprt','nzprn'],prefix=self.FM_var_case.get(),axis_name=['case','location','production','energy','form'])
+            [crt,invt] = gamspy.read_result(self.db,name=['nzcrt','nzinvt'],prefix=self.FM_var_case.get(),axis_name=['case','location'])
+            
+            self.FM_var_TC.set(round(TC,1))
+            self.FM_var_TCO2.set(round(TCO2,1))
+
+            new_df = pd.DataFrame({'case':[self.FM_var_case.get()],'TC':[TC],'TCO2':[TCO2]})
+            new_df.set_index('case',inplace=True)
+            controller.user_result = self.add_result(controller.user_result,new_df)
+
+            controller.user_result_cgp = self.add_result(controller.user_result_cgp,cgp)
+            controller.user_result_cgta = self.add_result(controller.user_result_cgta,cgta)
+            controller.user_result_cgtb = self.add_result(controller.user_result_cgtb,cgtb)
+            controller.user_result_cgu = self.add_result(controller.user_result_cgu,cgu)
+
+            controller.user_result_c2gp = self.add_result(controller.user_result_c2gp,c2gp)
+            controller.user_result_c2gta = self.add_result(controller.user_result_c2gta,c2gta)
+            controller.user_result_c2gtb = self.add_result(controller.user_result_c2gtb,c2gtb)
+            controller.user_result_c2gu = self.add_result(controller.user_result_c2gu,c2gu)
+
+            controller.user_result_prt = self.add_result(controller.user_result_prt,prt)
+            controller.user_result_prn = self.add_result(controller.user_result_prn,prn)
+
+            controller.user_result_crt = self.add_result(controller.user_result_crt,crt)
+            controller.user_result_invt = self.add_result(controller.user_result_invt,invt)
+
+            #update
+            self.load_res_dict(controller)
+            for key in self.res_frame:
+                self.res_frame_combobox(controller,key=key)
+
+        if model ==3:
+            self.FM_var_TC.set('DONE')
+            self.FM_var_TCO2.set('DONE')
+
+            [mo_result_tc,mo_result_tco2] = gamspy.read_result_parameter(self.db,['pttc','pttco2'])
         
-        self.FM_var_TAC.set(TAC)
-        self.FM_var_TCO2.set(TCO2)
-
-        new_df = pd.DataFrame({'case':self.FM_var_case.get(),'TAC':TAC,'TCO2':TCO2})
-        new_df.set_index('case',inplace=True)
-        controller.user_result = self.add_result(controller.user_result,new_df)
-
-        controller.user_result_cgp = self.add_result(controller.user_result_cgp,cgp)
-        controller.user_result_cgta = self.add_result(controller.user_result_cgta,cgta)
-        controller.user_result_cgtb = self.add_result(controller.user_result_cgtb,cgtb)
-        controller.user_result_cgu = self.add_result(controller.user_result_cgu,cgu)
-
-        controller.user_result_c2gp = self.add_result(controller.user_result_c2gp,c2gp)
-        controller.user_result_c2gta = self.add_result(controller.user_result_c2gta,c2gta)
-        controller.user_result_c2gtb = self.add_result(controller.user_result_c2gtb,c2gtb)
-        controller.user_result_c2gu = self.add_result(controller.user_result_c2gu,c2gu)
-
-        controller.user_result_prt = self.add_result(controller.user_result_prt,prt)
-        controller.user_result_prn = self.add_result(controller.user_result_prn,prn)
-
-        #update
-        self.load_res_dict(controller)
-        for key in self.res_frame:
-            self.res_frame_combobox(controller,key=key)
+            case_id = [self.FM_var_case.get() + '-' + str(k) for k in mo_result_tc]
+            mo_tc = [round(mo_result_tc[k],1) for k in mo_result_tc]
+            mo_tco2 = [round(mo_result_tco2[k],1) for k in mo_result_tco2]
+            new_df = pd.DataFrame({'case':case_id,'TC':mo_tc,'TCO2':mo_tco2})
+            new_df.set_index('case',inplace=True)
+            controller.user_result = self.add_result(controller.user_result,new_df)
 
         tree.treeview_show(self.FMFC_tree,controller.user_result,50,100,None)   
         self.refresh_tables(controller)
@@ -3760,7 +3813,7 @@ class Optimization(ttk.Frame):
         inter = list(set(old_df.index.tolist()).intersection(set(new_df.index.tolist())))      
         old_df = old_df.drop(inter,axis=0)
         old_df = old_df.append(new_df,ignore_index=False)  
-        old_df = misc.round_df(old_df,1)
+        old_df = misc.round_df(old_df,2)
         return old_df
 
     def drop_result(self,controller,selected):
@@ -3777,6 +3830,9 @@ class Optimization(ttk.Frame):
 
         controller.user_result_prt = self.get_case_result(controller.user_result_prt,selected,ind=2)
         controller.user_result_prn = self.get_case_result(controller.user_result_prn,selected,ind=2)
+
+        controller.user_result_crt = self.get_case_result(controller.user_result_crt,selected,ind=2)
+        controller.user_result_invt = self.get_case_result(controller.user_result_invt,selected,ind=2)
 
     def delete_case(self,controller):
         selected=tree.treeview_current_selection(self.FMFC_tree,value=True)
@@ -3829,6 +3885,8 @@ class Optimization(ttk.Frame):
         controller.user_result_prt.to_csv(controller.user_dir_optimization/'user_result_prt.csv')  
         controller.user_result_prn.to_csv(controller.user_dir_optimization/'user_result_prn.csv')  
 
+        controller.user_result_crt.to_csv(controller.user_dir_optimization/'user_result_crt.csv')  
+        controller.user_result_invt.to_csv(controller.user_dir_optimization/'user_result_invt.csv')  
     def h2_curve(self,controller,key):
         try: 
             self.res_canvas_attached[key].get_tk_widget().pack_forget()
