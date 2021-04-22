@@ -7,11 +7,11 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 #add dir to sys path
 sys.path.append(BASE_DIR)
 
-from core import login
-from core import gui
+from core import gui_login
+from core import gui_main
 
 if __name__ == '__main__':
-    L=login.Login()
+    L=gui_login.AppGUI_Login()
     L.mainloop()
-    # app=gui.AppGUI()       
+    # app=gui_main.AppGUI()       
     # app.root.mainloop() 

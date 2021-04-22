@@ -170,7 +170,7 @@ def read_csv(filename,method=1,index=1,default=None):
     return pd_data 
 
 
-def read_excel(filename,sheet_name=None,method=1,index=1,default=None): 
+def read_excel(filename,sheet_name=0,method=1,index=1,default=None): 
     """
     Read data from filename. 
     method = 1, do not combine columns
@@ -184,7 +184,6 @@ def read_excel(filename,sheet_name=None,method=1,index=1,default=None):
         default_blank = default.drop(default.index,axis=0)
         return default_blank
     pd_data =pd.read_excel(filename,sheet_name=sheet_name,engine='openpyxl') 
-
     if method == 1:
         pd_data = pd_data.set_index(pd_data.columns.tolist()[0:index],drop=True)  
     elif method == 2 and index > 1:

@@ -355,33 +355,6 @@ def read_result(db,name,prefix,axis_name):
         result.append(result_df)
     return result
 
-# def read_result(db,name,prefix,axis_name):
-#     # t = [ rec.keys[0] for rec in db["t"] ]
-#     # costt = {rec.keys[0]:rec.value for rec in db["costt"] }
-#     # cgdd = dict( (tuple(rec.keys), rec.value) for rec in db["cgdd"] )
-#     # PRT = dict( (tuple(rec.keys), rec.level) for rec in db["PRT"] )
-#     result = []
-#     for n in name:
-#         result_dict={}
-#         for rec in db[n]:
-#             new_key = prefix + '_' + connect(rec.keys[:-1])
-#             if new_key not in result_dict:
-#                 result_dict[new_key] = {rec.keys[-1]:rec.value}
-#             else:
-#                 temp = result_dict[new_key]
-#                 temp[rec.keys[-1]] = rec.value
-#                 result_dict[new_key] = temp
-#         result_df = pd.DataFrame.from_dict(result_dict,orient='index')
-#         result_df = result_df.rename_axis(axis_name)
-#         result.append(result_df)
-#     return result
-
-# def connect(l):
-#     r = str(l[0])
-#     for i in l[1:]:
-#         r = r + '_' + str(i)
-#     return r
-
 if __name__ == '__main__':
     pass
     

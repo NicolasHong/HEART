@@ -9,5 +9,8 @@
         {
             "path": "../../Python Figure/H2 economy Singapore"
         }
-    ]
+    ],
+    "settings": {
+        "python.pythonPath": "/usr/local/bin/python3"
+    }
 }

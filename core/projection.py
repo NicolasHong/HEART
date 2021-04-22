@@ -77,8 +77,8 @@ def sector_proj(name,b_y,e_y,his_energy,method,base_year,base,rate,dt,tm,K,ratio
 
     return proj_energy_df,h2_proj_df,coef
 
-def plot_proj(his_energy,proj_energy,h2_proj,title,*args):
-
+def plot_proj(his_energy,proj_energy,h2_proj,title,*args,**kwargs):
+    
     fig, ax = plt.subplots(nrows=1, ncols=1,figsize=(4,2))# This code takes around 0.25 s to run!!!!! Shocking!!!!!
     
     ax.plot(proj_energy.columns.astype(int).tolist(),proj_energy.iloc[0],linewidth =3, label='Energy_Projection',color='C1',linestyle = 'solid',zorder=1)#markersize=4,marker='s',

@@ -89,11 +89,24 @@ class AppGUI_help(tk.Toplevel,tk.Tk):#
     def create_tab_control(self,controller):       
         self.tabControl = ttk.Notebook(self,style='SgEC1.TNotebook')     # Create Tab Control 
         self.tabs = {}
-        for F in (H2SC_Structure,Tool_Framework,Tutorial,Abbreviations):
+        for F in (Tool_Framework,H2SC_Structure,Tutorial,Abbreviations):
             tab = F(self.tabControl,controller)
             self.tabControl.add(tab, text=F.__name__.replace('_',' '))
             self.tabs[F.__name__]=tab
         self.tabControl.place(x=0,y=40,anchor="nw",width=self.winfo_width(),height=self.winfo_height()-40)  
+
+class Tool_Framework(ttk.Frame):
+    def __init__(self, parent, controller):
+        self.c_style = custom.C_Style()
+        self.c_style.ttk_style()
+        ttk.Frame.__init__(self,parent,style='SgEC.TFrame')
+
+        width = 1280 if parent.winfo_width() <=1280 else parent.winfo_width()
+        self.scrollable_frame = misc.ScrollableFrame(self,width, parent.winfo_width(),750, parent.winfo_height()-10)
+
+        self.framework_file = tk.PhotoImage(file=docs_dir_figure / 'Framework.png') 
+        self.framework = ttk.Label(self.scrollable_frame ,image=self.framework_file)  #, bd=0height=40,width=280,bg='white',
+        self.framework.place(x=10,y=0,anchor="nw")
 
 class H2SC_Structure(ttk.Frame):
     def __init__(self, parent, controller):
@@ -122,18 +135,6 @@ What’s more, all CO2 emissions from the entire supply chain are considered.'
         self.T1_text1.insert('end',h2sc)
         self.T1_text1["state"] = 'disable'
 
-class Tool_Framework(ttk.Frame):
-    def __init__(self, parent, controller):
-        self.c_style = custom.C_Style()
-        self.c_style.ttk_style()
-        ttk.Frame.__init__(self,parent,style='SgEC.TFrame')
-
-        width = 1280 if parent.winfo_width() <=1280 else parent.winfo_width()
-        self.scrollable_frame = misc.ScrollableFrame(self,width, parent.winfo_width(),750, parent.winfo_height()-10)
-
-        self.framework_file = tk.PhotoImage(file=docs_dir_figure / 'Framework.png') 
-        self.framework = ttk.Label(self.scrollable_frame ,image=self.framework_file)  #, bd=0height=40,width=280,bg='white',
-        self.framework.place(x=640,y=0,anchor="n")
 
 class Tutorial(ttk.Frame):
     def __init__(self, parent, controller):
@@ -142,76 +143,22 @@ class Tutorial(ttk.Frame):
         ttk.Frame.__init__(self,parent,style='SgEC.TFrame')
 
         width = 1280 if parent.winfo_width() <=1280 else parent.winfo_width()
-        self.scrollable_frame = misc.ScrollableFrame(self,width, parent.winfo_width(),3000, parent.winfo_height()-10)
-
-        # tutorial='1.Please wait. We are working 24/7.' + '\n' + \
-        #     '2.Test' + '\n'
-        # self.text1 = scrolledtext.ScrolledText(self.tab3,font=self.c_style.f3)    
-        # self.text1.place(x=10,y=10,anchor="nw",height=700,width=1260)  
-        # self.text1.insert('end',tutorial)
-        # self.text1["state"] = 'disable'
+        self.scrollable_frame = misc.ScrollableFrame(self,width, parent.winfo_width(),2000, parent.winfo_height()-10)
 
         #basic
-        self.basic_file = tk.PhotoImage(file=docs_dir_figure / 'FlowchartBasic.png') 
-        self.basic= ttk.Label(self.scrollable_frame,image=self.basic_file)  #, bd=0height=40,width=280,bg='white',
-        self.basic.place(x=640,y=20,anchor="n")
+        self.workflow_file = tk.PhotoImage(file=docs_dir_figure / 'Workflow.png') 
+        self.workflow= ttk.Label(self.scrollable_frame,image=self.workflow_file)  #, bd=0height=40,width=280,bg='white',
+        self.workflow.place(x=10,y=0,anchor="nw")
 
-        basic_tutorial='1.Select countries for the following analysis.' + '\n' + \
-            '2.Select the analysis period, begin and end years.' + '\n' + \
-            '3.Check the default data, location factor, interest rate, electricity price, carbon tax, CO2 deliery cost, etc.' + '\n' +\
-            '4.Revise the default data or import user-defined data' + '\n' + \
-            '5.Carry out following analysis.' + '\n' + '\n'+ '\n'+ '\n'+ \
-            'Reference:' + '\n'
-        self.basic_text = scrolledtext.ScrolledText(self.scrollable_frame,font=self.c_style.f3)    
-        self.basic_text.place(x=10,y=380,anchor="nw",height=300,width=1240)  
-        self.basic_text.insert('end',basic_tutorial)
-        self.basic_text["state"] = 'disable'
-
-        #demand
-        self.demand_file = tk.PhotoImage(file=docs_dir_figure / 'FlowchartDemand.png') 
-        self.demand = ttk.Label(self.scrollable_frame,image=self.demand_file)  #, bd=0height=40,width=280,bg='white',
-        self.demand.place(x=640,y=700,anchor="n")
-
-        demand_tutorial='1.Select one country for hydrogen demand projection.' + '\n' + \
-            '2.Select sectors, power, industry, transport (road, air, and others), domestic, marine, and others.' + '\n' + \
-            '3.Curve fitting by the tool according to the historical energy consumption data.' + '\n' +\
-            '4.User-defined energy consumption projection. Method: 1-non-linear, 2-linear, 3-logistic; Year: reference year for projection; Base: reference energy consumption; Rate: increasing rate.' + '\n' + \
-            '5.Define H2 penetration curve. dt: period from 0.1K to 0.9K; tm: time to reach 0.5K; K: final penetration percentage.' + '\n'+ \
-            '6.Save demand projection for the following analysis.' + '\n' + '\n'+ '\n'+ '\n'+ \
-            'Reference: APEC Energy Database https://www.egeda.ewg.apec.org/egeda/database_info/index.html'
-        self.demand_text = scrolledtext.ScrolledText(self.scrollable_frame,font=self.c_style.f3)    
-        self.demand_text.place(x=10,y=1060,anchor="nw",height=300,width=1240)  
-        self.demand_text.insert('end',demand_tutorial)
-        self.demand_text["state"] = 'disable'
-        #production
-        self.production_file = tk.PhotoImage(file=docs_dir_figure / 'FlowchartProduction.png') 
-        self.production = ttk.Label(self.scrollable_frame,image=self.production_file)  #, bd=0height=40,width=280,bg='white',
-        self.production.place(x=640,y=1380,anchor="n")
-
-        production_tutorial='1.Select countries as "H2 sources".' + '\n' + \
-            '2.Select technologies and energy resources.' + '\n' + \
-            '3.Automatically search default data.' + '\n' + \
-            '4.Import user-defined techno-economic data.' + '\n' + \
-            '5.Insert Capacity and Year.' + '\n' + \
-            '6.Calculate and compare H2 production costs.' + '\n' + '\n'+ '\n'+ '\n'+ \
-            'Reference: Our techno-economic analysis (not published yet)'
-        self.production_text = scrolledtext.ScrolledText(self.scrollable_frame,font=self.c_style.f3)    
-        self.production_text.place(x=10,y=1740,anchor="nw",height=300,width=1240)  
-        self.production_text.insert('end',production_tutorial)
-        self.production_text["state"] = 'disable'
-        #transport
-        self.transport_file = tk.PhotoImage(file=docs_dir_figure / 'FlowchartTransport.png') 
-        self.transport = ttk.Label(self.scrollable_frame,image=self.production_file)  #, bd=0height=40,width=280,bg='white',
-        self.transport.place(x=640,y=2060,anchor="n")
-
-        transport_tutorial='1.Please wait. We are working 24/7.' + '\n' + \
+        workflow_tutorial='1.Please wait. We are working 24/7.' + '\n' + \
             '2.' +  '\n' + '\n'+ '\n'+ '\n'+ \
-            'Reference: Our techno-economic analysis (not published yet)'
-        self.transport_text = scrolledtext.ScrolledText(self.scrollable_frame,font=self.c_style.f3)    
-        self.transport_text.place(x=10,y=2420,anchor="nw",height=300,width=1240)  
-        self.transport_text.insert('end',transport_tutorial)
-        self.transport_text["state"] = 'disable'        
+            'Reference: not published yet'
+        self.workflow_text = scrolledtext.ScrolledText(self.scrollable_frame,font=self.c_style.f3)    
+        self.workflow_text.place(x=10,y=1200,anchor="nw",height=300,width=1240)  
+        self.workflow_text.insert('end',workflow_tutorial)
+        self.workflow_text["state"] = 'disable'
 
+        
 class Abbreviations(ttk.Frame):
     def __init__(self, parent, controller):
         self.c_style = custom.C_Style()
