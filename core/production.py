@@ -110,8 +110,8 @@ def break_down_bar(df,df2,year_1,year_2):
     return fig
 
 
-def production_cost(energyp,electricity,ct,co2d,cr,ei,rate,tpd,coef):
-    (ref,capex,fxopex,feed,power,eco2p,cco2p,minc,maxc,lt,sf,mincf,maxcf) = tuple(coef)
+def production_cost(energyp,electricity,ct,co2d,cr,ef,rate,tpd,coef):
+    (ref,capex,fxopex,elhv,power,eco2p,cco2p,minc,maxc,lt,sf,mincf,maxcf) = tuple(coef)
     
     design_tpd = tpd/maxcf
     unit = np.ceil(design_tpd/maxc)
@@ -120,7 +120,7 @@ def production_cost(energyp,electricity,ct,co2d,cr,ei,rate,tpd,coef):
     af=rate*(1+rate)**lt/((1+rate)**lt-1) 
     ACAPEX = af*CAPEX
     FXOPEX = fxopex * CAPEX
-    VAOPEX = ei * feed*tpd*1000*365*energyp/1000 /1000000 + power*tpd*1000*365* electricity/1000 /1000000
+    VAOPEX = 33.3/ (ef * elhv)*tpd*1000*365*energyp/1000 /1000000 + power*tpd*1000*365* electricity/1000 /1000000
     CARBONT = max(eco2p,0)*tpd*1000*365* ct/1000 /1000000
     CARBOND = cco2p*tpd*1000*365* co2d/1000 /1000000
     H2P = design_tpd 

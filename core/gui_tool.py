@@ -102,7 +102,7 @@ class AppGUI_tool(tk.Tk,tk.Toplevel):
     def create_tab_control(self,controller):                
         self.tabControl = ttk.Notebook(self,style='SgEC1.TNotebook')     # Create Tab Control 
         self.tabs = {}
-        for F in (Transport_Sensitivity, Piecewise_Linearization, Water_Electrolysis):
+        for F in (Transport_Sensitivity, Piecewise_Linearization, Water_Electrolysis,Learning_Curve):
             if controller ==  None:
                 controller = self
                 
@@ -148,7 +148,6 @@ class Piecewise_Linearization(ttk.Frame):
         self.T1_coef.set(17.485)
         self.T1_entry1 = ttk.Entry(self.T1_frame1,textvariable=self.T1_coef,font=self.c_style.f3)    
         self.T1_entry1.place(x=200,y=10,anchor="e",width=60)     
-        #self.T1_entry1.bind('<Return>', self.we_cal)  
 
         self.T1_label2 = ttk.Label(self.T1_frame1,text='Scaling_Factor',style='SgEC2.TLabel')    
         self.T1_label2.place(x=10,y=50,anchor="w")         
@@ -439,14 +438,14 @@ class Water_Electrolysis(ttk.Frame):
         self.columns = controller.default_we.columns.tolist()
         
         self.frame1 = ttk.LabelFrame(self.scrollable_frame, text='Input',style='SgEC.TLabelframe')
-        self.frame1.place(x=20,y=10,anchor="nw",width=1220, height =300)
+        self.frame1.place(x=20,y=10,anchor="nw",width=1220, height =400)
 
         self.label1 = ttk.Label(self.frame1,text='Technology',style='SgEC2.TLabel')    
         self.label1.grid(column=0, row=0, sticky=tk.W)    
         self.cbb1 = ttk.Combobox(self.frame1,font=self.c_style.f3,style='SgEC.TCombobox',width=6,state = 'readonly') 
         self.cbb1["values"]= self.p
         self.cbb1.grid(column=1, row=0, sticky=tk.W)  
-        self.cbb1.bind("<<ComboboxSelected>>",lambda event:self.set_we_data(event,controller))
+        self.cbb1.bind("<<ComboboxSelected>>",lambda event:self.set_we_data(controller))
         # self.cbb1.current(0)     
 
         self.user_rate = 0.08
@@ -455,60 +454,48 @@ class Water_Electrolysis(ttk.Frame):
         self.entry = {}
         self.entry_var = {}
         i = 0
-        for column in self.columns[:-6]:
+        for column in self.columns[:-10]:
             label = ttk.Label(self.frame1,text=column,style='SgEC2.TLabel')  
             label.grid(column=i%10, row=1+i//10, sticky=tk.W)    
             i = i + 1
             var = tk.DoubleVar()
             entry = ttk.Entry(self.frame1,textvariable=var,font=self.c_style.f3, width=6)      
             entry.grid(column=i%10, row=1+i//10, sticky=tk.W)  
-            entry.bind('<Return>', lambda event,column=column: self.update_we_data(event,controller,column))                 
-            # entry.bind('<Return>', lambda event: self.we_cal(event,controller))  #cannot set two
+            entry.bind('<Return>', lambda event,column=column: self.update_we_data(controller,column))                 
+            # entry.bind('<Return>', lambda event: self.we_cal(controller))  #cannot set two
             i = i +1  
             self.labels[column] = label
             self.entry[column] = entry  
             self.entry_var[column] = var
 
-        self.label2 = ttk.Label(self.frame1,text='Projection',style='SgEC2.TLabel')    
+        self.label2 = ttk.Label(self.frame1,text='Proj_Parameters',style='SgEC2.TLabel')    
         self.label2.grid(column=0, row=5, sticky=tk.W)    
-        self.cbb2 = ttk.Combobox(self.frame1,font=self.c_style.f3,style='SgEC.TCombobox',width=6,state = 'readonly') 
-        self.projection =  ['No','Linear','Exponential']
-        self.cbb2["values"] = self.projection
-        self.cbb2.grid(column=1, row=5, sticky=tk.W)  
-        self.cbb2.bind("<<ComboboxSelected>>",lambda event:self.we_proj_cal(event,controller))
-        # self.cbb2.current(2)  
-        # self.radio_b= tk.IntVar()        
-        # self.radio = ttk.Radiobutton(self.frame1, text="No", value=0,variable=self.radio_b,style='SgEC.TRadiobutton')
-        # self.radio.grid(column=1, row=5, sticky=tk.W)  
-        # self.radio = ttk.Radiobutton(self.frame1, text="Linear", value=1,variable=self.radio_b,style='SgEC.TRadiobutton')
-        # self.radio.grid(column=2, row=5, sticky=tk.W)    
-        # self.radio = ttk.Radiobutton(self.frame1, text="Exponential", value=2,variable=self.radio_b,style='SgEC.TRadiobutton')
-        # self.radio.grid(column=3, row=5, sticky=tk.W)  
-        # self.radio_b.set(2)
+        self.reproj = ttk.Button(self.frame1,text="Re-Proj",command=lambda:self.we_proj_cal(controller),style='SgEC1.TButton',width=8)   
+        self.reproj.grid(column=1, row=5, sticky=tk.W)  
 
         i=0
-        for column in self.columns[-6:]:
+        for column in self.columns[-10:]:
             label = ttk.Label(self.frame1,text=column,style='SgEC2.TLabel')  
             label.grid(column=i%4, row=6+i//4, sticky=tk.W)    
             i = i + 1
             var = tk.DoubleVar()
             entry = ttk.Entry(self.frame1,textvariable=var,font=self.c_style.f3, width=6)      
             entry.grid(column=i%4, row=6+i//4, sticky=tk.W)  
-            entry.bind('<Return>', lambda event,column=column: self.update_we_data(event,controller,column))                 
-            # entry.bind('<Return>', lambda event: self.we_cal(event,controller))      
+            entry.bind('<Return>', lambda event,column=column: self.update_we_data(controller,column))                 
+            # entry.bind('<Return>', lambda event: self.we_cal(controller))      
             i = i +1  
             self.labels[column] = label
             self.entry[column] = entry  
             self.entry_var[column] = var
 
-        self.button1 = ttk.Button(self.frame1,text="Calculate",command=lambda :self.we_cal('',controller),style='SgEC1.TButton',width=10)   
+        self.button1 = ttk.Button(self.frame1,text="Calculate",command=lambda :self.we_cal(controller),style='SgEC1.TButton',width=10)   
         self.button1.grid(column=5, row=8, sticky=tk.W)
-        self.button2 = ttk.Button(self.frame1,text="Eic/Eff/SL Project",command= lambda: self.we_proj_cal('',controller),style='SgEC1.TButton',width=15)   
+        self.button2 = ttk.Button(self.frame1,text="Project",command= lambda: self.we_proj_cal(controller),style='SgEC1.TButton',width=15)   
         self.button2.grid(column=6, row=8, sticky=tk.W)
 
         #tab2_frame2        
         self.frame2 = ttk.LabelFrame(self.scrollable_frame, text='Output',style='SgEC.TLabelframe')
-        self.frame2.place(x=20,y=320,anchor="nw",width=500, height =200)
+        self.frame2.place(x=20,y=420,anchor="nw",width=500, height =200)
 
         self.F2_label1 = ttk.Label(self.frame2,text='Replacement_Frequeny',style='SgEC2.TLabel')    
         self.F2_label1.place(x=10,y=15,anchor="w")                     
@@ -538,19 +525,20 @@ class Water_Electrolysis(ttk.Frame):
         self.F2_label5.place(x=260,y=135,anchor="w")                     
         self.cost = tk.DoubleVar()
         self.F2_entry5 = ttk.Entry(self.frame2,textvariable=self.cost,font=self.c_style.f3)    
-        self.F2_entry5.place(x=420,y=135,anchor="e",width=60)
+        self.F2_entry5.place(x=440,y=135,anchor="e",width=60)
         
         #              
         self.tree=misc.Custom_Tree(self.scrollable_frame,style='SgEC.Treeview')  #Hide the first column         
-        self.tree.place(x=540,y=320,anchor="nw",width=700, height = 200)       
+        self.tree.place(x=540,y=420,anchor="nw",width=700, height = 200)       
      
         self.canvas1 = tk.Canvas(self.scrollable_frame)
-        self.canvas1.place(x=20,y=540,anchor="nw",width=1200, height =700)
+        self.canvas1.place(x=20,y=640,anchor="nw",width=1200, height =1200)
 
-    def we_cal(self,event,controller):
+        
+    def we_cal(self,controller):
         self.selected_p = self.cbb1.get()
-        ref_eic,ref_eff,bop,ref_sl,uf,rc,pl,ref_cap,fxopex,A,B,C,D,land,elec = controller.user_we.loc[self.selected_p].tolist()[1:16]
-        l,x,ref_capex,power,cost = we.we_all(ref_eic,ref_eff,bop,ref_sl,uf,rc,pl,ref_cap,fxopex,A,B,C,D,land,elec,self.user_rate)
+        ref_eic,ref_eff,bop,ref_sl,uf,rc,pl,ref_cap,fxopex,A,B,C,D,land,ref_lcoe,t_uf,ref_bc = controller.user_we.loc[self.selected_p].tolist()[1:18]
+        l,x,ref_capex,power,cost = we.we_all(ref_eic,ref_eff,bop,ref_sl,uf,rc,pl,ref_cap,fxopex,A,B,C,D,land,ref_lcoe,t_uf,ref_bc,self.user_rate)
         
         self.l.set(l)
         self.x.set(x)
@@ -558,42 +546,32 @@ class Water_Electrolysis(ttk.Frame):
         self.power.set(power)
         self.cost.set(cost)
         
-    def we_proj_cal(self,event,controller):
+    def we_proj_cal(self,controller):
         self.selected_p = self.cbb1.get()
-        ref_year, ref_eic,ref_eff,bop,ref_sl,uf,rc,pl,ref_cap,fxopex,A,B,C,D,land,elec,eic_a,eic_b,eff_a,eff_b,sl_a,sl_b = controller.user_we.loc[self.selected_p].tolist()
-        method = self.projection.index(self.cbb2.get())
-        # self.we_eic_t = we.we_project_eic(ref_eic, ref_year, controller.user_t,eic_a, eic_b,method)
-        # self.we_eff_t = we.we_project_eff(ref_eff,ref_year, controller.user_t,eff_a, eff_b,method)
-        # self.we_sl_t = we.we_project_sl(ref_sl,ref_year, controller.user_t,sl_a, sl_b,method)
+        ref_year, ref_eic,ref_eff,bop,ref_sl,uf,rc,pl,ref_cap,fxopex,A,B,C,D,land,ref_lcoe,t_uf,ref_bc,eic_a,eic_b,eff_a,eff_b,sl_a,sl_b,lcoe_a,lcoe_b,bc_a,bc_b = controller.user_we.loc[self.selected_p].tolist()
         
-        # self.we_power_t=[]
-        # self.we_ref_capex_t=[]        
-        # self.we_cost_t=[]        
-        # for i in range(len(controller.user_t)):
-        #     power=we.we_power(self.we_eff_t[i],bop)
-        #     self.we_power_t.append(power)                  
-        #     _,_,capex=we.we_capex(self.we_eic_t[i],self.we_eff_t[i],bop,self.we_sl_t[i],uf,rc,pl,ref_cap,A,B,C,D,land,self.user_rate)
-        #     self.we_ref_capex_t.append(capex)    
-        #     cost=we.we_cost(self.we_ref_capex_t[i],fxopex,ref_cap,uf,self.we_power_t[i],elec,pl,self.user_rate)                    
-        #     self.we_cost_t.append(cost)                  
-        ##vetorization    
-        self.we_eic_t,self.we_eff_t,self.we_sl_t,self.we_power_t,self.we_ref_capex_t,self.we_cost_t = we.we_proj(controller.user_t,ref_year, ref_eic,ref_eff,bop,ref_sl,uf,rc,pl,ref_cap,fxopex,A,B,C,D,land,elec,eic_a,eic_b,eff_a,eff_b,sl_a,sl_b,self.user_rate,method)
-        # print(self.we_eic_t,self.we_eff_t,self.we_sl_t)
-        # print(self.we_power_t,self.we_ref_capex_t,self.we_cost_t )
+        self.we_eic_t,self.we_eff_t,self.we_sl_t,self.we_lcoe_t,self.we_bc_t,self.we_power_t,self.we_ref_capex_t,self.we_ref_capex_t_m,self.we_ref_capex_t_b,self.we_cost_t = we.we_proj(controller.user_t,
+        ref_year, ref_eic,ref_eff,bop,ref_sl,uf,rc,pl,ref_cap,fxopex,A,B,C,D,land,ref_lcoe,t_uf,ref_bc,eic_a,eic_b,eff_a,eff_b,sl_a,sl_b,lcoe_a,lcoe_b,bc_a,bc_b,self.user_rate)
+
         self.we_t_dict={
         'Year':controller.user_t,
         'Eic':self.we_eic_t,
         'Eff':self.we_eff_t,
         'SL':self.we_sl_t,
+        'BC':self.we_bc_t,
         'Ref_CAPEX':self.we_ref_capex_t,
+        'Ref_CAPEX_M':self.we_ref_capex_t_m,
+        'Ref_CAPEX_B':self.we_ref_capex_t_b,
         'Power':self.we_power_t,
-        'Cost':self.we_cost_t
+        'Cost':self.we_cost_t,
+        'LCOE':self.we_lcoe_t,
         } 
-        self.we_t_column=['Year','Eic','Eff','SL','Ref_CAPEX','Power','Cost']
+        self.we_t_column=['Year','Eic','Eff','SL','BC','Ref_CAPEX','Ref_CAPEX_M','Ref_CAPEX_B','Power','Cost','LCOE']
         self.we_t = pd.DataFrame(self.we_t_dict, columns=self.we_t_column)  
-        self.we_t = self.we_t.round({'Year':0,'Eic':1, 'SL':1, 'Ref_CAPEX':1, 'Power':1, 'Cost':1})   
+        self.we_t = self.we_t.round({'Year':0,'Eic':1, 'SL':1, 'BC':1,'Ref_CAPEX':1, 'Ref_CAPEX_M':1,'Ref_CAPEX_B':1,'Power':1, 'Cost':1,'LCOE':1})   
         self.we_t[u'Eff'] = self.we_t[u'Eff'].apply(lambda x: format(x, '.1%'))         
-
+        self.we_t.set_index('Year',inplace=True)
+        
         filename = 'user_' + self.cbb1.get() +'.csv'
         name = controller.user_dir_tool / filename       
         self.we_t.to_csv(name,index=False)
@@ -606,15 +584,21 @@ class Water_Electrolysis(ttk.Frame):
             self.canvas1_figure.get_tk_widget().pack_forget()
         except AttributeError: 
             pass  
+        
+        self.selected_p = self.cbb1.get()
+        eic_a,eic_b,eff_a,eff_b,sl_a,sl_b,lcoe_a,lcoe_b,bc_a,bc_b = controller.user_we.loc[self.selected_p,['Eic_a','Eic_b','Eff_a','Eff_b','SL_a','SL_b','LCOE_a','LCOE_b','BC_a','BC_b']]
+        
+        self.we_figure1, [[self.we_ax1, self.we_ax2],[self.we_ax3, self.we_ax4],[self.we_ax5,self.we_ax6],[self.we_ax7,self.we_ax8]] = plt.subplots(nrows=4, ncols=2,figsize=(1200/100,1200/100),sharex=True)
+        
+        self.we_ax1=we.we_fig(controller.user_t,self.we_eic_t,'Eic,$/kW',self.we_ax1,eic_a,eic_b)
+        self.we_ax2=we.we_fig(controller.user_t,self.we_eff_t,'Eff,LHV',self.we_ax2,eff_a,eff_b)       
+        self.we_ax3=we.we_fig(controller.user_t,self.we_sl_t,'SL,h',self.we_ax3,sl_a,sl_b ) 
+        self.we_ax4=we.we_fig(controller.user_t,self.we_bc_t,'BC,$/kWh',self.we_ax4,bc_a,bc_b)
+        self.we_ax5=we.we_fig(controller.user_t,self.we_lcoe_t,'LCOE,$/MWh',self.we_ax5,lcoe_a,lcoe_b)
 
-        self.we_figure1, [[self.we_ax1, self.we_ax2],[self.we_ax3, self.we_ax4]] = plt.subplots(nrows=2, ncols=2,figsize=(1200/100,700/100),sharex=True)
-
-        self.we_ax1=we.we_fig(controller.user_t,self.we_eic_t,'Eic,$/kW',600,350,self.we_ax1)
-        self.we_ax2=we.we_fig(controller.user_t,self.we_eff_t,'Eff,LHV',600,350,self.we_ax2)        
-        self.we_ax3=we.we_fig(controller.user_t,self.we_sl_t,'SL,h',600,350,self.we_ax3)    
-        self.we_ax4=we.we_fig(controller.user_t,self.we_ref_capex_t,'CAPEX,M$',600,350,self.we_ax4)    
-        self.we_figure1.tight_layout()  
-        #plt.subplots_adjust(wspace =0.1, hspace =0.2)     
+        self.we_ax7=we.we_fig(controller.user_t,self.we_ref_capex_t,'CAPEX,M$',self.we_ax7)    
+        self.we_ax8=we.we_fig(controller.user_t,self.we_cost_t,'LCOH,$/kg',self.we_ax8)    
+        self.we_figure1.tight_layout()   
         self.canvas1_figure=FigureCanvasTkAgg(self.we_figure1,self.canvas1)
         self.canvas1_figure.draw()
         self.canvas1_figure.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH,expand=1)
@@ -622,8 +606,8 @@ class Water_Electrolysis(ttk.Frame):
         # toolbar=NavigationToolbar2Tk(canvas1,self.canvas1)   # Adjust the size of figure to show this
         # toolbar.update()
         # canvas1._tkcanvas.pack(side=tk.TOP, fill=tk.BOTH, expand=1)
-        
-    def set_we_data(self,event,controller):    
+
+    def set_we_data(self,controller):    
         self.selected_p = self.cbb1.get() 
         try:
             for column in self.columns:
@@ -634,19 +618,16 @@ class Water_Electrolysis(ttk.Frame):
                 self.entry_var[column].set(round(controller.user_we.loc[self.selected_p,column],4))       
             controller.user_we.to_csv(controller.user_dir_tool/'user_we.csv')                   
 
-        # default data assume exponential    
-        self.cbb2.current(2)
-        # self.radio_b.set(2)
-        self.we_cal('',controller)
-        self.we_proj_cal('',controller)
+        self.we_cal(controller)
+        self.we_proj_cal(controller)
 
-    def update_we_data(self,event,controller,column):
+    def update_we_data(self,controller,column):
         self.selected_p = self.cbb1.get() 
         controller.user_we.loc[self.selected_p,column] = self.entry_var[column].get()
         controller.user_we.to_csv(controller.user_dir_tool/'user_we.csv')
 
-        self.we_cal('',controller)
-        self.we_proj_cal('',controller)
+        self.we_cal(controller)
+        self.we_proj_cal(controller)
 
 
 class Transport_Sensitivity(ttk.Frame):
@@ -1222,6 +1203,163 @@ class Transport_Sensitivity(ttk.Frame):
         if filename != '': 
             self.figure[i].savefig(filename,dpi=100,bbox_inches='tight')
 
+
+class Learning_Curve(ttk.Frame):
+    def __init__(self, parent, controller):
+        self.c_style = custom.C_Style()
+        self.c_style.ttk_style()
+        ttk.Frame.__init__(self,parent,style='SgEC.TFrame')
+        
+        width = 1280 if parent.winfo_width() <=1280 else parent.winfo_width()
+        self.scrollable_frame = misc.ScrollableFrame(self,width, parent.winfo_width(),1500, parent.winfo_height()-10)
+
+        self.frame1 = ttk.LabelFrame(self.scrollable_frame, text='Exponential',style='SgEC.TLabelframe')
+        self.frame1.place(x=20,y=10,anchor="nw",width=600, height =600)
+
+        self.F1_label1 = ttk.Label(self.frame1,text='base',style='SgEC2.TLabel')    
+        self.F1_label1.grid(column=0, row=0, sticky=tk.W)                
+        self.F1_base = tk.DoubleVar()
+        self.F1_base.set(1)
+        self.F1_entry1 = ttk.Entry(self.frame1,textvariable=self.F1_base,font=self.c_style.f3,width=6)    
+        self.F1_entry1.grid(column=0, row=1, sticky=tk.W)  
+        self.F1_entry1.bind('<Return>', lambda event:self.draw(controller))    
+        
+        self.F1_label2 = ttk.Label(self.frame1,text='year0',style='SgEC2.TLabel')    
+        self.F1_label2.grid(column=1, row=0, sticky=tk.W)                        
+        self.F1_year0 = tk.IntVar()
+        self.F1_year0.set(2020)
+        self.F1_entry2 = ttk.Entry(self.frame1,textvariable=self.F1_year0 ,font=self.c_style.f3,width=6)    
+        self.F1_entry2.grid(column=1, row=1, sticky=tk.W)   
+        self.F1_entry2.bind('<Return>', lambda event:self.draw(controller))   
+
+        self.F1_label3 = ttk.Label(self.frame1,text='b',style='SgEC2.TLabel')    
+        self.F1_label3.grid(column=2, row=0, sticky=tk.W)                        
+        self.F1_b = tk.StringVar()
+        self.F1_b.set('-0.04,-0.03')
+        self.F1_entry3 = ttk.Entry(self.frame1,textvariable=self.F1_b ,font=self.c_style.f3,width=15)    
+        self.F1_entry3.grid(column=2, row=1, sticky=tk.W)  
+        self.F1_entry3.bind('<Return>', lambda event:self.draw(controller))   
+
+        self.F1_label4 = ttk.Label(self.frame1,text='year',style='SgEC2.TLabel')    
+        self.F1_label4.grid(column=3, row=0, sticky=tk.W)                        
+        self.F1_year = tk.StringVar()
+        self.F1_year.set('2021-2050')
+        self.F1_entry4 = ttk.Entry(self.frame1,textvariable=self.F1_year ,font=self.c_style.f3,width=10)    
+        self.F1_entry4.grid(column=3, row=1, sticky=tk.W)  
+        self.F1_entry4.bind('<Return>', lambda event:self.draw(controller))   
+
+        self.F1_canvas = tk.Canvas(self.frame1,width=560, height = 500)
+        self.F1_canvas.grid(column=0, row=2, sticky=tk.W,columnspan=4)  
+
+        self.frame2 = ttk.LabelFrame(self.scrollable_frame, text='Linear',style='SgEC.TLabelframe')
+        self.frame2.place(x=640,y=10,anchor="nw",width=600, height =600)
+
+        self.F2_label1 = ttk.Label(self.frame2,text='base',style='SgEC2.TLabel')    
+        self.F2_label1.grid(column=0, row=0, sticky=tk.W)                
+        self.F2_base = tk.DoubleVar()
+        self.F2_base.set(1)
+        self.F2_entry1 = ttk.Entry(self.frame2,textvariable=self.F2_base,font=self.c_style.f3,width=6)    
+        self.F2_entry1.grid(column=0, row=1, sticky=tk.W)  
+        self.F2_entry1.bind('<Return>', lambda event:self.draw2(controller))  
+
+        self.F2_label2 = ttk.Label(self.frame2,text='year0',style='SgEC2.TLabel')    
+        self.F2_label2.grid(column=1, row=0, sticky=tk.W)                        
+        self.F2_year0 = tk.IntVar()
+        self.F2_year0.set(2020)
+        self.F2_entry2 = ttk.Entry(self.frame2,textvariable=self.F2_year0 ,font=self.c_style.f3,width=6)    
+        self.F2_entry2.grid(column=1, row=1, sticky=tk.W)   
+        self.F2_entry2.bind('<Return>', lambda event:self.draw2(controller))  
+
+        self.F2_label3 = ttk.Label(self.frame2,text='a',style='SgEC2.TLabel')    
+        self.F2_label3.grid(column=2, row=0, sticky=tk.W)                        
+        self.F2_a = tk.StringVar()
+        self.F2_a.set('-0.04,-0.03')
+        self.F2_entry3 = ttk.Entry(self.frame2,textvariable=self.F2_a ,font=self.c_style.f3,width=15)    
+        self.F2_entry3.grid(column=2, row=1, sticky=tk.W)  
+        self.F2_entry3.bind('<Return>', lambda event:self.draw2(controller))  
+
+        self.F2_label4 = ttk.Label(self.frame2,text='year',style='SgEC2.TLabel')    
+        self.F2_label4.grid(column=3, row=0, sticky=tk.W)                        
+        self.F2_year = tk.StringVar()
+        self.F2_year.set('2021-2050')
+        self.F2_entry4 = ttk.Entry(self.frame2,textvariable=self.F2_year ,font=self.c_style.f3,width=10)    
+        self.F2_entry4.grid(column=3, row=1, sticky=tk.W)  
+        self.F2_entry4.bind('<Return>', lambda event:self.draw2(controller))  
+
+        self.F2_canvas = tk.Canvas(self.frame2,width=560, height = 500)
+        self.F2_canvas.grid(column=0, row=2, sticky=tk.W,columnspan=4)  
+
+        self.draw(controller)
+        self.draw2(controller)
+        
+    def draw(self,controller):
+        try: 
+            self.canvas1_figure.get_tk_widget().pack_forget()
+        except AttributeError: 
+            pass  
+        
+        base = self.F1_base.get()
+        year0= self.F1_year0.get()
+        b = self.F1_b.get().split(',')
+        year = self.F1_year.get().split('-')
+        begin_year,end_year=int(year[0]),int(year[1])
+
+        if end_year < begin_year :
+            messagebox.showinfo('Warning',"End year can not be smaller than begin year.")   
+            return                  
+        xx=np.arange(year0,begin_year+ 1,1) 
+        x=np.arange(begin_year,end_year+ 1,1)
+
+        def funcb(x, b):
+            return base*(1+b)**(x-year0)  
+        
+        self.figure1, self.ax1 = plt.subplots(nrows=1, ncols=1,figsize=(580/100,500/100),sharex=True)       
+        for n in b:
+            self.ax1.plot(xx,funcb(xx,float(n)),'r--')
+            self.ax1.plot(x,funcb(x,float(n)),'g--')
+            equation = '{base}*(1+{b})^(x-{year0})'.format(base='%.1f' % base,b='%.4f' % float(n),year0='%.0f' % year0)
+            (m,)=x.shape
+            self.ax1.text(x[m//2],funcb(x[m//2],float(n)),equation,va="top",ha="right")
+            
+        self.canvas1_figure=FigureCanvasTkAgg(self.figure1,self.F1_canvas)
+        self.canvas1_figure.draw()
+        self.canvas1_figure.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH,expand=1)
+        
+    def draw2(self,controller):
+        try: 
+            self.canvas2_figure.get_tk_widget().pack_forget()
+        except AttributeError: 
+            pass  
+        
+        base = self.F2_base.get()
+        year0= self.F2_year0.get()
+        a = self.F2_a.get().split(',')
+        year = self.F2_year.get().split('-')
+
+        begin_year,end_year=int(year[0]),int(year[1])
+
+        if end_year < begin_year :
+            messagebox.showinfo('Warning',"End year can not be smaller than begin year.")   
+            return                  
+        xx=np.arange(year0,begin_year+ 1,1) 
+        x=np.arange(begin_year,end_year+ 1,1)
+
+        def funcb(x, a):
+            return base+a*(x-year0)  
+        
+        self.figure2, self.ax2 = plt.subplots(nrows=1, ncols=1,figsize=(580/100,500/100),sharex=True)       
+        
+        for n in a:
+            self.ax2.plot(xx,funcb(xx,float(n)),'r--')
+            self.ax2.plot(x,funcb(x,float(n)),'g--')
+            equation = '{base}+{a}*(x-{year0})'.format(base='%.1f' % base,a='%.4f' % float(n),year0='%.0f' % year0)
+            (m,)=x.shape
+            self.ax2.text(x[m//2],funcb(x[m//2],float(n)),equation,va="top",ha="right")
+            
+        self.canvas2_figure=FigureCanvasTkAgg(self.figure2,self.F2_canvas)
+        self.canvas2_figure.draw()
+        self.canvas2_figure.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH,expand=1)
+    
 
 if __name__ == "__main__": 
     app=AppGUI_tool() 

@@ -213,7 +213,7 @@ def export_gdx(controller,dir,category=''):
                 (location,technology,energy,form) = item
                 crfp.add_record([location,technology,energy,form,time]).value = float(controller.user_h2p_crfp.loc[item,time])
 
-        efp = db.add_parameter_dc("efp", [g,p,e,i,t], "Efficiency factor of production")
+        efp = db.add_parameter_dc("efp", [g,p,e,i,t], "Efficiency improvement factor of production")
         for item in controller.user_h2p_efp.index.tolist():
             for time in controller.user_h2p_efp.columns.tolist():
                 (location,technology,energy,form) = item

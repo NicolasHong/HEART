@@ -1260,7 +1260,7 @@ class H2_Production(ttk.Frame):
         'capex':'Captial cost for reference capacity, Million $',
         'sf':'Scalling factor of capital cost',
         'fxopex':'Fixed operating cost factor (of capital cost)',
-        'feed':'Feedstock consumption, kWh/kg H2',
+        'elhv':'Efficiency LHV, %',
         'power':'Power consumption, kWh/kg H2',
         'eco2':'Emitted CO2, kg CO2/kg H2',
         'cco2':'Capttured CO2, kg CO2/kg H2',
@@ -1273,8 +1273,8 @@ class H2_Production(ttk.Frame):
         'year':'Reference year',
         '%/year-l-c':'Capital cost reduction factor (linear)', 
         '%/year-n-c':'Capital cost reduction factor (non-linear)',
-        '%/year-l-p':'Power consumption reduction factor (linear)', 
-        '%/year-n-p':'Power consumption reduction factor (non-linear)',   
+        '%/year-l-p':'Efficiency improvement factor (linear)', 
+        '%/year-n-p':'Efficiency improvement factor (non-linear)',   
         }
         self.FM_FTEDP_scrollable_frame.configure(height =5+30*len(self.terms))
         self.FM_FTEDP_frame.configure(height =5+30*len(self.terms))
@@ -1498,15 +1498,15 @@ class H2_Production(ttk.Frame):
 
     def h2_production_cost(self,controller,gpei,tpd,year):      
         (g,p,e,i) =gpei
-        coef = controller.user_h2p_tedp.loc[gpei,['ref','capex','fxopex','feed','power','eco2','cco2','minc','maxc','lt','sf','mincf','maxcf']]
+        coef = controller.user_h2p_tedp.loc[gpei,['ref','capex','fxopex','elhv','power','eco2','cco2','minc','maxc','lt','sf','mincf','maxcf']]
         energyp = controller.user_pr.loc[(g,e),year]
         electricity = controller.user_pr.loc[(g,'GridP'),year]
         ct = controller.user_pr.loc[(g,'CT'),year]
         co2ds = controller.user_pr.loc[(g,'CO2DS'),year]
         cr = controller.user_h2p_crfp.loc[(g,p,e,i),year]
-        ei = controller.user_h2p_efp.loc[(g,p,e,i),year]
+        ef = controller.user_h2p_efp.loc[(g,p,e,i),year]
         rate = controller.user_pr.loc[(g,'Rate'),year]
-        return production.production_cost(energyp,electricity,ct,co2ds,cr,ei,rate,tpd,coef)
+        return production.production_cost(energyp,electricity,ct,co2ds,cr,ef,rate,tpd,coef)
 
     def revise_h2p_tedp_current(self,controller,term):
         controller.user_h2p_tedp.loc[self.current_gpei,term] = float(self.entry_var[term].get())
@@ -2564,20 +2564,20 @@ class H2_Transport(ttk.Frame):
         self.FM_entry_dtt[number] = ttk.Entry(self.frame_main,textvariable=self.FM_entry_dtt_var[number],font=self.c_style.f5,justify=tk.RIGHT)      
         self.FM_entry_dtt[number].place(x=10+200*(number+1)+120+10,y=15,anchor="nw",width=60) 
 
-        self.FM_label_stt[number] = ttk.Label(self.frame_main,text='Store days',style='SgEC6.TLabel')    
-        self.FM_label_stt[number].place(x=10+200*(number+1),y=70,anchor="nw")    
-        self.FM_entry_stt_var[number] = tk.StringVar()
-        self.FM_entry_stt_var[number].set('')
-        self.FM_entry_stt[number] = ttk.Entry(self.frame_main,textvariable=self.FM_entry_stt_var[number],font=self.c_style.f5,justify=tk.RIGHT)      
-        self.FM_entry_stt[number].place(x=10+200*(number+1)+ 80,y=70,anchor="nw",width=40) 
-        self.FM_cb_rental_var[number] = tk.IntVar()
-        self.FM_cb_rental_var[number].set(0)
-        self.FM_cb_rental[number] = ttk.Checkbutton(self.frame_main, text='Rental', variable=self.FM_cb_rental_var[number],onvalue=1,offvalue=0,style='SgEC2.TCheckbutton')  
-        self.FM_cb_rental[number].place(x=10+200*(number+1),y=100,anchor="nw")    
-        self.FM_entry_rental_var[number] = tk.StringVar()
-        self.FM_entry_rental_var[number].set('')
-        self.FM_entry_rental[number] = ttk.Entry(self.frame_main,textvariable=self.FM_entry_rental_var[number],font=self.c_style.f5,justify=tk.RIGHT)      
-        self.FM_entry_rental[number].place(x=10+200*(number+1)+ 80,y=100,anchor="nw",width=40) 
+        # self.FM_label_stt[number] = ttk.Label(self.frame_main,text='Store days',style='SgEC6.TLabel')    
+        # self.FM_label_stt[number].place(x=10+200*(number+1),y=70,anchor="nw")    
+        # self.FM_entry_stt_var[number] = tk.StringVar()
+        # self.FM_entry_stt_var[number].set('')
+        # self.FM_entry_stt[number] = ttk.Entry(self.frame_main,textvariable=self.FM_entry_stt_var[number],font=self.c_style.f5,justify=tk.RIGHT)      
+        # self.FM_entry_stt[number].place(x=10+200*(number+1)+ 80,y=70,anchor="nw",width=40) 
+        # self.FM_cb_rental_var[number] = tk.IntVar()
+        # self.FM_cb_rental_var[number].set(0)
+        # self.FM_cb_rental[number] = ttk.Checkbutton(self.frame_main, text='Rental', variable=self.FM_cb_rental_var[number],onvalue=1,offvalue=0,style='SgEC2.TCheckbutton')  
+        # self.FM_cb_rental[number].place(x=10+200*(number+1),y=100,anchor="nw")    
+        # self.FM_entry_rental_var[number] = tk.StringVar()
+        # self.FM_entry_rental_var[number].set('')
+        # self.FM_entry_rental[number] = ttk.Entry(self.frame_main,textvariable=self.FM_entry_rental_var[number],font=self.c_style.f5,justify=tk.RIGHT)      
+        # self.FM_entry_rental[number].place(x=10+200*(number+1)+ 80,y=100,anchor="nw",width=40) 
 
         self.FM_entry_label_in[number] = ttk.Label(self.frame_main,text='In',style='SgEC6.TLabel')    
         self.FM_entry_label_in[number].place(x=10+200*(number+1)-10,y=130,anchor="nw")    
@@ -2637,10 +2637,10 @@ class H2_Transport(ttk.Frame):
         self.FM_entry_cost_out[number].destroy()
         self.FM_entry_ef_out[number].destroy()
         self.FM_entry_x_out[number].destroy()
-        self.FM_label_stt[number].destroy()
-        self.FM_entry_stt[number].destroy()
-        self.FM_cb_rental[number].destroy()
-        self.FM_entry_rental[number].destroy()
+        # self.FM_label_stt[number].destroy()
+        # self.FM_entry_stt[number].destroy()
+        # self.FM_cb_rental[number].destroy()
+        # self.FM_entry_rental[number].destroy()
 
         del self.FM_label_tg[number]    
         del self.FM_cbb_tg[number]
@@ -2655,13 +2655,13 @@ class H2_Transport(ttk.Frame):
         del self.FM_entry_ef_out_var[number]
         del self.FM_entry_x_out_var[number]
         del self.FM_entry_label_out[number]
-        del self.FM_label_stt[number]
-        del self.FM_entry_stt[number]
-        del self.FM_entry_stt_var[number]
-        del self.FM_cb_rental[number]
-        del self.FM_cb_rental_var[number]
-        del self.FM_entry_rental[number]
-        del self.FM_entry_rental_var[number]
+        # del self.FM_label_stt[number]
+        # del self.FM_entry_stt[number]
+        # del self.FM_entry_stt_var[number]
+        # del self.FM_cb_rental[number]
+        # del self.FM_cb_rental_var[number]
+        # del self.FM_entry_rental[number]
+        # del self.FM_entry_rental_var[number]
 
     def tree_selected(self,tv,user_df,which,controller):
         # For techno-economic tables
