@@ -3212,7 +3212,8 @@ class H2_Transport(ttk.Frame):
                 gd = geii.split('_')[0]
                 controller.user_gd_dict[gd] = controller.user_gd_dict[gd] - 1
                 if controller.user_gd_dict[gd] == 0:
-                    controller.user_gd.remove(gd)             
+                    controller.user_gd_dict.pop(gd)
+                              
             # delete HSC
             controller.user_hsc.pop(i)
         #update
@@ -3813,6 +3814,9 @@ class Optimization(ttk.Frame):
                 self.FM_var_co2n.set(0)
 
     def run_model(self,controller,model=1):
+        if 0 not in controller.steps_done or 1 not in controller.steps_done or 2 not in controller.steps_done or 3 not in controller.steps_done:
+            messagebox.showinfo('Warning','Not completed yet!')
+            return
         if self.FM_var_case.get()== '':
             messagebox.showinfo('Warning','Case Name is empty!')
             return
@@ -3862,6 +3866,8 @@ class Optimization(ttk.Frame):
         self.load_result(controller,model)
 
         self.FM_var_case.set('')
+
+        self.update_pages(controller)
 
     def creat_gdx(self,controller):
         gamspy.export_gdx(controller,dir=self.current_case_dir)
@@ -3974,6 +3980,8 @@ class Optimization(ttk.Frame):
         tree.treeview_show(self.FMFC_tree,controller.user_result,100,100,None)   
         self.refresh_tables(controller)
         self.save_to_csv(controller)
+        
+        self.update_pages(controller)
 
     def save_case(self,controller):
         """
@@ -4067,7 +4075,12 @@ class Optimization(ttk.Frame):
         self.res_canvas_attached[key].get_tk_widget().bind('<Button-3>', lambda event:misc.save_fig(event,fig,'Cost.png'))
 
     def update_pages(self,controller): #update information to other pages
-        controller.update_steps_done()
+        # this step is completed or not?       
+        if controller.user_result.empty != True and 4 not in controller.steps_done:
+            controller.steps_done.append(4)
+        if controller.user_result.empty == True and 4 in controller.steps_done:
+            controller.steps_done.remove(4)        
+        controller.update_steps_done() 
 
 if __name__ == "__main__":        
     app = AppGUI('User','User')
