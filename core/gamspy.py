@@ -48,12 +48,12 @@ def run_gams(dir,filename,controller):
     opt.lp="CPLEX"
     opt.reslim=controller.time
 
-    # file = open(dir/"cplex.opt", "w")
-    # file.write("threads=0")
-    # file.write('\n')
-    # file.write("optrcr=0.00")
-    # file.close()
-    # opt.optfile = 1
+    file = open(dir/"cplex.opt", "w")
+    file.write("threads=0")
+    file.write('\n')
+    file.write("optcr={}".format(controller.gap))
+    file.close()
+    opt.optfile = 1
 
     t1.run(opt,output=sys.stdout,create_out_db=False) #databases = db # db = t1.out_db # result databank, gdx file
     

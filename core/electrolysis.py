@@ -117,6 +117,7 @@ def we_cost(capex,fxopex,ref_cap,uf,power,ref_lcoe,pl,rate): # uf should be t_uf
     af=rate*(1+rate)**pl/((1+rate)**pl-1) 
     cost=power*ref_lcoe/1000+capex*1000000*af/(ref_cap*1000*365*uf)+capex*1000000*fxopex/(ref_cap*1000*365*uf)
     cost=np.around(cost,decimals=1)
+    
     return cost    
 
 

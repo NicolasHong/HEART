@@ -55,7 +55,7 @@ docs_dir_figure = docs_dir / "figure"
 docs_dir_default = docs_dir / "default"
 docs_dir_default_basic = docs_dir_default /"basic_information"
 docs_dir_default_production = docs_dir_default/"h2_production"
-docs_dir_default_demand = docs_dir_default /"h2_demand/"
+docs_dir_default_demand = docs_dir_default /"h2_demand"
 docs_dir_default_transport = docs_dir_default /"h2_transport" 
 docs_dir_default_optimization = docs_dir_default / "optimization" 
 
@@ -411,15 +411,15 @@ class AppGUI(tk.Tk):
         """
         For Frames to use, and update dashboard
         """
-        self.steps_done = []
-        if self.user_locations != [] and self.user_t.size != 0 and 0 not in self.steps_done:
-            self.steps_done.append(0)
-        if self.user_production != [] and 1 not in self.steps_done:
-            self.steps_done.append(1)
-        if self.user_demand != [] and 2 not in self.steps_done:
-            self.steps_done.append(2)
-        if self.user_hsc != [] and 3 not in self.steps_done:
-            self.steps_done.append(3)
+        # self.steps_done = []
+        # if self.user_locations != [] and self.user_t.size != 0 and 0 not in self.steps_done:
+        #     self.steps_done.append(0)
+        # if self.user_production != [] and 1 not in self.steps_done:
+        #     self.steps_done.append(1)
+        # if self.user_demand != [] and 2 not in self.steps_done:
+        #     self.steps_done.append(2)
+        # if self.user_hsc != [] and 3 not in self.steps_done:
+        #     self.steps_done.append(3)
         self.update_next()
         self.project_next.set('--> ' + self.next_step)
 
@@ -645,7 +645,7 @@ class AppGUI(tk.Tk):
 
         default3 = pd.DataFrame(columns=['country','sector'])
         default3.set_index(['country','sector'],inplace=True)         
-        self.user_proj_set = misc.read_csv(self.user_dir_demand / 'user_proj_set.csv',default = default3) #
+        self.user_proj_set = misc.read_csv(self.user_dir_demand / 'user_proj_set.csv',default = default3, index=2) #
 
         self.user_demand = self.user_h2de.index.tolist()
         self.user_demand_locations = []
@@ -697,6 +697,14 @@ class AppGUI(tk.Tk):
             df = misc.read_csv(self.user_dir_transport / 'user_h2e_tede_dict.csv',default = self.default_h2e_tede)    
             for key in df.to_dict('index')[0]:
                 self.user_geii_dict[key] = df.to_dict('index')[0][key]
+
+        default = pd.DataFrame(columns=['location'])
+        default.set_index(['location'],inplace=True)
+        self.user_gd_dict = defaultdict(int)
+        if self.user_geii != []:
+            df = misc.read_csv(self.user_dir_transport / 'user_h2e_location_dict.csv',default=default)    
+            for key in df.to_dict('index')[0]:
+                self.user_gd_dict[key] = df.to_dict('index')[0][key]
 
         default1 = pd.DataFrame(columns=['location_form_form'])
         default1.set_index(['location_form_form'],inplace=True)
@@ -1181,7 +1189,11 @@ class Basic_Information(ttk.Frame):
             controller.tabs['H2_Production'].FC_cbb_year2.current(0)
         except KeyError:
             pass
-
+        
+        if controller.user_locations != [] and controller.user_t.size != 0 and 0 not in controller.steps_done:
+            controller.steps_done.append(0)
+        if (controller.user_locations == [] or controller.user_t.size == 0) and 0 in controller.steps_done:
+            controller.steps_done.remove(0)
         controller.update_steps_done()
 
 """
@@ -1631,6 +1643,10 @@ class H2_Production(ttk.Frame):
             controller.tabs['H2_Transport'].FM_cbb_pg['values']= controller.user_production_locations 
         except KeyError:
             pass
+        if controller.user_production != [] and 1 not in controller.steps_done:
+            controller.steps_done.append(1)
+        if controller.user_production == [] and 1 in controller.steps_done:
+            controller.steps_done.remove(1)
         controller.update_steps_done()
 
 """
@@ -1889,8 +1905,9 @@ class H2_Demand(ttk.Frame):
     def set_setting(self,controller):  
         self.selected_country = self.FM_cbb.get()              
         items = [(self.selected_country, i) for i in controller.default_d]
-        try:     
+        try:
             self.selected_proj_set = controller.user_proj_set.loc[items]
+            
         except KeyError:
             self.selected_proj_set = pd.DataFrame(controller.default_proj_set.values,index=pd.MultiIndex.from_product([[self.selected_country],controller.default_proj_set.index], 
                 names=['country', 'sector']),columns = controller.default_proj_set.columns)
@@ -2041,6 +2058,10 @@ class H2_Demand(ttk.Frame):
             controller.tabs['H2_Transport'].FM_cbb_dg['values']=controller.user_demand_locations
         except KeyError:
             pass
+        if controller.user_demand != [] and 2 not in controller.steps_done:
+            controller.steps_done.append(2)
+        if controller.user_demand == [] and 2 in controller.steps_done:
+            controller.steps_done.remove(2)
         controller.update_steps_done()
 
 """
@@ -2145,7 +2166,7 @@ class H2_Transport(ttk.Frame):
         self.FM_label_dg.place(x=1010,y=5,anchor="nw")    
         self.FM_cbb_dg = ttk.Combobox(self.frame_main,font=self.c_style.f3,style='SgEC.TCombobox',state = 'readonly') 
         self.FM_cbb_dg.place(x=1010,y=35,anchor="nw",width=120) #,height=30        
-        self.FM_cbb_dg["values"]= controller.user_demand_locations 
+        # self.FM_cbb_dg["values"]= controller.user_demand_locations 
         self.FM_cbb_dg.bind("<<ComboboxSelected>>",lambda event:self.update_after_dg(controller))
         self.FM_cbb_di = ttk.Combobox(self.frame_main,font=self.c_style.f5,style='SgEC.TCombobox',state = 'readonly') 
         self.FM_cbb_di.place(x=1010+120+10,y=60,anchor="nw",width=60)        
@@ -2462,6 +2483,7 @@ class H2_Transport(ttk.Frame):
             self.FM_cbb_pg['values'] =  controller.user_production_locations
 
     def update_after_pg(self,controller):
+        # update information after select production location
         if self.FM_cbb_pg_var.get() != 0: # If H2 production is considered. 
             self.FM_cbb_pi['values'] = ['CH20P']
             self.FM_cbb_tg[0].set(self.FM_cbb_pg.get())
@@ -2479,6 +2501,7 @@ class H2_Transport(ttk.Frame):
             self.FM_entry_p_x_out_var.set('')
         
     def update_after_pi(self,controller):
+        # updata infromation after select hydrogen from after production
         try:
             self.FM_cbb_ti[0]['values'] = controller.tp_dict[self.FM_cbb_pi.get()]
             self.FM_cbb_ti[0].set('')
@@ -2496,6 +2519,15 @@ class H2_Transport(ttk.Frame):
             self.update_after_titgdg(controller,i-1)        
         self.update_after_titgdg(controller,i)
 
+        # update demand locations
+        country = controller.user_gcountry.loc[self.FM_cbb_tg[i].get(),'country']
+        d_list = []
+        for d in controller.user_demand_locations:
+            if controller.user_gcountry.loc[d,'country'] == country:
+                d_list.append(d)
+
+        self.FM_cbb_dg["values"]= d_list
+    
     def update_after_ti(self,controller,i):
         if i+1 in self.FM_cbb_ti: 
             try:
@@ -2519,17 +2551,18 @@ class H2_Transport(ttk.Frame):
     def update_after_titgdg(self,controller,i):    
         if self.FM_cbb_ti[i].get() !='' and self.FM_cbb_tg[i].get() !='':
             if i+1 in self.FM_cbb_ti: 
+                g_gg = self.FM_cbb_tg[i].get() + '_' + self.FM_cbb_tg[i+1].get()     
+            else:  
+                g_gg = self.FM_cbb_tg[i].get() + '_' + self.FM_cbb_dg.get()       
+            try:
+                
+                distance = str(controller.default_dd.loc[g_gg,misc.delivery_mode(self.FM_cbb_ti[i].get())]) 
+            except KeyError:
                 try:
-                    g_gg = self.FM_cbb_tg[i].get() + '_' + self.FM_cbb_tg[i+1].get()     
-                    distance = str(controller.default_dd.loc[g_gg,misc.delivery_mode(self.FM_cbb_ti[i].get())]) 
-                except KeyError:
+                    distance = str(controller.user_dd.loc[g_gg,misc.delivery_mode(self.FM_cbb_ti[i].get())]) 
+                except KeyError:    
                     distance = ''
-            else:
-                try:
-                    g_gg = self.FM_cbb_tg[i].get() + '_' + self.FM_cbb_dg.get()     
-                    distance = str(controller.default_dd.loc[g_gg,misc.delivery_mode(self.FM_cbb_ti[i].get())])     
-                except KeyError:
-                    distance = ''       
+            
             self.FM_entry_dtt_var[i].set( distance +'km')
 
     def update_after_t(self,controller):
@@ -2958,8 +2991,8 @@ class H2_Transport(ttk.Frame):
                     g_gg_i = g + '_' + gg + '_' + i
                     distance = dtt[g_gg_i]
                     if misc.delivery_mode(i) == 'ship':
-                        fp=controller.user_pr.loc[(g,'FPS'),year]/(44/3.6)/1000  # 44MJ/kg  $/ton  to $/kWh
-                        ef=controller.user_pr.loc[(g,'EFSF'),year]/(44/3.6)/1000
+                        fp=controller.user_pr.loc[(g,'FPS'),year]/(42/3.6)/1000  # 44MJ/kg  $/ton  to $/kWh
+                        ef=controller.user_pr.loc[(g,'EFSF'),year]/(42/3.6)/1000
                     else:
                         fp=controller.user_pr.loc[(g,'FPT'),year]/(36/3.6) # 36MJ/L $/L to $/kWh
                         ef=controller.user_pr.loc[(g,'EFTF'),year]/(36/3.6)                   
@@ -3121,6 +3154,11 @@ class H2_Transport(ttk.Frame):
                 controller.user_dd.loc[g_gg,misc.delivery_mode(i)] = self.current_hsc_dtt[g_gg_i]
             g_gg_im = g_gg + '_' + misc.delivery_mode(i)
             controller.user_dd_ggi_dict[g_gg_im] += 1
+        # demand location 
+        for geii in geii_list:#   
+            gd = geii.split('_')[0]
+            controller.user_gd_dict[gd] += 1        
+        
         # generate h2ip h2ie
         self.get_h2ip_h2ie(controller)
         #update
@@ -3169,6 +3207,12 @@ class H2_Transport(ttk.Frame):
                     controller.user_dd.loc[g_gg,misc.delivery_mode(_i)] = -1     
                     if controller.user_dd.loc[g_gg,'ship'] == -1 and controller.user_dd.loc[g_gg,'pipe'] == -1 and controller.user_dd.loc[g_gg,'truck'] ==-1:
                         controller.user_dd = controller.user_dd.drop(g_gg,axis=0)
+            # demand location
+            for geii in geii_list:#   
+                gd = geii.split('_')[0]
+                controller.user_gd_dict[gd] = controller.user_gd_dict[gd] - 1
+                if controller.user_gd_dict[gd] == 0:
+                    controller.user_gd.remove(gd)             
             # delete HSC
             controller.user_hsc.pop(i)
         #update
@@ -3193,7 +3237,7 @@ class H2_Transport(ttk.Frame):
         controller.user_delivery_i_dict = defaultdict(int) 
         controller.user_dd_ggi_dict = defaultdict(int)
         controller.user_dd = controller.user_dd.drop(controller.user_dd.index.tolist(),axis=0)
-        
+        controller.user_gd_dict = defaultdict(int) 
         #update
         self.update_terminal_storage_etc(controller)
         self.proj_crft_eft_crfe_acfe_crfs(controller)
@@ -3527,7 +3571,8 @@ class H2_Transport(ttk.Frame):
         pd.DataFrame(controller.user_gsi_dict,index=[0]).to_csv(controller.user_dir_transport/'user_h2s_teds_dict.csv')
         pd.DataFrame(controller.user_delivery_i_dict,index=[0]).to_csv(controller.user_dir_transport/'user_delivery_dict.csv')
         pd.DataFrame(controller.user_dd_ggi_dict,index=[0]).to_csv(controller.user_dir_transport/'user_dd_dict.csv')
-        
+        pd.DataFrame(controller.user_gd_dict,index=[0]).to_csv(controller.user_dir_transport/'user_h2e_location_dict.csv')
+
         controller.user_h2t_tedt.to_csv(controller.user_dir_transport/'user_h2t_tedt.csv')
         controller.user_h2s_teds.to_csv(controller.user_dir_transport/'user_h2s_teds.csv')
         controller.user_delivery.to_csv(controller.user_dir_transport/'user_delivery.csv')        
@@ -3548,7 +3593,17 @@ class H2_Transport(ttk.Frame):
 
 
     def update_pages(self,controller): #update information to other pages
-        controller.update_steps_done()
+        # this step is completed or not?       
+        i = 1
+        for d in controller.user_demand_locations:
+            if d not in controller.user_gd_dict:
+                i = i*0
+        if i == 1 and controller.user_hsc != [] and 3 not in controller.steps_done:
+            controller.steps_done.append(3)
+        if (i == 0 or controller.user_hsc == []) and 3 in controller.steps_done:
+            controller.steps_done.remove(3)        
+        controller.update_steps_done() 
+        
 
 """
 Optimization frame as Class
@@ -3593,6 +3648,13 @@ class Optimization(ttk.Frame):
         self.FM_cb_co2n = ttk.Checkbutton(self.frame_main, text='Zero-Carbon', variable=self.FM_var_co2n,onvalue=1,offvalue=0,style='SgEC.TCheckbutton',command = lambda:self.co2n_selected(controller))  
         self.FM_cb_co2n.place(x=10, y=125,anchor="nw")   
 
+        self.FM_label_gap = ttk.Label(self.frame_main,text='Relative Gap',style='SgEC2.TLabel')    
+        self.FM_label_gap.place(x=10,y=165,anchor="nw")         
+        self.FM_var_gap = tk.StringVar()
+        self.FM_var_gap.set('0.00')
+        self.FM_entry_gap = ttk.Entry(self.frame_main,textvariable=self.FM_var_gap,font=self.c_style.f3)    
+        self.FM_entry_gap.place(x=140,y=165,anchor="nw",width=80)   
+
         self.FM_FS_button1=ttk.Button(self.frame_main, text='Cost',style='SgEC1.TButton',command= lambda:self.run_model(controller,1))
         self.FM_FS_button1.place(x=250,y=5,anchor="nw",width=140)        
         self.FM_FS_button2=ttk.Button(self.frame_main, text='Emissions',style='SgEC1.TButton',command= lambda:self.run_model(controller,2))
@@ -3601,15 +3663,15 @@ class Optimization(ttk.Frame):
         self.FM_FS_button3.place(x=250,y=85,anchor="nw",width=140)
 
         self.FM_label_TC = ttk.Label(self.frame_main,text='Total Cost (TC), M$',style='SgEC2.TLabel')    
-        self.FM_label_TC.place(x=10,y=185,anchor="nw")         
+        self.FM_label_TC.place(x=10,y=205,anchor="nw")         
         self.FM_var_TC = tk.StringVar()
         self.FM_entry_TC = ttk.Entry(self.frame_main,textvariable=self.FM_var_TC,font=self.c_style.f3)    
-        self.FM_entry_TC.place(x=250,y=185,anchor="nw",width=140)     
+        self.FM_entry_TC.place(x=250,y=205,anchor="nw",width=140)     
         self.FM_label_TCO2 = ttk.Label(self.frame_main,text='Total Emissions (TCO2), Mt',style='SgEC2.TLabel')    
-        self.FM_label_TCO2.place(x=10,y=225,anchor="nw")         
+        self.FM_label_TCO2.place(x=10,y=245,anchor="nw")         
         self.FM_var_TCO2 = tk.StringVar()
         self.FM_entry_TCO2 = ttk.Entry(self.frame_main,textvariable=self.FM_var_TCO2,font=self.c_style.f3)    
-        self.FM_entry_TCO2.place(x=250,y=225,anchor="nw",width=140)       
+        self.FM_entry_TCO2.place(x=250,y=245,anchor="nw",width=140)       
 
         self.FM_frame_case = misc.FrameTreeButton(self.frame_main,width=600,height=300,text='Case Result',
         fun_1_n='Save',fun_1=lambda:self.save_case(controller),fun_2_n='Delete',fun_2=lambda:self.delete_case(controller)) 
@@ -3778,6 +3840,11 @@ class Optimization(ttk.Frame):
             controller.time = int(self.FM_var_time.get())*3600 # in seconds
         except ValueError:
             messagebox.showinfo('Warning','ValueError for "Time"')
+            return  
+        try:
+            controller.gap = float(self.FM_var_gap.get()) # 
+        except ValueError:
+            messagebox.showinfo('Warning','ValueError for "Gap"')
             return  
 
         self.current_case_dir = controller.user_dir_optimization / str(self.FM_var_case.get())
