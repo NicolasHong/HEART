@@ -434,7 +434,7 @@ class AppGUI(tk.Tk):
         if filename != '':
             misc.remove_all_file(self.user_dir)   # remove all files in user_dir
             misc.unpack(filename,self.user_dir)    # unpack files to user_dir 
-            content = misc.read_txt(self.user_dir / 'ProjectType.txt')
+            content = misc.read_txt(self.user_dir / "ProjectType.txt")
             for key in self.project_page:
                 if key in content:
                     p = key
@@ -742,6 +742,8 @@ class AppGUI(tk.Tk):
         default5.set_index(['case','location','location2','form'],inplace=True) 
         default6 = pd.DataFrame(columns=['case','location','location2','form','form2'])
         default6.set_index(['case','location','location2','form','form2'],inplace=True) 
+        default7 = pd.DataFrame(columns=['case','country'])
+        default7.set_index(['case','country'],inplace=True) 
 
         self.user_result = misc.read_csv(self.user_dir_optimization / 'user_result.csv',default=default1) 
         self.user_case = self.user_result.index.tolist()       
@@ -760,6 +762,7 @@ class AppGUI(tk.Tk):
 
         self.user_result_crt = misc.read_csv(self.user_dir_optimization / 'user_result_crt.csv',default=default4,index=2)
         self.user_result_invt = misc.read_csv(self.user_dir_optimization / 'user_result_invt.csv',default=default4,index=2)
+        self.user_result_invtc = misc.read_csv(self.user_dir_optimization / 'user_result_invtc.csv',default=default7,index=2)
 
         self.user_result_dtt = misc.read_csv(self.user_dir_optimization / 'user_result_dtt.csv',default=default5,index=4)
         self.user_result_dtd = misc.read_csv(self.user_dir_optimization / 'user_result_dtd.csv',default=default6,index=5)
@@ -987,7 +990,7 @@ class Basic_Information(ttk.Frame):
         self.canvas_attached.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH,expand=1)    
         self.canvas_attached._tkcanvas.pack(side=tk.TOP, fill=tk.BOTH, expand=1)
         # self.canvas_attached._tkcanvas
-        self.canvas_attached.get_tk_widget().bind('<Button-3>', lambda event:misc.save_fig(event,fig,'xx.png'))
+        self.canvas_attached.get_tk_widget().bind('<Button-1>', lambda event:misc.save_fig(event,fig,controller.user_dir,'projection.png'))
         self.canvas_attached.get_tk_widget().configure(scrollregion=(0,0,0,400))
 
     def update_box(self,controller):
@@ -1060,10 +1063,10 @@ class Basic_Information(ttk.Frame):
         self.update_user_locations_pages(controller)    
 
     def user_locations_delete(self,controller):
-        selected = tree.treeview_current_selection(self.FMGC_tree)
+        selected = tree.treeview_current_selection(self.FMGC_tree,value=True)
         selected.reverse()
         for i in selected:
-            controller.user_locations.pop(i)
+            controller.user_locations.remove(i)
         to_drop =list(set(controller.user_gcountry.index.tolist()).difference(set(controller.user_locations)))
         controller.user_gcountry= controller.user_gcountry.drop(index=to_drop)
         tree.treeview_show(self.FMGC_tree,controller.user_gcountry,150,150)
@@ -1420,10 +1423,10 @@ class H2_Production(ttk.Frame):
         self.refresh_ted_current(location,technology,energy,form,controller=controller)
 
     def user_production_delete(self,controller):
-        selected = tree.treeview_current_selection(self.FMGPEI_tree)
+        selected = tree.treeview_current_selection(self.FMGPEI_tree,value=True,index=4)
         selected.reverse()
         for i in selected:
-            controller.user_production.pop(i)
+            controller.user_production.remove(i)
         tree.treeview_show(self.FMGPEI_tree,misc.tuple_list_to_df(controller.user_production,['location','production','energy','form']),[100,100,100,100],100)
         #update
         self.search_default_h2p_tedp(controller)                            
@@ -1505,7 +1508,7 @@ class H2_Production(ttk.Frame):
             self.figure_h2cost=FigureCanvasTkAgg(self.fig_h2cost,self.canvas_h2cost)
             self.figure_h2cost.draw()
             self.figure_h2cost.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH,expand=1)
-            self.figure_h2cost.get_tk_widget().bind('<Button-3>', lambda event:misc.save_fig(event,self.fig_h2cost,'Breakdown'))
+            self.figure_h2cost.get_tk_widget().bind('<Button-1>', lambda event:misc.save_fig(event,self.fig_h2cost,controller.user_dir,'breakdown'))
             self.figure_h2cost.get_tk_widget().configure(scrollregion=(0,0,0,800))
 
     def h2_production_cost(self,controller,gpei,tpd,year):      
@@ -1517,8 +1520,9 @@ class H2_Production(ttk.Frame):
         co2ds = controller.user_pr.loc[(g,'CO2DS'),year]
         cr = controller.user_h2p_crfp.loc[(g,p,e,i),year]
         ef = controller.user_h2p_efp.loc[(g,p,e,i),year]
-        rate = controller.user_pr.loc[(g,'Rate'),year]
-        return production.production_cost(energyp,electricity,ct,co2ds,cr,ef,rate,tpd,coef)
+        rate = controller.user_pr.loc[(g,'Rate'),year]       
+        energyghg = controller.user_pr.loc[(g, e +'-GHG'),year]
+        return production.production_cost(energyp,electricity,ct,co2ds,cr,ef,rate,tpd,energyghg,coef)
 
     def revise_h2p_tedp_current(self,controller,term):
         controller.user_h2p_tedp.loc[self.current_gpei,term] = float(self.entry_var[term].get())
@@ -1848,11 +1852,11 @@ class H2_Demand(ttk.Frame):
         self.update_demand_locations_pages(controller)
          
     def user_demand_delete(self,controller):    
-        selected = tree.treeview_current_selection(self.FM_tree_gd)
+        selected = tree.treeview_current_selection(self.FM_tree_gd,value=True)
         selected.reverse()
         for i in selected:
-            controller.user_h2de = controller.user_h2de.drop(controller.user_demand[i],axis=0)
-            controller.user_demand.pop(i)
+            controller.user_h2de = controller.user_h2de.drop(i,axis=0)
+            controller.user_demand.remove(i)
         #update
         self.refresh_tables(controller)
         self.save_to_csv(controller)
@@ -1981,7 +1985,7 @@ class H2_Demand(ttk.Frame):
         self.figure_h2=FigureCanvasTkAgg(self.fig_h2,self.canvas_h2)
         self.figure_h2.draw()
         self.figure_h2.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH,expand=1)
-        self.figure_h2.get_tk_widget().bind('<Button-3>', lambda event:misc.save_fig(event,self.fig_h2,'H2Demand'))
+        self.figure_h2.get_tk_widget().bind('<Button-1>', lambda event:misc.save_fig(event,self.fig_h2,controller.user_dir,'H2Demand'))
         self.figure_h2.get_tk_widget().configure(scrollregion=(0,0,0,400))
 
     def plot_h2_selected(self,controller):
@@ -1995,7 +1999,7 @@ class H2_Demand(ttk.Frame):
             self.figure_h2_selected=FigureCanvasTkAgg(self.fig_h2_selected,self.canvas_h2_selected)
             self.figure_h2_selected.draw()
             self.figure_h2_selected.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH,expand=1)
-            self.figure_h2_selected.get_tk_widget().bind('<Button-3>', lambda event:misc.save_fig(event,self.fig_h2_selected,'H2Demand'))
+            self.figure_h2_selected.get_tk_widget().bind('<Button-1>', lambda event:misc.save_fig(event,self.fig_h2_selected,controller.user_dir,'H2Demand'))
             self.figure_h2_selected.get_tk_widget().configure(scrollregion=(0,0,0,400))
 
     def update_plot(self,event,controller):  # Automatically carried out when country is selected.
@@ -2023,7 +2027,7 @@ class H2_Demand(ttk.Frame):
                 self.figure[val].get_tk_widget().pack_forget()
             except KeyError or AttributeError: 
                 pass  
-            plt.clf()
+            # plt.clf()
             if self.FMFS_checkbutton_v[val].get():
                 item = (self.selected_country, val)
                 title = 'Energy Consumption' if val != "Power" else 'Electricity Consumption'
@@ -2035,9 +2039,9 @@ class H2_Demand(ttk.Frame):
                 self.figure[val]=FigureCanvasTkAgg(self.fig[val],self.canvas_sector[val])
                 self.figure[val].draw()
                 self.figure[val].get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH,expand=1)
-                self.figure[val].get_tk_widget().bind('<Button-3>', lambda event,fig=self.fig[val] :misc.save_fig(event,fig,'H2Demand'))
+                self.figure[val].get_tk_widget().bind('<Button-1>', lambda event,fig=self.fig[val] :misc.save_fig(event,fig,controller.user_dir,'H2Demand'))
                 self.add_h2_proj_all(item,self.h2_proj[val],controller)
-                plt.close(self.fig[val])
+                # plt.close(self.fig[val])
 
         self.plot_h2de(controller)
 
@@ -2748,7 +2752,7 @@ class H2_Transport(ttk.Frame):
         if self.display_option.get()==3:
             pass
         else:
-            self.refresh_tables(controller,selected=tree.treeview_current_selection(self.FMHSC_tree))
+            self.refresh_tables(controller,selected=tree.treeview_current_selection(self.FMHSC_tree,value=True))
         # Re-creat the HSC
         self.hsc_re_construct(controller,selected=tree.treeview_current_selection(self.FMHSC_tree,value=True))
 
@@ -3173,10 +3177,10 @@ class H2_Transport(ttk.Frame):
         self.update_pages(controller)
 
     def user_hsc_delete(self,controller):
-        selected = tree.treeview_current_selection(self.FMHSC_tree)
+        selected = tree.treeview_current_selection(self.FMHSC_tree,value=True)
         selected.reverse()
         for i in selected:
-            _,gtii_list,gsi_list,geii_list,delivery_i_list,dd_list = self.break_hsc(controller,controller.user_hsc[i],ind=2)
+            _,gtii_list,gsi_list,geii_list,delivery_i_list,dd_list = self.break_hsc(controller,i,ind=2)
             # terminal process
             for gtii in gtii_list:#
                 controller.user_gtii_dict[gtii] = controller.user_gtii_dict[gtii] - 1
@@ -3215,7 +3219,7 @@ class H2_Transport(ttk.Frame):
                     controller.user_gd_dict.pop(gd)
                               
             # delete HSC
-            controller.user_hsc.pop(i)
+            controller.user_hsc.remove(i)
         #update
         self.update_terminal_storage_etc(controller)
         self.proj_crft_eft_crfe_acfe_crfs(controller)
@@ -3532,14 +3536,14 @@ class H2_Transport(ttk.Frame):
             selected_delivery_i = []
             selected_dd = []
             for i in selected:
-                _,gtii_list,gsi_list,geii_list,delivery_i_list,dd_list = self.break_hsc(controller,controller.user_hsc[i],ind=2)
+                _,gtii_list,gsi_list,geii_list,delivery_i_list,dd_list = self.break_hsc(controller,i,ind=2)
                 
                 selected_gtii.extend(gtii_list)
                 selected_gsi.extend(gsi_list)  
                 selected_geii.extend(geii_list)        
                 selected_delivery_i.extend(delivery_i_list)  
                 for k in dd_list:
-                    g,gg,i = k.split('_')
+                    g,gg,_ = k.split('_')
                     g_gg = g + '_' + gg
                     selected_dd.append(g_gg)
             selected_gtii = list(set(selected_gtii))
@@ -3652,7 +3656,7 @@ class Optimization(ttk.Frame):
         self.FM_label_gap = ttk.Label(self.frame_main,text='Relative Gap',style='SgEC2.TLabel')    
         self.FM_label_gap.place(x=10,y=165,anchor="nw")         
         self.FM_var_gap = tk.StringVar()
-        self.FM_var_gap.set('0.00')
+        self.FM_var_gap.set('0.002')
         self.FM_entry_gap = ttk.Entry(self.frame_main,textvariable=self.FM_var_gap,font=self.c_style.f3)    
         self.FM_entry_gap.place(x=140,y=165,anchor="nw",width=80)   
 
@@ -3714,39 +3718,40 @@ class Optimization(ttk.Frame):
         self.update_pages(controller)
 
     def load_res_dict(self,controller):
-        self.res_dict ={'H2 Cost at the outlet of productaion, $/kg':controller.user_result_cgp,
-        'H2 Cost at the inlet of terminal, $/kg':controller.user_result_cgta,
-        'H2 Cost at the outlet of terminal, $/kg':controller.user_result_cgtb,
-        'H2 Cost at the outlet of end node, $/kg':controller.user_result_cgu,
+        self.res_dict ={'H2 cost at the outlet of production, $/kg':controller.user_result_cgp,
+        'H2 cost at the inlet of terminal, $/kg':controller.user_result_cgta,
+        'H2 cost at the outlet of terminal, $/kg':controller.user_result_cgtb,
+        'H2 cost at the outlet of end node, $/kg':controller.user_result_cgu,
 
-        'Emissions factor at the outlet of productaion, kg CO2/kg H2':controller.user_result_c2gp,
+        'Emissions factor at the outlet of production, kg CO2/kg H2':controller.user_result_c2gp,
         'Emissions factor at the inlet of terminal, kg CO2/kg H2':controller.user_result_c2gta,
         'Emissions factor at the outlet of terminal, kg CO2/kg H2':controller.user_result_c2gtb,
         'Emissions factor at the outlet of end node, kg CO2/kg H2':controller.user_result_c2gu,
         
         'Total producation capacity, TPD':controller.user_result_prt,
-        'New productaion capacity, TPD':controller.user_result_prn,
+        'New production capacity, TPD':controller.user_result_prn,
 
-        'Total CO2 delivery ammount, TPD':controller.user_result_crt,
-        'Total investment, M$':controller.user_result_invt,
+        'Total CO2 delivery amount, TPD':controller.user_result_crt,
+        'Total investment by location , M$':controller.user_result_invt,
+        'Total investment by country, M$':controller.user_result_invtc,
 
         'H2 delivery from terminal to terminal, TPD':controller.user_result_dtt,
         'H2 delivery from terminal to demand, TPD':controller.user_result_dtd,
 
         }
-        self.res_dict_index ={'H2 Cost at the outlet of productaion, $/kg':3,
-        'H2 Cost at the inlet of terminal, $/kg':3,
-        'H2 Cost at the outlet of terminal, $/kg':3,
-        'H2 Cost at the outlet of end node, $/kg':3,
+        self.res_dict_index ={'H2 cost at the outlet of production, $/kg':3,
+        'H2 cost at the inlet of terminal, $/kg':3,
+        'H2 cost at the outlet of terminal, $/kg':3,
+        'H2 cost at the outlet of end node, $/kg':3,
 
-        'Emissions factor at the outlet of productaion, kg CO2/kg H2':3,
+        'Emissions factor at the outlet of production, kg CO2/kg H2':3,
         'Emissions factor at the inlet of terminal, kg CO2/kg H2':3,
         'Emissions factor at the outlet of terminal, kg CO2/kg H2':3,
         'Emissions factor at the outlet of end node, kg CO2/kg H2':3,
         
         'Total producation capacity, TPD':5,
-        'New productaion capacity, TPD':5,
-        'Total CO2 delivery ammount, TPD':2,
+        'New production capacity, TPD':5,
+        'Total CO2 delivery amount, TPD':2,
         'Total investment, M$':2,
 
         'H2 delivery from terminal to terminal, TPD':4,
@@ -3889,6 +3894,8 @@ class Optimization(ttk.Frame):
             
             [dtt] = gamspy.read_result(self.db,name=['nzdtt'],prefix=self.FM_var_case.get(),axis_name=['case','location','location2','form'])
             [dtd] = gamspy.read_result(self.db,name=['nzdtd'],prefix=self.FM_var_case.get(),axis_name=['case','location','location2','form','form2'])
+            
+            [invtc] = gamspy.read_result_variable(self.db,name=['INVTC'],prefix=self.FM_var_case.get(),axis_name=['case','country'])
 
             self.FM_var_TC.set(round(TC,1))
             self.FM_var_TCO2.set(round(TCO2,1))
@@ -3912,6 +3919,7 @@ class Optimization(ttk.Frame):
 
             controller.user_result_crt = self.add_result(controller.user_result_crt,crt)
             controller.user_result_invt = self.add_result(controller.user_result_invt,invt)
+            controller.user_result_invtc = self.add_result(controller.user_result_invtc,invtc)
 
             controller.user_result_dtt = self.add_result(controller.user_result_dtt,dtt)
             controller.user_result_dtd = self.add_result(controller.user_result_dtd,dtd)
@@ -3938,6 +3946,8 @@ class Optimization(ttk.Frame):
         self.refresh_tables(controller)
         self.save_to_csv(controller)
 
+        controller.user_case.append(str(self.FM_var_case.get()))
+
     def add_result(self,old_df,new_df):
         inter = list(set(old_df.index.tolist()).intersection(set(new_df.index.tolist())))      
         old_df = old_df.drop(inter,axis=0)
@@ -3962,6 +3972,7 @@ class Optimization(ttk.Frame):
 
         controller.user_result_crt = self.get_case_result(controller.user_result_crt,selected,ind=2)
         controller.user_result_invt = self.get_case_result(controller.user_result_invt,selected,ind=2)
+        controller.user_result_invtc = self.get_case_result(controller.user_result_invtc,selected,ind=2)
 
         controller.user_result_dtt = self.get_case_result(controller.user_result_dtt,selected,ind=2)
         controller.user_result_dtd = self.get_case_result(controller.user_result_dtd,selected,ind=2)
@@ -3983,6 +3994,12 @@ class Optimization(ttk.Frame):
         
         self.update_pages(controller)
 
+        # delete case dir
+        for i in selected:
+            controller.user_case.remove(i)
+            print(controller.user_dir_optimization / str(i))
+            misc.remove_all_file(controller.user_dir_optimization / str(i))
+            
     def save_case(self,controller):
         """
         Pack all file in optimization case study path as ZIP file
@@ -4038,6 +4055,8 @@ class Optimization(ttk.Frame):
 
         controller.user_result_crt.to_csv(controller.user_dir_optimization/'user_result_crt.csv')  
         controller.user_result_invt.to_csv(controller.user_dir_optimization/'user_result_invt.csv')  
+        controller.user_result_invtc.to_csv(controller.user_dir_optimization/'user_result_invtc.csv')  
+
 
         controller.user_result_dtt.to_csv(controller.user_dir_optimization/'user_result_dtt.csv')  
         controller.user_result_dtd.to_csv(controller.user_dir_optimization/'user_result_dtd.csv')  
@@ -4072,7 +4091,7 @@ class Optimization(ttk.Frame):
         # toolbar=NavigationToolbar2Tk(self.res_canvas_attached[key],canvas)   
         # toolbar.update()
         self.res_canvas_attached[key]._tkcanvas.pack(side=tk.TOP, fill=tk.BOTH, expand=1)
-        self.res_canvas_attached[key].get_tk_widget().bind('<Button-3>', lambda event:misc.save_fig(event,fig,'Cost.png'))
+        self.res_canvas_attached[key].get_tk_widget().bind('<Button-1>', lambda event:misc.save_fig(event,fig,controller.user_dir,'Cost.png'))
 
     def update_pages(self,controller): #update information to other pages
         # this step is completed or not?       

@@ -106,7 +106,7 @@ line_dash={'LH2S_CH40P_CH20':(2,0),'MCHS_CH40P_CH20':(2,0),'CH70P_CH40P_CH20':(2
 }
 
 
-def new_sensitivity(data,xlim=[],ylim=[],ylim1=[],yticks=[],xlabel='CH20P Price, $/kg H2',ylabel='Landed Cost, $/kg H2',ylabel1='Cost Share, %',filename=None):
+def new_sensitivity(data,xlim=[],ylim=[],ylim1=[],yticks=[],xlabel='CH20P Price, $/kg H2',ylabel='Landed Cost, $/kg H2',ylabel1='Cost Share, %',fig_dpi=300,filename=None):
     fig, ax = plt.subplots(figsize=(5,3.5))
     ax1=ax.twinx()
  
@@ -135,7 +135,7 @@ def new_sensitivity(data,xlim=[],ylim=[],ylim1=[],yticks=[],xlabel='CH20P Price,
     ax1.yaxis.grid(False)
     ax1.xaxis.grid(False)
     if filename != None:
-        fig.savefig(filename,dpi=300,bbox_inches='tight')
+        fig.savefig(filename,dpi=fig_dpi,bbox_inches='tight',pil_kwargs={"compression":'tiff_lzw'})
     return fig
 
 
@@ -235,7 +235,7 @@ def break_down_bar(df,title,size=(12,8)):
     plt.subplots_adjust(left=0.1,bottom=0.25,top=0.90,right=0.95,hspace=0.35,wspace=0.2)    
     return fig
     
-def sensitivity(data,xlabel=None,ylabel=None,title=None,xlim=None,ylim=None,ylim_b_t=[0.1,0.1],size=(6.4,4.8),layout_l=None,filename=None
+def sensitivity(data,xlabel=None,ylabel=None,title=None,xlim=None,ylim=None,ylim_b_t=[0.1,0.1],size=(6.4,4.8),layout_l=None,fig_dpi=300,filename=None
     ,legend_col=2,legend_loc='upper left',legend_anchor=(0, 1),legend_off=False,double_y=False,coe_a=0,coe_b=0,ylabel2=None):
     """
     data: data (given as list) for plottting, if one subplot for one element in the list.
@@ -308,13 +308,13 @@ def sensitivity(data,xlabel=None,ylabel=None,title=None,xlim=None,ylim=None,ylim
         plt.subplots_adjust(left=le,bottom=bo,top=to,right=ri,hspace=hs,wspace=ws)  
     
     if filename != None:
-        fig.savefig(filename,dpi=300,bbox_inches='tight')
+        fig.savefig(filename,dpi=fig_dpi,bbox_inches='tight',pil_kwargs={"compression":'tiff_lzw'})
 
     return fig
 c_number = {'Malaysia':0.1,'Indonesia':1.1,'Australia':2.1,'Australia(G)':3.1,'Saudi Arabia':4.1,
 'Singapore':0.1,'Thailand':1.1,'China':2.1,'Japan':3.1}
 country_name = {'Malaysia':'M','Indonesia':'I','Australia':r'$\beta$','Australia(G)':r'$\alpha$'}
-def scatter_cost(cost_dict,xlim=None,ylim_b_t=[0.1,0.1],ylim=None,figsize=(5,4),filename=None):
+def scatter_cost(cost_dict,xlim=None,ylim_b_t=[0.1,0.1],ylim=None,figsize=(5,4),fig_dpi=300,filename=None):
 
     fig, ax = plt.subplots(figsize=figsize)    
     # ax.set(ylim=ylim)
@@ -350,10 +350,10 @@ def scatter_cost(cost_dict,xlim=None,ylim_b_t=[0.1,0.1],ylim=None,figsize=(5,4),
         label.set_fontproperties(ticks_font)
     # ax.set_xticks(['f','Malaysia','Indonesia','Australia',''])        
     if filename != None:
-        fig.savefig(filename,dpi=300,bbox_inches='tight')
+        fig.savefig(filename,dpi=fig_dpi,bbox_inches='tight',pil_kwargs={"compression":'tiff_lzw'})
     return fig
 
-def scatter_broken(carbon_a_dict,carbon_ac_dict,xlabel=None,ylabel=None,xlim=None,ylim=None,ylim_b_t=[0.1,0.1],xlims=None,ylims=None,figsize=(5,4),filename=None):
+def scatter_broken(carbon_a_dict,carbon_ac_dict,xlabel=None,ylabel=None,xlim=None,ylim=None,ylim_b_t=[0.1,0.1],xlims=None,ylims=None,figsize=(5,4),fig_dpi=300,filename=None):
     
     for k in list(carbon_a_dict):
         if carbon_a_dict[k]<0:
@@ -428,12 +428,12 @@ def scatter_broken(carbon_a_dict,carbon_ac_dict,xlabel=None,ylabel=None,xlim=Non
             label.set_fontproperties(ticks_font)     
 
     if filename != None:
-        fig.savefig(filename,dpi=300,bbox_inches='tight')
+        fig.savefig(filename,dpi=fig_dpi,bbox_inches='tight',pil_kwargs={"compression":'tiff_lzw'})
     return fig
 
 
 def broken_sensitivity(data,xlabel=None,ylabel=None,title=None,xlim=None,ylim=None,ylim_b_t=[0.1,0.1],size=(6.4,4.8),
-    layout_l=None,filename=None,legend_col=2,legend_loc='best',legend_anchor=(1, 1),ylims=((50, 75), (94, 104.9))):
+    layout_l=None,fig_dpi=300,filename=None,legend_col=2,legend_loc='best',legend_anchor=(1, 1),ylims=((50, 75), (94, 104.9))):
     (m,n)=size
     fig= plt.figure(figsize=(m,n))
 
@@ -470,12 +470,12 @@ def broken_sensitivity(data,xlabel=None,ylabel=None,title=None,xlim=None,ylim=No
             label.set_fontproperties(ticks_font)
                 
     if filename != None:
-        fig.savefig(filename,dpi=300,bbox_inches='tight')
+        fig.savefig(filename,dpi=fig_dpi,bbox_inches='tight',pil_kwargs={"compression":'tiff_lzw'})
     return fig
 
 
 def contourf_3d(x,y,dict_data,limit=None,opp=False,xlabel=None,ylabel=None,zlabel = None,minc = None,maxc = None,title=None, 
-    size = (3,3),ncols=4,layout_l=[0.1,0.9,0.18,0.9,0.2,0.2],result_p=False,filename = None):
+    size = (3,3),ncols=4,layout_l=[0.1,0.9,0.18,0.9,0.2,0.2],result_p=False,fig_dpi=300,filename = None):
     xlabel =label_replace(xlabel)
     ylabel =label_replace(ylabel)
 
@@ -584,7 +584,7 @@ def contourf_3d(x,y,dict_data,limit=None,opp=False,xlabel=None,ylabel=None,zlabe
         l.set_fontproperties(ticks_font)
 
     if filename != None:
-        fig.savefig(filename,dpi=300,bbox_inches='tight')
+        fig.savefig(filename,dpi=fig_dpi,bbox_inches='tight',pil_kwargs={"compression":'tiff_lzw'})
 
     return fig 
 
@@ -633,7 +633,7 @@ def compare_data_limit(x,y,data,limit,opp=False):
     return mx,my            
 
 def contourf_3d_compare(x,y,data,limit=None,opp=False,xlabel=None,ylabel=None,zlabel=None,minc=None,maxc=None,
-    title=None,suptitle=None,size=(3,3),layout_l=[0.1,0.85,0.18,0.9,0.2,0.2],filename=None):
+    title=None,suptitle=None,size=(3,3),layout_l=[0.1,0.85,0.18,0.9,0.2,0.2],fig_dpi=300,filename=None):
     
     xlabel,ylabel,zlabel = label_replace(xlabel),label_replace(ylabel),label_replace(zlabel)
     (m,n)=size
@@ -732,7 +732,7 @@ def contourf_3d_compare(x,y,data,limit=None,opp=False,xlabel=None,ylabel=None,zl
     plt.suptitle(suptitle,**font1)
 
     if filename != None:
-        fig.savefig(filename,dpi=300,bbox_inches='tight')
+        fig.savefig(filename,dpi=fig_dpi,bbox_inches='tight',pil_kwargs={"compression":'tiff_lzw'})
         
     return fig
 
@@ -843,7 +843,7 @@ def scatter_compare(ax,x_num,y_num,c_num,mx,my,vmin=None,vmax=None,title=None):
 
 
 def contourf_3d_compare2(x,y,data,limit,opp=False,xlabel=None,xlabel2=None,ylabel=None,zlabel=None,minc=None,maxc=None,
-    title=None,suptitle=None,size=(3,3),layout_l=[0.1,0.85,0.18,0.9,0.2,0.2],filename=None,country='XXX'):
+    title=None,suptitle=None,size=(3,3),layout_l=[0.1,0.85,0.18,0.9,0.2,0.2],fig_dpi=300,filename=None,country='XXX'):
     # xlabel = label_replace(xlabel)
     xlabel2,ylabel,zlabel =label_replace(xlabel2),label_replace(ylabel),label_replace(zlabel)
     (m,n)=size
@@ -959,7 +959,7 @@ def contourf_3d_compare2(x,y,data,limit,opp=False,xlabel=None,xlabel2=None,ylabe
     plt.suptitle(suptitle,**font1)
 
     if filename != None:
-        fig.savefig(filename,dpi=300,bbox_inches='tight')
+        fig.savefig(filename,dpi=fig_dpi,bbox_inches='tight',pil_kwargs={"compression":'tiff_lzw'})
         
     return fig
 
@@ -1005,7 +1005,7 @@ def min_max_list(any_list):
     vmin,vmax = min(non_e_list),max(non_e_list)
     return vmin,vmax
 
-def histogram(data,data0,xlabel=None,ylabel=None,title=None,bins=20,ncols=3,size=(6.4,4.8),layout_l=None,filename=None):
+def histogram(data,data0,xlabel=None,ylabel=None,title=None,bins=20,ncols=3,size=(6.4,4.8),layout_l=None,fig_dpi=300,filename=None):
     xlabel =label_replace(xlabel)
     ylabel =label_replace(ylabel)
     number = len(data)
@@ -1059,12 +1059,12 @@ def histogram(data,data0,xlabel=None,ylabel=None,title=None,bins=20,ncols=3,size
         plt.subplots_adjust(left=le,bottom=bo,top=to,right=ri,hspace=hs,wspace=ws)  
     
     if filename != None:
-        fig.savefig(filename,dpi=300,bbox_inches='tight')
+        fig.savefig(filename,dpi=fig_dpi,bbox_inches='tight',pil_kwargs={"compression":'tiff_lzw'})
 
     return fig
 
 
-def rand_histogram(data,xlabel=None,ylabel=None,title=None,bins=20,size=(6.4,4.8),layout_l=None,filename=None):
+def rand_histogram(data,xlabel=None,ylabel=None,title=None,bins=20,size=(6.4,4.8),layout_l=None,fig_dpi=300,filename=None):
     number = len(data)
     row = number//3 + 1 
     (m,n)=size
@@ -1097,7 +1097,7 @@ def rand_histogram(data,xlabel=None,ylabel=None,title=None,bins=20,size=(6.4,4.8
         plt.subplots_adjust(left=le,bottom=bo,top=to,right=ri,hspace=hs,wspace=ws)  
     
     if filename != None:
-        fig.savefig(filename,dpi=300,bbox_inches='tight')
+        fig.savefig(filename,dpi=fig_dpi,bbox_inches='tight',pil_kwargs={"compression":'tiff_lzw'})
 
     return fig
 

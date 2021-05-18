@@ -335,7 +335,7 @@ def read_result_parameter(db,name): # one-dimensional
         result.append(a)
     return result
 
-def read_result(db,name,prefix,axis_name):
+def read_result(db,name,prefix,axis_name): #multi-dimensional parameters
     result = []
     for n in name:
         result_dict={}
@@ -354,6 +354,27 @@ def read_result(db,name,prefix,axis_name):
             pass
         result.append(result_df)
     return result
+
+def read_result_variable(db,name,prefix,axis_name): #multi-dimensional varialbes
+    result = []
+    for n in name:
+        result_dict={}
+        for rec in db[n]:
+            new_key = (prefix,) + tuple(rec.keys[:-1])
+            if new_key not in result_dict:
+                result_dict[new_key] = {rec.keys[-1]:rec.level}
+            else:
+                temp = result_dict[new_key]
+                temp[rec.keys[-1]] = rec.level  # pvariables: use rec.level
+                result_dict[new_key] = temp
+        result_df = pd.DataFrame.from_dict(result_dict,orient='index')
+        try: # If result_df.empty != Ture:
+            result_df.index.names = axis_name
+        except ValueError:
+            pass
+        result.append(result_df)
+    return result
+
 
 if __name__ == '__main__':
     pass

@@ -595,7 +595,7 @@ def pack(source_dir,output_filename):
 
 def make_zip(source_dir,output_filename):
     zipf = zipfile.ZipFile(output_filename, 'w')
-    pre_len = len(os.path.dirname(source_dir))
+    pre_len = len(str(source_dir))
     for parent, _, filenames in os.walk(source_dir): #_ is dirnames
         for filename in filenames:
             pathfile = os.path.join(parent, filename)
@@ -636,13 +636,13 @@ def un_tar(source_filename,output_dir):
         tar.extract(name, output_dir)
     tar.close()    
 
-def save_fig(event,figure,initialfile=''):
+def save_fig(event,figure,dir,initialfile=''):
     """
     A callback function to save figure to anywhere as anyname. 
     event can be '', if it is not triggered. 
     """
 
-    filename = tk.filedialog.asksaveasfilename(title='Save Figure', initialfile=initialfile,filetypes=[('PNG','.png')], defaultextension='*.png' ) #,initialdir=initialdir, initialfile=initialfile, 
+    filename = tk.filedialog.asksaveasfilename(title='Save Figure', initialdir=dir,initialfile=initialfile,filetypes=[('PNG','.png')], defaultextension='*.png' ) #,initialdir=initialdir, initialfile=initialfile, 
     if filename != '': 
         figure.savefig(filename,dpi=100,bbox_inches='tight')
 
