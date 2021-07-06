@@ -70,6 +70,9 @@ try:
 except FileExistsError:
     pass
 
+
+print('hello,world')
+
 class AppGUI(tk.Tk):
     """
     Root, containter for frames
@@ -3718,15 +3721,15 @@ class Optimization(ttk.Frame):
         self.update_pages(controller)
 
     def load_res_dict(self,controller):
-        self.res_dict ={'H2 cost at the outlet of production, $/kg':controller.user_result_cgp,
-        'H2 cost at the inlet of terminal, $/kg':controller.user_result_cgta,
-        'H2 cost at the outlet of terminal, $/kg':controller.user_result_cgtb,
-        'H2 cost at the outlet of end node, $/kg':controller.user_result_cgu,
+        self.res_dict ={'H2 cost at outlet of production, $/kg':controller.user_result_cgp,
+        'H2 cost at inlet of terminal, $/kg':controller.user_result_cgta,
+        'H2 cost at outlet of terminal, $/kg':controller.user_result_cgtb,
+        'Delivered H2 cost at end user, $/kg':controller.user_result_cgu,
 
-        'Emissions factor at the outlet of production, kg CO2/kg H2':controller.user_result_c2gp,
-        'Emissions factor at the inlet of terminal, kg CO2/kg H2':controller.user_result_c2gta,
-        'Emissions factor at the outlet of terminal, kg CO2/kg H2':controller.user_result_c2gtb,
-        'Emissions factor at the outlet of end node, kg CO2/kg H2':controller.user_result_c2gu,
+        'Emissions at outlet of production, kg CO2/kg H2':controller.user_result_c2gp,
+        'Emissions at inlet of terminal, kg CO2/kg H2':controller.user_result_c2gta,
+        'Emissions at outlet of terminal, kg CO2/kg H2':controller.user_result_c2gtb,
+        'Emissions at end user, kg CO2/kg H2':controller.user_result_c2gu,
         
         'Total producation capacity, TPD':controller.user_result_prt,
         'New production capacity, TPD':controller.user_result_prn,
@@ -3735,27 +3738,29 @@ class Optimization(ttk.Frame):
         'Total investment by location , M$':controller.user_result_invt,
         'Total investment by country, M$':controller.user_result_invtc,
 
-        'H2 delivery from terminal to terminal, TPD':controller.user_result_dtt,
-        'H2 delivery from terminal to demand, TPD':controller.user_result_dtd,
+        'Terminal-to-terminal delivery, TPD':controller.user_result_dtt,
+        'Terminal-to-demand delivery, TPD':controller.user_result_dtd,
 
         }
-        self.res_dict_index ={'H2 cost at the outlet of production, $/kg':3,
-        'H2 cost at the inlet of terminal, $/kg':3,
-        'H2 cost at the outlet of terminal, $/kg':3,
-        'H2 cost at the outlet of end node, $/kg':3,
+        self.res_dict_index ={'H2 cost at outlet of production, $/kg':3,
+        'H2 cost at inlet of terminal, $/kg':3,
+        'H2 cost at outlet of terminal, $/kg':3,
+        'Delivered H2 cost at end user, $/kg':3,
 
-        'Emissions factor at the outlet of production, kg CO2/kg H2':3,
-        'Emissions factor at the inlet of terminal, kg CO2/kg H2':3,
-        'Emissions factor at the outlet of terminal, kg CO2/kg H2':3,
-        'Emissions factor at the outlet of end node, kg CO2/kg H2':3,
+        'Emissions at outlet of production, kg CO2/kg H2':3,
+        'Emissions at inlet of terminal, kg CO2/kg H2':3,
+        'Emissions at outlet of terminal, kg CO2/kg H2':3,
+        'Emissions at end user, kg CO2/kg H2':3,
         
         'Total producation capacity, TPD':5,
         'New production capacity, TPD':5,
-        'Total CO2 delivery amount, TPD':2,
-        'Total investment, M$':2,
 
-        'H2 delivery from terminal to terminal, TPD':4,
-        'H2 delivery from terminal to demand, TPD':5,
+        'Total CO2 delivery amount, TPD':2,
+        'Total investment by location , M$':2,
+        'Total investment by country, M$':2,
+
+        'Terminal-to-terminal delivery, TPD':4,
+        'Terminal-to-demand delivery, TPD':5,
         }
 
     def res_frame_add(self,controller):
@@ -4082,9 +4087,16 @@ class Optimization(ttk.Frame):
         print
         if sub_data.size == 0:
             return
-        title = self.res_frame_box[key].get()
-        ylabel = self.res_frame_box[key].get().split(',')[1]
-        fig= result_figure.curve_year([sub_data],xlabel='Year',ylabel=ylabel,title=[title])
+        # title = self.res_frame_box[key].get()
+        # ylabel = self.res_frame_box[key].get().split(',')[1]
+        
+        ylabel = self.res_frame_box[key].get()
+        if len(ylabel)>=40:
+            y1 = ylabel.split(',')[0]
+            y2 = ylabel.split(',')[1]
+            ylabel = y1 + '\n' + y2
+
+        fig= result_figure.curve_year([sub_data],xlabel='Year',ylabel=ylabel)#,title=[title]
         self.res_canvas_attached[key]=FigureCanvasTkAgg(fig,self.res_canvas[key])
         self.res_canvas_attached[key].draw()
         self.res_canvas_attached[key].get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH,expand=1)    
