@@ -70,9 +70,6 @@ try:
 except FileExistsError:
     pass
 
-
-print('hello,world')
-
 class AppGUI(tk.Tk):
     """
     Root, containter for frames
