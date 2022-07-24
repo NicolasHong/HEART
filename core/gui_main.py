@@ -18,7 +18,7 @@ import webbrowser
 import datetime
 import time
 from collections import defaultdict
-from PIL import Image, ImageTk 
+#from PIL import Image, ImageTk 
 import os
 import sys
 import zipfile
