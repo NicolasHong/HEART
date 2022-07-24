@@ -61,7 +61,7 @@ def run_gams(dir,filename,controller):
     return db
     
 def export_gdx(controller,dir,category=''):
-    if len(sys.argv) > 1:        
+    if len(sys.argv) > 1:      
         ws = GamsWorkspace(working_directory=dir,system_directory = sys.argv[1])
     else:
         ws = GamsWorkspace(working_directory=dir,system_directory=None)

@@ -95,9 +95,9 @@ class AppGUI_tool(tk.Tk,tk.Toplevel):
     def create_title_label(self):
         self.l_title = ttk.Label(self,text='HEART',style='SgEC1.TLabel')      # u'H\u2082ERO' 
         self.l_title.place(x=10,y=20,anchor="w")      
-        self.logo_image_file = tk.PhotoImage(file=docs_dir_figure / 'Logo.png') 
-        self.logo = ttk.Label(self,image=self.logo_image_file)  #, bd=0height=40,width=280,bg='white',
-        self.logo.place(x=1280,y=20,anchor="e")
+        # self.logo_image_file = tk.PhotoImage(file=docs_dir_figure / 'Logo.png') 
+        # self.logo = ttk.Label(self,image=self.logo_image_file)  #, bd=0height=40,width=280,bg='white',
+        # self.logo.place(x=1280,y=20,anchor="e")
         
     def create_tab_control(self,controller):                
         self.tabControl = ttk.Notebook(self,style='SgEC1.TNotebook')     # Create Tab Control 
@@ -638,9 +638,33 @@ class Transport_Sensitivity(ttk.Frame):
         
         width = 1280 if parent.winfo_width() <=1280 else parent.winfo_width()
         self.scrollable_frame = misc.ScrollableFrame(self,width, parent.winfo_width(),4000, parent.winfo_height()-10)
-                 
+
+        self.frame0 = ttk.LabelFrame(self.scrollable_frame, text='Carrier Options',style='SgEC.TLabelframe')
+        self.frame0.place(x=20,y=10,anchor="nw",width=1220, height=60)
+        self.CheckVar1 = tk.IntVar()
+        self.CheckVar2 = tk.IntVar()
+        self.CheckVar3 = tk.IntVar()
+        self.CheckVar4 = tk.IntVar()
+        self.CheckVar5 = tk.IntVar()
+        self.CheckVar1.set(1)
+        self.CheckVar2.set(1)
+        self.CheckVar3.set(1)
+        self.CheckVar4.set(1)
+        self.CheckVar5.set(1)
+        self.CheckVar = {"LH2":self.CheckVar1, "MCH":self.CheckVar2,"LNH3":self.CheckVar3, "CH3OH":self.CheckVar4,"CH2":self.CheckVar5}
+        self.F0_cb1 = ttk.Checkbutton(self.frame0, text="LH2",variable = self.CheckVar["LH2"], style='SgEC.TCheckbutton',command=self.refresh_checkbutton)
+        self.F0_cb2 = ttk.Checkbutton(self.frame0, text="MCH",variable = self.CheckVar["MCH"],style='SgEC.TCheckbutton',command=self.refresh_checkbutton)
+        self.F0_cb3 = ttk.Checkbutton(self.frame0, text="LNH3",variable = self.CheckVar["LNH3"], style='SgEC.TCheckbutton',command=self.refresh_checkbutton)
+        self.F0_cb4 = ttk.Checkbutton(self.frame0, text="CH3OH",variable = self.CheckVar["CH3OH"], style='SgEC.TCheckbutton',command=self.refresh_checkbutton)
+        self.F0_cb5 = ttk.Checkbutton(self.frame0, text="CH2",variable = self.CheckVar["CH2"], style='SgEC.TCheckbutton',command=self.refresh_checkbutton)
+        self.F0_cb1.place(x=20,y=0,anchor="nw")
+        self.F0_cb2.place(x=120,y=0,anchor="nw")
+        self.F0_cb3.place(x=220,y=0,anchor="nw")
+        self.F0_cb4.place(x=320,y=0,anchor="nw")
+        self.F0_cb5.place(x=420,y=0,anchor="nw")
+
         self.frame1 = ttk.LabelFrame(self.scrollable_frame, text='Input (Default, Lower, Upper)',style='SgEC.TLabelframe')
-        self.frame1.place(x=20,y=10,anchor="nw",width=1220, height=700)
+        self.frame1.place(x=20,y=70,anchor="nw",width=1220, height=700)
  
         self.labels = {}
         self.entry = {}
@@ -800,7 +824,7 @@ class Transport_Sensitivity(ttk.Frame):
         self.button1.place(x=1100 ,y=600,anchor="nw") 
       
         self.frame2 = ttk.LabelFrame(self.scrollable_frame, text='Results',style='SgEC.TLabelframe')
-        self.frame2.place(x=20,y=710,anchor="nw",width=1220, height=670)
+        self.frame2.place(x=20,y=770,anchor="nw",width=1220, height=670)
 
         self.F2_tree1=misc.Custom_Tree(self.frame2,style='SgEC.Treeview') #Hide the first column                   
         self.F2_tree1.place(x=10,y=0,anchor="nw",width=1200,height = 240)    
@@ -892,6 +916,8 @@ class Transport_Sensitivity(ttk.Frame):
             self.cbb[i]= [cbb1,cbb2,cbb3,cbb4,cbb5]
 
         self.get_data('',controller)
+    def refresh_checkbutton(self):
+        return
 
     def refresh_cbb(self,event,i,controller):
         if self.cbb[i][0].get() == '2D':
@@ -972,8 +998,8 @@ class Transport_Sensitivity(ttk.Frame):
         self.pathway_cost = self.pathway_cost.round(2)
         tree.treeview_show(self.F2_tree1,self.pathway_cost.reset_index(drop=False),200,100)
 
-        self.F2_figure_1 = transport_figure.break_down_bar_2(df=self.pathway_cost.iloc[0:5:,5:11],title='Cost Breakdown, Power/Industry Sector, $/kg',size=(6,4))
-        self.F2_figure_2 = transport_figure.break_down_bar_2(df=self.pathway_cost.iloc[5:,5:11],title='Cost Breakdown, Transport Sector, $/kg',size=(6,4))
+        self.F2_figure_1 = transport_figure.break_down_bar_2(df=self.pathway_cost.iloc[0:6:,5:11],title='Cost Breakdown, Power/Industry Sector, $/kg',size=(6,4))
+        self.F2_figure_2 = transport_figure.break_down_bar_2(df=self.pathway_cost.iloc[6:,5:11],title='Cost Breakdown, Transport Sector, $/kg',size=(6,4))
         
         try: 
             self.F2_figure_wiget_1.get_tk_widget().pack_forget()
@@ -996,9 +1022,9 @@ class Transport_Sensitivity(ttk.Frame):
         z = self.cbb[i][3].get()
         s = self.cbb[i][4].get()  
         if s == 'Power/Industry':
-            pathway = controller.default_pathway.index.tolist()[0:5]
+            pathway = controller.default_pathway.index.tolist()[0:6]
         elif s == 'Transport':
-            pathway = controller.default_pathway.index.tolist()[5:]
+            pathway = controller.default_pathway.index.tolist()[6:]
         elif s == 'Both':
             pathway = controller.default_pathway.index.tolist()[0:]
         else:

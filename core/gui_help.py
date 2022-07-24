@@ -82,9 +82,9 @@ class AppGUI_help(tk.Toplevel,tk.Tk):#
     def create_title_label(self):
         self.l_title = ttk.Label(self,text='HEART',style='SgEC1.TLabel')  # u'H\u2082ERO'     
         self.l_title.place(x=10,y=20,anchor="w")      
-        self.logo_image_file = tk.PhotoImage(file=docs_dir_figure / 'Logo.png') 
-        self.logo = ttk.Label(self,image=self.logo_image_file)  #, bd=0height=40,width=280,bg='white',
-        self.logo.place(x=1280,y=20,anchor="e")
+        # self.logo_image_file = tk.PhotoImage(file=docs_dir_figure / 'Logo.png') 
+        # self.logo = ttk.Label(self,image=self.logo_image_file)  #, bd=0height=40,width=280,bg='white',
+        # self.logo.place(x=1280,y=20,anchor="e")
         
     def create_tab_control(self,controller):       
         self.tabControl = ttk.Notebook(self,style='SgEC1.TNotebook')     # Create Tab Control 

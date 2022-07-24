@@ -4,6 +4,8 @@
 Define Main Interface and frames.
 """
 
+
+
 from __future__ import print_function   # With this, we can fuction in other versions, if more than one systems exist. 
 # Standard 
 import tkinter as tk
@@ -18,7 +20,6 @@ import webbrowser
 import datetime
 import time
 from collections import defaultdict
-#from PIL import Image, ImageTk 
 import os
 import sys
 import zipfile
@@ -31,6 +32,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg,NavigationToolbar2Tk
 from gams import *
+from sqlalchemy import values
 
 BASE_DIR = pathlib.Path(__file__).parent.parent
 sys.path.append(str(BASE_DIR))
@@ -254,9 +256,9 @@ class AppGUI(tk.Tk):
         # self.title5 = ttk.Label(self,text = 'T',style='SgEC1_r.TLabel')   #  u'SgEC H\u2080ERO'
         # self.title5.place(x=620,y=20,anchor="w")    
 
-        self.logo_image_file = tk.PhotoImage(file=docs_dir_figure / "Logo.png") 
-        self.logo = ttk.Label(self,image=self.logo_image_file)  #, bd=0height=40,width=280,bg='white',
-        self.logo.place(x=1280,y=20,anchor="e")
+        # self.logo_image_file = tk.PhotoImage(file=docs_dir_figure / "Logo.png") 
+        # self.logo = ttk.Label(self,image=self.logo_image_file)  #, bd=0height=40,width=280,bg='white',
+        # self.logo.place(x=1280,y=20,anchor="e")
 
     # @misc.logit
     def create_tab_control(self):                
@@ -801,8 +803,8 @@ class Welcome(ttk.Frame):
         self.lable3.place(x=320,y=450,anchor="n")    
 
         whatsnew='The major updates in this version:' + '\n' + \
-            'See Summary of Expansions, Updates in HEART 2021 (.pdf) ' + '\n' + \
-            'Or Website for details' + '\n' +\
+            'See our published paper: Hydrogen Economy Assessment & Resource Tool (HEART): A python-based tool for ASEAN H2 roadmap study, International Journal of Hydrogen Energy, 2022, 47(52), 21897-21907.' + '\n' + \
+            'https://www.sciencedirect.com/science/article/pii/S0360319922020286' + '\n' +\
             '  ' + '\n'+ '\n'+ \
             '  '
         self.news = scrolledtext.ScrolledText(self.scrollable_frame,font=self.c_style.f3)    

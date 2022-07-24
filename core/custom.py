@@ -23,7 +23,7 @@ docs_dir = BASE_DIR / "docs"
 
 class C_Style(object):
     def __init__(self):
-        self.f1=tkFont.Font(family='Calibri', size=25, weight='bold')   # Title       
+        self.f1=tkFont.Font(family='Calibri', size=25, weight='bold')   # Title       Times New Roman   Times New Roman  Calibri
         self.f2=tkFont.Font(family='Calibri', size=15, weight='bold')   # Tab, Frame 
         self.f3=tkFont.Font(family='Calibri', size=15, weight='normal') # Content
         self.f4=tkFont.Font(family='Calibri', size=10, weight='normal')
