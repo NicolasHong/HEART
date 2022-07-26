@@ -200,8 +200,9 @@ def MLCOH(alpha,beta,theta,delta,eta,epsilon,gama,xi,TPD=1,m=1,zeta=4,f=['PV','W
     # Output
     P = {f: {t:pyo.value(model.P[f,t]) for t in model.t} for f in model.f}
     C = {f:pyo.value(model.C[f]) for f in model.f}
-    S = {t:pyo.value(model.S[t]) for t in model.t}
-    PC = {fsetc:{t:pyo.value(model.PC[fsetc,t]) for t in model.t} for fsetc in model.fsetc}
+    if 'BT' in f:
+        S = {t:pyo.value(model.S[t]) for t in model.t}
+        PC = {fsetc:{t:pyo.value(model.PC[fsetc,t]) for t in model.t} for fsetc in model.fsetc}
     LCOH=pyo.value(model.LCOH)
     CEOH=pyo.value(model.CEOH)
 
@@ -211,12 +212,15 @@ def MLCOH(alpha,beta,theta,delta,eta,epsilon,gama,xi,TPD=1,m=1,zeta=4,f=['PV','W
     for k in P:
         pd_new = pd.Series(P[k],name = k) #  P[k].values(), index=P[k].keys()
         df_power = df_power.append(pd_new,ignore_index=False)
-    for k in PC:
-        pd_new = pd.Series(PC[k],name = k + 'C')
+    if 'BT' in f:
+        for k in PC:
+            pd_new = pd.Series(PC[k],name = k + 'C')
+            df_power = df_power.append(pd_new,ignore_index=False)
+        
+        pd_new = pd.Series(S,name = 'BTS') 
         df_power = df_power.append(pd_new,ignore_index=False)
-    
-    pd_new = pd.Series(S,name = 'BTS') 
-    df_power = df_power.append(pd_new,ignore_index=False)
+
+
     df_power = df_power.loc[~(df_power==0).all(axis=1)]
     
     C_pd = pd.Series(C)
