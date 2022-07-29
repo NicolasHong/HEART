@@ -23,7 +23,7 @@ import requests
 import json
 
 
-def get_data(lat,lon,system_capacity=4,module_type=0,losses=14.08,array_type=0,tilt=20,azimuth=180,timeframe='hourly',dc_ac_ratio=1.2,gcr=0.1,inv_eff=96):
+def get_solar_data(lat,lon,system_capacity=4,module_type=0,losses=14.08,array_type=0,tilt=20,azimuth=180,timeframe='hourly',dc_ac_ratio=1.2,gcr=0.1,inv_eff=96):
     website ='https://developer.nrel.gov/api/pvwatts/v6.json?'
     mykey = 'ZcpfQzix3B4lvLoyfylbv1LZ4bLLIbtTlgtZMERP'  
     url = website+'api_key='+ mykey + \
@@ -75,7 +75,37 @@ def get_data(lat,lon,system_capacity=4,module_type=0,losses=14.08,array_type=0,t
     _ac = {('PV',i): ac_dict[i] for i in ac_dict}
     return _ac,ac_pd,capacity_factor
     
-# print(get_data(lat='41.17',lon='80.23')[2])
+# print(get_solar_data(lat='41.17',lon='80.23')[2])
+
+def get_wind_data(lat,lon,vr=13,vci=3,vco=25,h=80,start="20200101",end="20201231"):
+    url = "https://power.larc.nasa.gov/api/temporal/hourly/point?" \
+    + "parameters=WS50M,PS,WD50M" \
+    + "&community=RE" \
+    + "&longitude=" + lon\
+    + "&latitude=" + lat \
+    + "&start=" + start \
+    + "&end=" + end \
+    + "&format=JSON"
+    resp = requests.get(url)
+    data = json.loads(resp.text)
+    # print(data.keys())
+    # print(data["parameters"])
+    # print(data["properties"]['parameter'].keys())
+    res_dict = data["properties"]['parameter']['WS50M']
+    res_list = []
+    for i in res_dict:
+        if res_dict[i] <= vci or res_dict[i] > vco:
+            res_list.append(0)
+        elif res_dict[i] > vci and res_dict[i] <= vr:
+            t = (res_dict[i]**3-vci**3)/(vr**3-res_dict[i]**3)
+            res_list.append(t)
+        else:
+            res_list.append(1)
+    res_pd = pd.Series(res_list)  
+
+    return res_pd
+
+print(get_wind_data(lat='36.61',lon='101.78'))
 
 def MLCOH(alpha,beta,theta,delta,eta,epsilon,gama,xi,TPD=1,m=1,zeta=4,f=['PV','WE','BT','GRID'],fsetc=['PV','GRID'],fsetwe=['PV','BT','GRID']):
     # Construct model
