@@ -3,6 +3,7 @@ Modeling Hybrid Power-to-Hydrogen System
 """
 from cmath import nan
 from random import random
+from this import d
 from tkinter.messagebox import NO, YES
 from pyomo.core.base.piecewise import Bound
 # from pyomo.core.base.util import Initializer
@@ -73,11 +74,12 @@ def get_solar_data(lat,lon,system_capacity=4,module_type=0,losses=14.08,array_ty
     ac_pd = pd.Series( np.array(ac)/(system_capacity*1000) )
     ac_dict = dict(ac_pd)
     _ac = {('PV',i): ac_dict[i] for i in ac_dict}
-    return _ac,ac_pd,capacity_factor
+    elev = data['station_info']['elev']
+    return _ac,ac_pd,capacity_factor,elev
     
 # print(get_solar_data(lat='41.17',lon='80.23')[2])
 
-def get_wind_data(lat,lon,vr=13,vci=3,vco=25,h=80,start="20200101",end="20201231"):
+def get_wind_data(lat,lon,h=90,s=0,start="20190101",end="20191231"):
     url = "https://power.larc.nasa.gov/api/temporal/hourly/point?" \
     + "parameters=WS50M,PS,WD50M" \
     + "&community=RE" \
@@ -91,21 +93,79 @@ def get_wind_data(lat,lon,vr=13,vci=3,vco=25,h=80,start="20200101",end="20201231
     # print(data.keys())
     # print(data["parameters"])
     # print(data["properties"]['parameter'].keys())
-    res_dict = data["properties"]['parameter']['WS50M']
-    res_list = []
-    for i in res_dict:
-        if res_dict[i] <= vci or res_dict[i] > vco:
-            res_list.append(0)
-        elif res_dict[i] > vci and res_dict[i] <= vr:
-            t = (res_dict[i]**3-vci**3)/(vr**3-res_dict[i]**3)
-            res_list.append(t)
-        else:
-            res_list.append(1)
-    res_pd = pd.Series(res_list)  
+    vh_dict = data["properties"]['parameter']['WS50M']
+    res = np.array(list(vh_dict.values()))
+    vh = speed(v_ref=res,H_ref=50,H=h)
+    vh_pd = pd.Series(vh)
+    ph_list = []
+    for i in vh_pd:
+        t = power_curve(V_h=i,s=s)[1]
+        ph_list.append(t)
+    ph_pd = pd.Series(ph_list)  
+    capacity_factor = ph_pd.sum()/8760
+    ph_dict = dict(ph_pd)
+    _ph = {('WT',i): ph_dict[i] for i in ph_dict}
+    return _ph,ph_pd,vh_pd,capacity_factor
 
-    return res_pd
+def speed(v_ref,H_ref,H,alpha=0.143):
+    return v_ref*(H/H_ref)**alpha
 
-print(get_wind_data(lat='36.61',lon='101.78'))
+def power_curve(V_h,P_m=2500000,Vtip_m=80, D=100,Cp_m=0.45,lambda_m=8,s=0,V_ci=3,V_co=25,driventrain='three_stage_planetary'):
+    # V_h in m/s
+    # P_m in W
+    # Vtip_m  in m/s
+    # D in m
+    # V_ci, V_co in m/s
+    C = {
+        "three_stage_planetary":0.013,
+        "single_stage" :0.013,
+        "multi-generator" :0.015,
+        "direct_drive" :0.010
+        }
+    L = {
+        "three_stage_planetary":0.085,
+        "single_stage" :0.037,
+        "multi-generator" :0.044,
+        "direct_drive" :0.020
+        }
+    Q = {
+        "three_stage_planetary":0,
+        "single_stage" :0.061,
+        "multi-generator" :0.058,
+        "direct_drive" :0.069
+        }
+    eta = 1-(C[driventrain]+L[driventrain]+Q[driventrain])
+    P_h_m = P_m/eta
+    w_m = 2*Vtip_m/D
+    T_m = P_h_m/w_m
+    pho = 101325*(1+0.0065*s/288.15)**(-9.80665/0.0065/287.058)/(287.058*(288.15-0.0065*s))
+    k = 3.14*pho*D**5*Cp_m/64/lambda_m**3
+    w_0 = w_m / (1+5/100)
+    a = k
+    b = - T_m/(w_m-w_0)
+    c = T_m*w_0/(w_m-w_0)
+    w_t = (-b-(b**2-4*a*c)**0.5)/2/a
+    V_t = w_t*D/2/lambda_m
+    P_t = k*w_t**3
+    V_r = 1/3*(2*P_h_m/(pho*3.14*D**2/4*Cp_m))**(1/3) + 2/3*(1/(1.5*pho*3.14*D**2/4*Cp_m*V_t**2)*(P_h_m-P_t)+V_t)
+    
+    if V_h <= V_ci or V_h > V_co:
+        P_h = 0
+    elif V_h > V_ci and V_h <= V_t:
+        P_h = k*(V_h*lambda_m/D*2)**3
+    elif V_h > V_t and V_h < V_r:
+        P_h = (V_h-V_t)/(V_r-V_t)*(P_h_m-P_t)+P_t
+    else:
+        P_h = P_h_m
+    if P_h != 0:
+        eta = (P_h/P_h_m-(C[driventrain]+L[driventrain]*P_h/P_h_m+Q[driventrain]*P_h/P_h_m*P_h/P_h_m))/(P_h/P_h_m)
+    else:
+        eta = 0
+    P_h= P_h*eta
+
+    return P_h,P_h/P_m,eta,(V_ci,V_t,V_r,V_co),(0,P_t,P_h_m)
+
+# print(get_wind_data(lat='36.61',lon='101.78')[3])
 
 def MLCOH(alpha,beta,theta,delta,eta,epsilon,gama,xi,TPD=1,m=1,zeta=4,f=['PV','WE','BT','GRID'],fsetc=['PV','GRID'],fsetwe=['PV','BT','GRID']):
     # Construct model
@@ -242,6 +302,10 @@ def MLCOH(alpha,beta,theta,delta,eta,epsilon,gama,xi,TPD=1,m=1,zeta=4,f=['PV','W
     for k in P:
         pd_new = pd.Series(P[k],name = k) #  P[k].values(), index=P[k].keys()
         df_power = df_power.append(pd_new,ignore_index=False)
+    
+    PP = {f:df_power.loc[f].sum()/df_power.loc['WE'].sum() for f in model.fsetwe}
+    PTP ={f:df_power.loc[f].sum()/df_power.loc['WE'].sum() for f in model.fsetwe}# PTP=PP is not okay because del PTP
+    PCP = {}
     if 'BT' in f:
         for k in PC:
             pd_new = pd.Series(PC[k],name = k + 'C')
@@ -249,13 +313,16 @@ def MLCOH(alpha,beta,theta,delta,eta,epsilon,gama,xi,TPD=1,m=1,zeta=4,f=['PV','W
         
         pd_new = pd.Series(S,name = 'BTS') 
         df_power = df_power.append(pd_new,ignore_index=False)
+        PCP = {f:df_power.loc[f+'C'].sum()/df_power.loc['BT'].sum() for f in model.fsetc}
 
+        del PTP['BT']
+        for n in PCP:
+            PTP[n] = PTP[n] + PCP[n]*PP['BT']
 
     df_power = df_power.loc[~(df_power==0).all(axis=1)]
-    
     C_pd = pd.Series(C)
 
-    return df_power,C_pd,LCOH,CEOH
+    return df_power,C_pd,LCOH,CEOH,PP,PCP,PTP
 
 def electricity_curve(rush,peak,flat,valley,rushhours,peakhours,valleyhours,rushplus='None',peakplus='None',valleyplus='None',t=8760,time_of_use='YES'):
     t = list(range(8760))

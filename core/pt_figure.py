@@ -51,7 +51,7 @@ color=['C0','C1','C2','C3','C4','C5','C6','C7','C8','C9','C10','C11','C12','C13'
 marker=['o','v','^','<','>','s','d','1','2','3','4','8','p']
 
 def curve_year(data,xlabel=None,ylabel=None,title=None,xlim=None,ylim=None,ylim_b_t=[0.1,0.1],size=(6.4,4.8),layout_l=None,filename=None
-    ,fig_dpi=300,legend_col=1,legend_loc='upper left',legend_anchor=(0, 1),legend_off=False,double_y=False,coe_a=0,coe_b=0,ylabel2=None):
+    ,fig_dpi=300,legend_col=1,legend_loc='upper left',legend_anchor=(0, 1),legend_off=False,double_y=False,coe_a=0,coe_b=0,ylabel2=None,hidden = "False"):
     """
     data: data (given as list) for plottting, if one subplot for one element in the list.
     xlable, ylabel: string, title: given as list, for each subplot
@@ -125,8 +125,10 @@ def curve_year(data,xlabel=None,ylabel=None,title=None,xlim=None,ylim=None,ylim_
     
     if filename != None:
         fig.savefig(filename,dpi=fig_dpi,bbox_inches='tight',pil_kwargs={"compression":'tiff_lzw'})
-
-    return fig
+    
+    if hidden == "True":
+        plt.close()
+    # return fig
 
 def label_replace(label):
     if label ==None:
