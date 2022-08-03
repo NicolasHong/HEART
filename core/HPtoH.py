@@ -320,9 +320,8 @@ def MLCOH(alpha,beta,theta,delta,eta,epsilon,gama,xi,TPD=1,m=1,zeta=4,f=['PV','W
             PTP[n] = PTP[n] + PCP[n]*PP['BT']
 
     df_power = df_power.loc[~(df_power==0).all(axis=1)]
-    C_pd = pd.Series(C)
 
-    return df_power,C_pd,LCOH,CEOH,PP,PCP,PTP
+    return df_power,C,LCOH,CEOH,PP,PCP,PTP
 
 def electricity_curve(rush,peak,flat,valley,rushhours,peakhours,valleyhours,rushplus='None',peakplus='None',valleyplus='None',t=8760,time_of_use='YES'):
     t = list(range(8760))
