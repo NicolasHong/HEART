@@ -20,6 +20,8 @@ from mpl_toolkits.mplot3d import Axes3D
 from matplotlib import cm
 from matplotlib import rc, font_manager
 import seaborn as sns
+from pyecharts.charts import Map
+from pyecharts import options as opts
 
 BASE_DIR = pathlib.Path(__file__).parent.parent
 sys.path.append(str(BASE_DIR))
@@ -32,6 +34,10 @@ plt.rcParams['image.interpolation'] = 'nearest'
 plt.rcParams['image.cmap'] = 'gray'
 plt.rcParams['savefig.dpi'] = 100 
 plt.rcParams['figure.dpi'] = 100 
+
+plt.rcParams['font.sans-serif'] = ['Cambria']  # 黑体
+plt.rcParams['axes.unicode_minus'] = False    # 解决无法显示符号的问题
+sns.set(font='Cambria', font_scale=1.5)        # 解决Seaborn中文显示问题  'SimHei'
 
 font1 = {'family' : 'Cambria','weight' : 'bold','size'   : 18,} #18 15  #
 font2 = {'family' : 'Cambria','weight' : 'bold','size'   : 15,} #15 12  # title
@@ -143,3 +149,30 @@ def label_replace(label):
             i = i.replace('H2','$\mathregular{H_2}$')
         result = result + i + ' '
     return result
+
+
+def H2_map(data_dict,title):
+    values = [[i, data_dict[i]] for i in data_dict.keys()]
+    r_min = math.floor(min(list(data_dict.values())))
+    r_max = math.ceil(max(list(data_dict.values())))
+    map = Map(init_opts=opts.InitOpts(height="600px", width="800px")) 
+    map.add("", values,is_map_symbol_show=False)
+    map.set_global_opts(visualmap_opts=opts.VisualMapOpts(max_=r_max, min_=r_min, is_piecewise=True),
+                            legend_opts=opts.LegendOpts(is_show=False),
+                            title_opts=opts.TitleOpts(title=title))
+    map.set_series_opts(label_opts=opts.LabelOpts(is_show=True, color="black"))    
+    # map.render(path="LCOH_Map_Max.html")
+    # map.render_notebook()
+    return map
+
+def H2_heatmap(data,mask,title):
+    fig, ax = plt.subplots(figsize=(10,10),squeeze=False)
+    sns.heatmap(data.values,xticklabels=data.columns,yticklabels= data.index,cmap='RdYlGn',annot =True,mask=mask,
+        linewidth=1,linecolor='white',cbar=True, 
+        annot_kws={'color':'black','size':10,'family':'Cambria','style':None,'weight':10}
+        ) # center=0, annot=True   cmap=sns.diverging_palette(20, 220, n=200)square =True,
+    plt.title(label_replace(title), **font2)
+    plt.xticks(**font3)
+    plt.yticks(**font3)
+
+    return fig

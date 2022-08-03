@@ -165,9 +165,9 @@ def power_curve(V_h,P_m=2500000,Vtip_m=80, D=100,Cp_m=0.45,lambda_m=8,s=0,V_ci=3
 
     return P_h,P_h/P_m,eta,(V_ci,V_t,V_r,V_co),(0,P_t,P_h_m)
 
-# print(get_wind_data(lat='36.61',lon='101.78')[3])
+# print(get_wind_data(lat='30',lon='120')[3])  
 
-def MLCOH(alpha,beta,theta,delta,eta,epsilon,gama,xi,TPD=1,m=1,zeta=4,f=['PV','WE','BT','GRID'],fsetc=['PV','GRID'],fsetwe=['PV','BT','GRID']):
+def MLCOH(alpha,beta,theta,delta,eta,epsilon,gama,xi,TPD=1,m=1,zeta=4,f=['PV','WE','BT','GRID'],fsetc=['PV','GRID'],fsetwe=['PV','BT','GRID'],logfile=None):
     # Construct model
     model = pyo.ConcreteModel()
 
@@ -285,7 +285,7 @@ def MLCOH(alpha,beta,theta,delta,eta,epsilon,gama,xi,TPD=1,m=1,zeta=4,f=['PV','W
         model.e_obj = pyo.Objective(expr = model.CEOH, sense = pyo.minimize)
 
     optimizer = SolverFactory('gams')
-    results = optimizer.solve(model, solver='CPLEX',keepfiles=True, tee=True,add_options = ['GAMS_MODEL.optfile = 1;','$onecho > CPLEX.opt', 'threads = 16', '$offecho'])#
+    results = optimizer.solve(model, solver='CPLEX',keepfiles=True, tee=True,add_options = ['GAMS_MODEL.optfile = 1;','$onecho > CPLEX.opt', 'threads = 16', '$offecho'],logfile=logfile)#
     
     # Output
     P = {f: {t:pyo.value(model.P[f,t]) for t in model.t} for f in model.f}
@@ -313,7 +313,10 @@ def MLCOH(alpha,beta,theta,delta,eta,epsilon,gama,xi,TPD=1,m=1,zeta=4,f=['PV','W
         
         pd_new = pd.Series(S,name = 'BTS') 
         df_power = df_power.append(pd_new,ignore_index=False)
-        PCP = {f:df_power.loc[f+'C'].sum()/df_power.loc['BT'].sum() for f in model.fsetc}
+        if df_power.loc['BT'].sum() !=0:
+            PCP = {f:df_power.loc[f+'C'].sum()/df_power.loc['BT'].sum() for f in model.fsetc}
+        else:
+            PCP = {f:0 for f in model.fsetc}
 
         del PTP['BT']
         for n in PCP:
@@ -378,7 +381,6 @@ def electricity_curve(rush,peak,flat,valley,rushhours,peakhours,valleyhours,rush
                     price[_t]=flat
 
     price_pd = pd.Series(price.values())
-    # price_pd.set_index('t',inplace=True)
     if rushplus !='None':
         rushplus = splitplushours(rushplus)
         price_pd.iloc[month_hours(rushplus)] = rush
@@ -516,3 +518,69 @@ def MLCOH2(alpha,beta,theta,delta,eta,epsilon,gama,xi,TPD=1,m=1,f=['PV','WT','WE
     LCOH=pyo.value(model.LCOH)
     CEOH=pyo.value(model.CEOH)
     return P,C,LCOH,CEOH
+
+
+from geopy.distance import geodesic
+from math import sin, asin, cos, radians, fabs, sqrt
+
+EARTH_RADIUS = 6371  # 地球平均半径，6371km
+
+def get_distance(lat0, lng0, lat1, lng1):
+    # by package
+    return geodesic((lat0, lng0), (lat1, lng1)).km
+    # by user-defined 
+    def hav(theta):
+        s = sin(theta / 2)
+        return s * s
+    
+    def get_distance_hav(lat0, lng0, lat1, lng1):
+        """用haversine公式计算球面两点间的距离。"""
+        # 经纬度转换成弧度
+        lat0 = radians(lat0)
+        lat1 = radians(lat1)
+        lng0 = radians(lng0)
+        lng1 = radians(lng1)
+        
+        dlng = fabs(lng0 - lng1)
+        dlat = fabs(lat0 - lat1)
+        h = hav(dlat) + cos(lat0) * cos(lat1) * hav(dlng)
+        distance = 2 * EARTH_RADIUS * asin(sqrt(h))
+        return distance
+ 
+# print(get_distance(30.28708, 120.12802999999997, 28.7427, 115.86572000000001))
+
+def processing(data,col):
+    province_max = {}
+    province_min = {}
+    province = {}
+    province_ave = {}
+    
+    for i in list(data.index):
+        p,c = i.split('_')
+        if p not in province:
+            province[p] = [data.loc[i,col]]
+        else:
+            province[p].append(data.loc[i,col])   
+         
+    # get the maximum one 
+    for j in province:
+        province_max[j] = np.max(province[j])
+        province_min[j] = np.min(province[j])
+        province_ave[j] = np.average(province[j])
+
+    # for i in list(data.index):
+    #     p,c = i.split('_')
+    #     # get the minimum one 
+    #     if p not in province_min:
+    #         province_min[p] = data.loc[i,col]
+    #     else:
+    #         if data.loc[i,col] < province_min[p]:
+    #             province_min[p] = data.loc[i,col]
+    #     # get the maximum one 
+    #     if p not in province_max:
+    #         province_max[p] = data.loc[i,col]
+    #     else:
+    #         if data.loc[i,col] > province_max[p]:
+    #             province_max[p] = data.loc[i,col]
+        
+    return province_max,province_min,province_ave,province
