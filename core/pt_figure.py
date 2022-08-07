@@ -143,7 +143,7 @@ def label_replace(label):
     str_list = label.split(' ')
     result = ''
     for i in str_list:
-        if i != 'CH20P':
+        if i != 'CH20P' and i != 'CH20' and "LH2T" not in i and "LH2S" not in i and "CH20" not in i:
             i = i.replace('$','\$')
             i = i.replace('CO2','$\mathregular{CO_2}$')
             i = i.replace('H2','$\mathregular{H_2}$')
@@ -165,14 +165,19 @@ def H2_map(data_dict,title):
     # map.render_notebook()
     return map
 
-def H2_heatmap(data,mask,title):
+def H2_heatmap(data,mask,xlabel,ylabel,title,hidden=False,filename=None,fig_dpi=300):
     fig, ax = plt.subplots(figsize=(10,10),squeeze=False)
-    sns.heatmap(data.values,xticklabels=data.columns,yticklabels= data.index,cmap='RdYlGn',annot =True,mask=mask,
-        linewidth=1,linecolor='white',cbar=True, 
+    sns.heatmap(data,xticklabels=xlabel,yticklabels=ylabel,cmap='RdYlGn',annot =True,mask=mask,
+        linewidth=1,linecolor='white',cbar=True,cbar_kws={"shrink":0.5,'extend':'both',},square =True,
         annot_kws={'color':'black','size':10,'family':'Cambria','style':None,'weight':10}
-        ) # center=0, annot=True   cmap=sns.diverging_palette(20, 220, n=200)square =True,
+        ) # center=0, annot=True   cmap=sns.diverging_palette(20, 220, n=200)  center=np.average(data),
     plt.title(label_replace(title), **font2)
     plt.xticks(**font3)
     plt.yticks(**font3)
+    
+    if hidden == "True":
+        plt.close()
+    
+    if filename != None:
+        fig.savefig(filename,dpi=fig_dpi,bbox_inches='tight',pil_kwargs={"compression":'tiff_lzw'})
 
-    return fig

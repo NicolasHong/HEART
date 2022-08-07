@@ -69,7 +69,7 @@ def get_solar_data(lat,lon,system_capacity=4,module_type=0,losses=14.08,array_ty
         resp = requests.get(url)
         data = json.loads(resp.text)
 
-    capacity_factor = data['outputs']['capacity_factor']
+    capacity_factor = data['outputs']['capacity_factor']/100
     ac = data['outputs']['ac']
     ac_pd = pd.Series( np.array(ac)/(system_capacity*1000) )
     ac_dict = dict(ac_pd)
@@ -326,7 +326,7 @@ def MLCOH(alpha,beta,theta,delta,eta,epsilon,gama,xi,TPD=1,m=1,zeta=4,f=['PV','W
 
     return df_power,C,LCOH,CEOH,PP,PCP,PTP
 
-def electricity_curve(rush,peak,flat,valley,rushhours,peakhours,valleyhours,rushplus='None',peakplus='None',valleyplus='None',t=8760,time_of_use='YES'):
+def electricity_curve(rush,peak,flat,valley,rushhours,peakhours,valleyhours,rushplus='None',peakplus='None',flatplus='None',valleyplus='None',t=8760,time_of_use='YES'):
     t = list(range(8760))
     price = {}
     if time_of_use == 'NO':
@@ -387,6 +387,9 @@ def electricity_curve(rush,peak,flat,valley,rushhours,peakhours,valleyhours,rush
     if peakplus !='None':
         peakplus = splitplushours(peakplus)
         price_pd.iloc[month_hours(peakplus)] = peak
+    if flatplus !='None':
+        flatplus = splitplushours(flatplus)
+        price_pd.iloc[month_hours(flatplus)] = flat   
     if valleyplus !='None':
         valleyplus = splitplushours(valleyplus)
         price_pd.iloc[month_hours(valleyplus)] = valley
@@ -549,24 +552,27 @@ def get_distance(lat0, lng0, lat1, lng1):
  
 # print(get_distance(30.28708, 120.12802999999997, 28.7427, 115.86572000000001))
 
-def processing(data,col):
-    province_max = {}
-    province_min = {}
-    province = {}
-    province_ave = {}
+def processing(data,col1,col2):
+    province_max = {col1:{},col2:{}}
+    province_min = {col1:{},col2:{}}
+    province = {col1:{},col2:{}}
+    province_ave = {col1:{},col2:{}}
     
     for i in list(data.index):
         p,c = i.split('_')
         if p not in province:
-            province[p] = [data.loc[i,col]]
+            province[col1][p] = [data.loc[i,col1]]
+            province[col2][p] = [data.loc[i,col2]]
         else:
-            province[p].append(data.loc[i,col])   
+            province[col1][p].append(data.loc[i,col1])   
+            province[col2][p].append(data.loc[i,col2])   
          
-    # get the maximum one 
-    for j in province:
-        province_max[j] = np.max(province[j])
-        province_min[j] = np.min(province[j])
-        province_ave[j] = np.average(province[j])
+    for j in province[col1]:
+        province_max[col1][j] = np.max(province[col1][j])
+        province_max[col2][j] = province[col2][j][np.argmax(province[col1][j])]
+        province_min[col1][j] = np.min(province[col1][j])
+        province_min[col2][j] = province[col2][j][np.argmin(province[col1][j])]    
+        province_ave[col1][j] = np.average(province[col1][j])
 
     # for i in list(data.index):
     #     p,c = i.split('_')
