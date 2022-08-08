@@ -560,7 +560,7 @@ def processing(data,col1,col2):
     
     for i in list(data.index):
         p,c = i.split('_')
-        if p not in province:
+        if p not in province[col1]:
             province[col1][p] = [data.loc[i,col1]]
             province[col2][p] = [data.loc[i,col2]]
         else:

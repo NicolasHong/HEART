@@ -22,6 +22,8 @@ from matplotlib import rc, font_manager
 import seaborn as sns
 from pyecharts.charts import Map
 from pyecharts import options as opts
+from pyecharts.render import make_snapshot
+from snapshot_selenium import snapshot
 
 BASE_DIR = pathlib.Path(__file__).parent.parent
 sys.path.append(str(BASE_DIR))
@@ -151,16 +153,31 @@ def label_replace(label):
     return result
 
 
-def H2_map(data_dict,title):
-    values = [[i, data_dict[i]] for i in data_dict.keys()]
-    r_min = math.floor(min(list(data_dict.values())))
-    r_max = math.ceil(max(list(data_dict.values())))
+def H2_map(data_dict,title,r=1): 
+    values = [[i, round(data_dict[i],r)] for i in data_dict.keys()]
+    r_min = round(min(list(data_dict.values())),r)
+    r_max = round(max(list(data_dict.values())),r)
     map = Map(init_opts=opts.InitOpts(height="600px", width="800px")) 
-    map.add("", values,is_map_symbol_show=False)
-    map.set_global_opts(visualmap_opts=opts.VisualMapOpts(max_=r_max, min_=r_min, is_piecewise=True),
+    map.add("", values,is_map_symbol_show=False)     #,name_map=name_tran
+    map.set_global_opts(visualmap_opts=opts.VisualMapOpts(max_=r_max, min_=r_min,is_piecewise=True,textstyle_opts=opts.TextStyleOpts(font_size=12,font_family='Cambria')),
                             legend_opts=opts.LegendOpts(is_show=False),
-                            title_opts=opts.TitleOpts(title=title))
-    map.set_series_opts(label_opts=opts.LabelOpts(is_show=True, color="black"))    
+                            title_opts=opts.TitleOpts(title=title,title_textstyle_opts=opts.TextStyleOpts(color='Black',font_size=24,font_family='Cambria',font_weight='bold')))
+    map.set_series_opts(label_opts=opts.LabelOpts(is_show=True, color="black",font_size=12,font_family='Cambria'))    
+    # map.render(path="LCOH_Map_Max.html")
+    # map.render_notebook()
+
+    return map
+
+def H2_map_province(province,data_dict,title,r=1):
+    values = [[i, round(data_dict[i],r)] for i in data_dict.keys()]
+    r_min = round(min(list(data_dict.values())),r)
+    r_max = round(max(list(data_dict.values())),r)
+    map = Map(init_opts=opts.InitOpts(height="600px", width="800px")) 
+    map.add("",values,province,is_map_symbol_show=False)
+    map.set_global_opts(visualmap_opts=opts.VisualMapOpts(max_=r_max, min_=r_min,is_piecewise=True,textstyle_opts=opts.TextStyleOpts(font_size=12,font_family='Cambria')),
+                            legend_opts=opts.LegendOpts(is_show=False),
+                            title_opts=opts.TitleOpts(title=title,title_textstyle_opts=opts.TextStyleOpts(color='Black',font_size=24,font_family='Cambria',font_weight='bold')))
+    map.set_series_opts(label_opts=opts.LabelOpts(is_show=True, color="black",font_size=12,font_family='Cambria'))    
     # map.render(path="LCOH_Map_Max.html")
     # map.render_notebook()
     return map
