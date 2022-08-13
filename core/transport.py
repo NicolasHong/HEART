@@ -435,7 +435,7 @@ def hsc_m(i_t_d_u):
     #         t_d_e_list.append(i_t_d_u[i])     
     return 
 
-def hsc_metrics(i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gefs,gefd,effps,effpd,h2p,hef,cts,ctd,
+def hsc_metrics_new(i_p,i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gefs,gefd,effps,effpd,h2p,hef,cts,ctd,
     eftf=0.33,efsf=0.34,fpt=0.115,fps=0.0386,user_data=None,rand = None,localcarbon=False):
 
     if user_data == None:
@@ -463,7 +463,7 @@ def hsc_metrics(i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gef
         g='',i_in=i_t,i_out=i_d,x_in='',x_out=dist_in,sp=spd,effp=effpd)
     [tran_in,tran_out],[penalty_tran,_]= delivery_metrics(ted_delivery=delivery,g='',i=i_t,x_in='',x_out=it_in,distance=dt,effp=effps)
     [et_in,_,_,_,et_out],[penalty_et,_]= terminal_metrics(ted_terminal=terminal,ted_t_storage=storage,terminal_path=terminal_path,
-        g='',i_in='CH20P',i_out=i_t,x_in='',x_out=tran_in,sp=sps,effp=effps)
+        g='',i_in=i_p,i_out=i_t,x_in='',x_out=tran_in,sp=sps,effp=effps)
     
     x_list = [et_in,tran_in,it_in,dist_in,e_in,e_out]
     
@@ -476,7 +476,7 @@ def hsc_metrics(i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gef
     cost_p = h2p 
     ef_p = hef
     _,_,[ef_et],[cost_et,_] = terminal_metrics(ted_terminal=terminal,ted_t_storage=storage,terminal_path=terminal_path,
-        g='',i_in='CH20P',i_out=i_t,x_in=et_in,x_out='',sp=sps,effp=effps,
+        g='',i_in=i_p,i_out=i_t,x_in=et_in,x_out='',sp=sps,effp=effps,
         ef_in=ef_p,c_in=cost_p,lf=lfs,uf=ufs,dr=drs,ep=eps,gef=gefs,ct=cts,rand=[rn_et1,rn_ets,rn_et2,rn_et3])
     _,_,[ef_tran],[cost_tran,_] = delivery_metrics(ted_delivery=delivery,g='',i=i_t,x_in=tran_in,x_out='',distance=dt,effp=effps,
         ef_in=ef_et,c_in=cost_et,uf=ufs,dr=drs,ep=eps,gef=gefs,ct=cts,fp=fps,ef=efsf,rand=rn_t)
@@ -507,6 +507,12 @@ def hsc_metrics(i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gef
         return eff,carbon,cost,b_cost_1,x_list
     if localcarbon ==True:
         return eff,carbon,cost,b_cost_1,x_list
+
+def hsc_metrics(i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gefs,gefd,effps,effpd,h2p,hef,cts,ctd,
+    eftf=0.33,efsf=0.34,fpt=0.115,fps=0.0386,user_data=None,rand = None,localcarbon=False):
+    i_p = 'CH20P'
+    return hsc_metrics_new(i_p,i_t_d_u,demand,dt,dd,lfs,lfd,ufs,ufd,sps,spd,drs,drd,eps,epd,gefs,gefd,effps,effpd,h2p,hef,cts,ctd,
+    eftf,efsf,fpt,fps,user_data,rand,localcarbon)
 
 def delivery_metrics(ted_delivery,g,i,x_in,x_out,distance,effp=0.45,**kwargs):
     """

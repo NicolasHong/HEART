@@ -3,7 +3,6 @@ Modeling Hybrid Power-to-Hydrogen System
 """
 from cmath import nan
 from random import random
-from this import d
 from tkinter.messagebox import NO, YES
 from pyomo.core.base.piecewise import Bound
 # from pyomo.core.base.util import Initializer
@@ -167,7 +166,312 @@ def power_curve(V_h,P_m=2500000,Vtip_m=80, D=100,Cp_m=0.45,lambda_m=8,s=0,V_ci=3
 
 # print(get_wind_data(lat='30',lon='120')[3])  
 
-def MLCOH(alpha,beta,theta,delta,eta,epsilon,gama,xi,TPD=1,m=1,zeta=4,f=['PV','WE','BT','GRID'],fsetc=['PV','GRID'],fsetwe=['PV','BT','GRID'],logfile=None):
+def electricity_curve(rush,peak,flat,valley,rushhours,peakhours,valleyhours,rushplus='None',peakplus='None',flatplus='None',valleyplus='None',t=8760,time_of_use='YES'):
+    t = list(range(8760))
+    price = {}
+    if time_of_use == 'NO':
+        price = {i:flat for i in t}
+        price_pd = pd.DataFrame(price.items(),columns=['t','gama'])
+        price_pd.set_index('t',inplace=True)
+        return price_pd
+    try:
+        rushhours = splithours(rushhours)
+        _rushhours = True
+    except ValueError:
+        _rushhours = False
+    try:
+        peakhours = splithours(peakhours)
+        _peakhours = True
+    except ValueError:
+        _peakhours = False
+    try:
+        valleyhours = splithours(valleyhours)
+        _valleyhours = True
+    except ValueError:
+        _valleyhours = False
+
+    for _t in t:
+        k = _t%24
+        index = 0
+        if _rushhours ==True:
+            for rh in rushhours:
+                if k >=rh[0] and k<rh[1]:
+                    price[_t]=rush
+                    index = 1
+                    break
+        if index == 1:
+            pass
+        else:
+            if _peakhours ==True:
+                for ph in peakhours:
+                    if k >=ph[0] and k<ph[1]:
+                        price[_t]=peak
+                        index = 1
+                        break
+            if index ==1:
+                pass
+            else:
+                if _valleyhours ==True:
+                    for vh in valleyhours:
+                        if k >=vh[0] and k<vh[1]:
+                            price[_t]=valley
+                            index = 1
+                            break
+                if index ==0:
+                    price[_t]=flat
+
+    price_pd = pd.Series(price.values())
+    if rushplus !='None':
+        rushplus = splitplushours(rushplus)
+        price_pd.iloc[month_hours(rushplus)] = rush
+    if peakplus !='None':
+        peakplus = splitplushours(peakplus)
+        price_pd.iloc[month_hours(peakplus)] = peak
+    if flatplus !='None':
+        flatplus = splitplushours(flatplus)
+        price_pd.iloc[month_hours(flatplus)] = flat   
+    if valleyplus !='None':
+        valleyplus = splitplushours(valleyplus)
+        price_pd.iloc[month_hours(valleyplus)] = valley
+  
+    return price_pd
+
+m_days= {1:31,2:28,3:31,4:30,5:31,6:30,7:31,8:31,9:30,10:31,11:30,12:31}
+m_hours = {1:0,2:744,3:1416,4:2160,5:2880,6:3624,7:4344,8:5088,9:5832,10:6552,11:7296,12:8016}
+def month_hours(m_h):
+    t = []
+    for m in m_h:
+        base = m_hours[m]
+        temp = []
+        for h in m_h[m]:
+            temp.extend(list(range(int(h[0]),int(h[1]),1)))
+        temp=np.array(temp)
+        temp = temp + base
+        for k in range(m_days[m]):
+            t.extend(temp.tolist())
+            temp = temp+24
+    return t
+
+def splitplushours(data):
+    result = {}
+    s1 = data.split(';')
+    for i in s1:
+        key = int(i.split(':')[0])
+        result[key] = splithours(i.split(':')[1])
+
+    return result
+
+def splithours(data):
+    result = []
+    s1 = data.split(',')
+    for i in s1:
+        result.append([int(_i) for _i in i.split('-')])
+    return result
+
+# print(splitplushours('1:13-15,18-19,21-22;7:13-15'))
+# print(splithours('8-9,13-15,17-22'))
+# print(month_hours(splitplushours('1:13-15,18-19,21-22;7:13-15')))
+# print(electricity_curve(rush=1.2396,peak=1.025,flat=0.6925,valley=0.3116,rushhours='9-11,15-17',peakhours='8-9,13-15,17-22',
+# valleyhours='11-13,22-24,0-8',rushplus='1:13-15;7:13-15;8:13-15;12:18-19,21-22',peakplus='None',valleyplus='None',time_of_use=YES))
+
+def MLCOH(alpha,beta,theta,delta,eta,sigma,epsilon,gama,xi,zeta=[4,1],CEOH_C='None',TPD=1,m=1,f=['PV','WE','BT','GRID'],fsetc=['PV','GRID'],fsetwe=['PV','BT','GRID'],logfile=None,solver='GUROBI',gap=0):
+    # Construct model
+    model = pyo.ConcreteModel()
+
+    # Sets
+    model.t = pyo.RangeSet(0,8759)
+
+    model.d = pyo.RangeSet(0,8760/24/zeta[1]-1)
+
+    model.f = pyo.Set(initialize = f)
+    model.fsetc = pyo.Set(initialize = fsetc) # which can charge battery
+    model.fsetwe = pyo.Set(initialize = fsetwe) # which can be used for water electrolysis and compressor
+    # Parameters
+    model.alpha = pyo.Param(model.f, initialize = alpha)
+    model.beta = pyo.Param(model.f, initialize = beta)
+    model.delta = pyo.Param(model.f,model.t,initialize = delta)
+    model.eta = pyo.Param(initialize = eta[0])
+    model.eta_BTC = pyo.Param(initialize = eta[1])
+    model.eta_BTD = pyo.Param(initialize = eta[2])
+    model.eta_DoD = pyo.Param(initialize = eta[3])
+    model.sigma = pyo.Param(initialize = sigma)
+    model.gama = pyo.Param(model.t, initialize = gama)
+    model.theta = pyo.Param(initialize = theta)
+    model.epsilon = pyo.Param(initialize = epsilon)
+    model.zeta = pyo.Param(initialize = zeta[0])
+    model.zeta_H2 = pyo.Param(initialize = zeta[1])
+    def mu_init(model):
+        return (1+model.epsilon)**model.theta*model.epsilon/((1+model.epsilon)**model.theta-1)
+    model.mu = pyo.Param(initialize=mu_init)
+    model.xi = pyo.Param(initialize = xi)
+
+    # Variables
+    model.P = pyo.Var(model.f,model.t, domain=pyo.NonNegativeReals)
+    for t in model.t:
+        model.P['HS',t].fix(0)
+    model.C = pyo.Var(model.f, domain=pyo.NonNegativeReals)
+    model.PC = pyo.Var(model.fsetc, model.t, domain=pyo.NonNegativeReals)
+    model.S = pyo.Var(model.t, domain=pyo.NonNegativeReals)
+    model.SC = pyo.Var(model.t,domain=pyo.Binary)
+    model.SR = pyo.Var(model.t,domain=pyo.Binary)
+
+    model.LCOH = pyo.Var(domain=pyo.NonNegativeReals)
+    model.CAPEX = pyo.Var(domain=pyo.NonNegativeReals)
+    model.FOM = pyo.Var(domain=pyo.NonNegativeReals)
+    model.VOP = pyo.Var(domain=pyo.NonNegativeReals)
+    model.CE = pyo.Var(domain=pyo.NonNegativeReals)
+    model.CEOH = pyo.Var(domain=pyo.NonNegativeReals)
+
+    # Constraints
+    def rule_WE_1(model,t):
+        return model.P['WE',t] <= model.C['WE']
+    def rule_WE_2(model,t):
+        if 'HC' in f:
+            return model.P['WE',t] + model.P['HC',t]  == sum(model.P[ss,t] for ss in model.fsetwe)
+        else:
+            return model.P['WE',t] == sum(model.P[ss,t] for ss in model.fsetwe)
+    def rule_WE_3(model):
+        return model.eta*sum(model.P['WE',t] for t in model.t) == TPD*1000*365*33.3
+    # TPD, tonne per day: * 1000 to be kg per day, * 365 day/year *33.3 kWh/kg H2 to be kWh H2 per year
+    def rule_WE_4(model,t):
+        return model.eta*model.P['WE',t] >= TPD*1000/24*33.3*0.95
+    def rule_WE_5(model,t):
+        return model.eta*model.P['WE',t] <= TPD*1000/24*33.3*1.05
+    def rule_WE_6(model,d):
+        return sum(model.eta*model.P['WE',t] for t in range(d*24*model.zeta_H2,(d+1)*24*model.zeta_H2)) == TPD*1000*33.3*model.zeta_H2       
+    def rule_HC_1(model,t):
+        return model.P['HC',t] == model.eta*model.P['WE',t]/33.3*0.38
+    def rule_HC_2(model,t):      
+        return model.P['HC',t] <= model.C['HC']
+    model.e_WE_1 = pyo.Constraint(model.t, rule= rule_WE_1)
+    model.e_WE_2 = pyo.Constraint(model.t, rule= rule_WE_2)
+    model.e_WE_3 = pyo.Constraint(rule= rule_WE_3)
+    if 'HS' not in f:
+        model.e_WE_4 = pyo.Constraint(model.t, rule= rule_WE_4)
+        model.e_WE_5 = pyo.Constraint(model.t, rule= rule_WE_5)
+    model.e_WE_6 = pyo.Constraint(model.d, rule= rule_WE_6)
+    if 'HC' in f:
+        model.e_HC_1 = pyo.Constraint(model.t, rule= rule_HC_1)
+        model.e_HC_2 = pyo.Constraint(model.t, rule= rule_HC_2)
+
+    def rule_GRID_1(model,t):
+        return model.P['GRID',t] + model.PC['GRID',t] <= model.C['GRID']
+    def rule_PV_1(model,t):
+        return model.P['PV',t] + model.PC['PV',t] <= model.C['PV'] * model.delta['PV',t]
+    def rule_WT_1(model,t):
+        return model.P['WT',t] + model.PC['WT',t] <= model.C['WT'] * model.delta['WT',t]     
+    def rule_HS_1(model):
+        return model.C['HS'] == TPD * 1000 * model.zeta_H2
+        # capacity as kg H2, according to costing equations. 
+
+    if 'GRID' in f:
+        model.e_GRID_1 = pyo.Constraint(model.t, rule= rule_GRID_1)
+    if 'PV' in f:
+        model.e_PV_1 = pyo.Constraint(model.t, rule= rule_PV_1)
+    if 'WT' in f:
+        model.e_WT_1 = pyo.Constraint(model.t, rule= rule_WT_1)
+    if 'HS' in f:
+        model.e_HS_1 = pyo.Constraint(rule= rule_HS_1)
+
+    def rule_BT_1(model,t):
+        return model.S[t] <= model.C['BT']*model.zeta
+    def rule_BT_2(model,t):
+        return model.P['BT',t] <= model.C['BT']  
+    def rule_BT_3(model,t):
+        if t != 0:
+            return model.S[t] == model.S[t-1]*(1-model.sigma/24) + sum(model.PC[ss,t]*model.eta_BTC for ss in model.fsetc) - model.P['BT',t]/model.eta_BTD
+        elif t == 0:
+            return model.S[t] == model.S[8759]*(1-model.sigma/24) + sum(model.PC[ss,t]*model.eta_BTC for ss in model.fsetc)
+    def rule_BT_4(model,t):
+        return model.S[t] >= model.C['BT']*model.zeta*(1-model.eta_DoD)
+    def rule_BT_5(model,t):
+        return sum(model.PC[ss,t] for ss in model.fsetc)*model.eta_BTC*((1-model.sigma/24)**model.zeta)*model.eta_BTD <= TPD*1000/24*33.3*24/model.zeta*model.SC[t]
+    def rule_BT_6(model,t):
+        return model.P['BT',t] <= TPD*1000/24*33.3*24/model.zeta*model.SR[t]
+    def rule_BT_7(model,t):
+        return model.SR[t] + model.SC[t] <= 1
+
+    if 'BT' in f:
+        model.e_BT_1 = pyo.Constraint(model.t, rule= rule_BT_1)
+        model.e_BT_2 = pyo.Constraint(model.t, rule= rule_BT_2)
+        model.e_BT_3 = pyo.Constraint(model.t, rule= rule_BT_3)
+        model.e_BT_4 = pyo.Constraint(model.t, rule= rule_BT_4)
+        model.e_BT_5 = pyo.Constraint(model.t, rule= rule_BT_5)
+        model.e_BT_6 = pyo.Constraint(model.t, rule= rule_BT_6)
+        model.e_BT_7 = pyo.Constraint(model.t, rule= rule_BT_7)
+
+    model.e_CAPEX = pyo.Constraint(expr = model.CAPEX == sum(model.mu*model.alpha[f]*model.C[f] for f in model.f))
+    model.e_FOM = pyo.Constraint(expr = model.FOM == sum(model.beta[f]*model.C[f] for f in model.f))
+
+    if 'GRID' in model.f:
+        model.e_VOP = pyo.Constraint(expr = model.VOP == sum(model.gama[t]*(model.P['GRID',t]+model.PC['GRID',t]) for t in model.t))
+        model.e_CE = pyo.Constraint(expr = model.CE == sum(model.xi*(model.P['GRID',t]+model.PC['GRID',t]) for t in model.t))
+    else:
+        model.e_VOP = pyo.Constraint(expr = model.VOP == 0)
+        model.e_CE = pyo.Constraint(expr = model.CE == 0)
+
+    model.e_LCOH = pyo.Constraint(expr = model.LCOH == (model.CAPEX + model.FOM + model.VOP)/(TPD*1000*365))
+    model.e_CEOH = pyo.Constraint(expr = model.CEOH == model.CE/(TPD*1000*365))
+    if CEOH_C != 'None':
+        model.e_CEOH_c = pyo.Constraint(expr = model.CEOH <= CEOH_C)
+
+    if m == 1:
+        model.e_obj = pyo.Objective(expr = model.LCOH, sense = pyo.minimize)
+    else:
+        model.e_obj = pyo.Objective(expr = model.CEOH, sense = pyo.minimize)
+
+    optimizer = SolverFactory('gams')
+    if solver =='GUROBI':
+        optimizer.solve(model, solver='GUROBI',keepfiles=True, tee=True,add_options = ['GAMS_MODEL.optfile = 1;','$onecho > GUROBI.opt', 'threads = 16', 'OptCR = 0', '$offecho'],logfile=logfile)#
+    elif solver == 'CPLEX':
+        optimizer.solve(model, solver='CPLEX',keepfiles=True, tee=True,add_options = ['GAMS_MODEL.optfile = 1;','$onecho > CPLEX.opt', 'threads = 16', 'OptCR = 0', '$offecho'],logfile=logfile)#
+
+    # Output
+    P = {f: {t:pyo.value(model.P[f,t]) for t in model.t} for f in model.f}
+    C = {f:pyo.value(model.C[f]) for f in model.f}
+    if 'BT' in f:
+        S = {t:pyo.value(model.S[t]) for t in model.t}
+        PC = {fsetc:{t:pyo.value(model.PC[fsetc,t]) for t in model.t} for fsetc in model.fsetc}
+    LCOH=pyo.value(model.LCOH)
+    CEOH=pyo.value(model.CEOH)
+
+    df_power = pd.DataFrame(columns=['f'])
+    df_power.set_index('f',inplace=True)
+    
+    for k in P:
+        pd_new = pd.Series(P[k],name = k) #  P[k].values(), index=P[k].keys()
+        df_power = df_power.append(pd_new,ignore_index=False)
+    if 'HC' in f:
+        PP = {f:df_power.loc[f].sum()/(df_power.loc['WE'].sum()+df_power.loc['HC'].sum()) for f in model.fsetwe}
+        PTP ={f:df_power.loc[f].sum()/(df_power.loc['WE'].sum()+df_power.loc['HC'].sum()) for f in model.fsetwe}# PTP=PP is not okay because del PTP
+    else:
+        PP = {f:df_power.loc[f].sum()/df_power.loc['WE'].sum() for f in model.fsetwe}
+        PTP ={f:df_power.loc[f].sum()/df_power.loc['WE'].sum() for f in model.fsetwe}# PTP=PP is not okay because del PTP
+    PCP = {}
+    if 'BT' in f:
+        for k in PC:
+            pd_new = pd.Series(PC[k],name = k + 'C')
+            df_power = df_power.append(pd_new,ignore_index=False)
+        
+        pd_new = pd.Series(S,name = 'BTS') 
+        df_power = df_power.append(pd_new,ignore_index=False)
+        if df_power.loc['BT'].sum() !=0:
+            PCP = {f:df_power.loc[f+'C'].sum()/(sum(df_power.loc[ff+'C'].sum() for ff in model.fsetc)) for f in model.fsetc}
+        else:
+            PCP = {f:0 for f in model.fsetc}
+
+        del PTP['BT']
+        for n in PCP:
+            PTP[n] = PTP[n] + PCP[n]*PP['BT']
+
+    df_power = df_power.loc[~(df_power==0).all(axis=1)]
+
+    return df_power,C,LCOH,CEOH,PP,PCP,PTP
+
+################################
+################################
+# The following are old versions
+def MLCOH_2022_8_9(alpha,beta,theta,delta,eta,epsilon,gama,xi,TPD=1,m=1,zeta=4,f=['PV','WE','BT','GRID'],fsetc=['PV','GRID'],fsetwe=['PV','BT','GRID'],logfile=None):
     # Construct model
     model = pyo.ConcreteModel()
 
@@ -326,119 +630,7 @@ def MLCOH(alpha,beta,theta,delta,eta,epsilon,gama,xi,TPD=1,m=1,zeta=4,f=['PV','W
 
     return df_power,C,LCOH,CEOH,PP,PCP,PTP
 
-def electricity_curve(rush,peak,flat,valley,rushhours,peakhours,valleyhours,rushplus='None',peakplus='None',flatplus='None',valleyplus='None',t=8760,time_of_use='YES'):
-    t = list(range(8760))
-    price = {}
-    if time_of_use == 'NO':
-        price = {i:flat for i in t}
-        price_pd = pd.DataFrame(price.items(),columns=['t','gama'])
-        price_pd.set_index('t',inplace=True)
-        return price_pd
-    try:
-        rushhours = splithours(rushhours)
-        _rushhours = True
-    except ValueError:
-        _rushhours = False
-    try:
-        peakhours = splithours(peakhours)
-        _peakhours = True
-    except ValueError:
-        _peakhours = False
-    try:
-        valleyhours = splithours(valleyhours)
-        _valleyhours = True
-    except ValueError:
-        _valleyhours = False
-
-    for _t in t:
-        k = _t%24
-        index = 0
-        if _rushhours ==True:
-            for rh in rushhours:
-                if k >=rh[0] and k<rh[1]:
-                    price[_t]=rush
-                    index = 1
-                    break
-        if index == 1:
-            pass
-        else:
-            if _peakhours ==True:
-                for ph in peakhours:
-                    if k >=ph[0] and k<ph[1]:
-                        price[_t]=peak
-                        index = 1
-                        break
-            if index ==1:
-                pass
-            else:
-                if _valleyhours ==True:
-                    for vh in valleyhours:
-                        if k >=vh[0] and k<vh[1]:
-                            price[_t]=valley
-                            index = 1
-                            break
-                if index ==0:
-                    price[_t]=flat
-
-    price_pd = pd.Series(price.values())
-    if rushplus !='None':
-        rushplus = splitplushours(rushplus)
-        price_pd.iloc[month_hours(rushplus)] = rush
-    if peakplus !='None':
-        peakplus = splitplushours(peakplus)
-        price_pd.iloc[month_hours(peakplus)] = peak
-    if flatplus !='None':
-        flatplus = splitplushours(flatplus)
-        price_pd.iloc[month_hours(flatplus)] = flat   
-    if valleyplus !='None':
-        valleyplus = splitplushours(valleyplus)
-        price_pd.iloc[month_hours(valleyplus)] = valley
-  
-    return price_pd
-
-m_days= {1:31,2:28,3:31,4:30,5:31,6:30,7:31,8:31,9:30,10:31,11:30,12:31}
-m_hours = {1:0,2:744,3:1416,4:2160,5:2880,6:3624,7:4344,8:5088,9:5832,10:6552,11:7296,12:8016}
-def month_hours(m_h):
-    t = []
-    for m in m_h:
-        base = m_hours[m]
-        temp = []
-        for h in m_h[m]:
-            temp.extend(list(range(int(h[0]),int(h[1]),1)))
-        temp=np.array(temp)
-        temp = temp + base
-        for k in range(m_days[m]):
-            t.extend(temp.tolist())
-            temp = temp+24
-    return t
-
-def splitplushours(data):
-    result = {}
-    s1 = data.split(';')
-    for i in s1:
-        key = int(i.split(':')[0])
-        result[key] = splithours(i.split(':')[1])
-
-    return result
-
-def splithours(data):
-    result = []
-    s1 = data.split(',')
-    for i in s1:
-        result.append([int(_i) for _i in i.split('-')])
-    return result
-
-# print(splitplushours('1:13-15,18-19,21-22;7:13-15'))
-# print(splithours('8-9,13-15,17-22'))
-# print(month_hours(splitplushours('1:13-15,18-19,21-22;7:13-15')))
-# print(electricity_curve(rush=1.2396,peak=1.025,flat=0.6925,valley=0.3116,rushhours='9-11,15-17',peakhours='8-9,13-15,17-22',
-# valleyhours='11-13,22-24,0-8',rushplus='1:13-15;7:13-15;8:13-15;12:18-19,21-22',peakplus='None',valleyplus='None',time_of_use=YES))
-
-
-################################
-################################
-# The following are old versions
-def MLCOH2(alpha,beta,theta,delta,eta,epsilon,gama,xi,TPD=1,m=1,f=['PV','WT','WE','BT','GRID']):
+def MLCOH_2022_7(alpha,beta,theta,delta,eta,epsilon,gama,xi,TPD=1,m=1,f=['PV','WT','WE','BT','GRID']):
     # Construct model
     model = pyo.ConcreteModel()
 
