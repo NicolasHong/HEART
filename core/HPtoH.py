@@ -39,14 +39,11 @@ def get_solar_data(lat,lon,system_capacity=4,module_type=0,losses=14.08,array_ty
         '&dc_ac_ratio=' + str(dc_ac_ratio) +\
         '&gcr=' + str(gcr) + \
         '&inv_eff=' + str(inv_eff)
-    # '&lat=' + lat + '&lon='+ lon +  \    
-    # '&format=' + 'json'
-    # '&requested_location=' + 'Hangzhou' + \
     resp = requests.get(url)
-    # print('resp:=\n', resp)
     data = json.loads(resp.text)
     if 'error' in data:
-        return 'error'
+        print('dataset=nsrdb')
+        print(data['errors'])
 
     if data['errors'] == []:
         pass
@@ -67,6 +64,9 @@ def get_solar_data(lat,lon,system_capacity=4,module_type=0,losses=14.08,array_ty
             '&dataset=' + 'intl'
         resp = requests.get(url)
         data = json.loads(resp.text)
+    if 'error' in data:
+        print('dataset=intl')
+        print(data['errors'])
 
     capacity_factor = data['outputs']['capacity_factor']/100
     ac = data['outputs']['ac']

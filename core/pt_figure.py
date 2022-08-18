@@ -22,8 +22,8 @@ from matplotlib import rc, font_manager
 import seaborn as sns
 from pyecharts.charts import Map
 from pyecharts import options as opts
-from pyecharts.render import make_snapshot
-from snapshot_selenium import snapshot
+# from pyecharts.render import make_snapshot
+# from snapshot_selenium import snapshot
 
 BASE_DIR = pathlib.Path(__file__).parent.parent
 sys.path.append(str(BASE_DIR))
