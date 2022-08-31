@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Awesome-pyecharts</title>
+            <script type="text/javascript" src="https://assets.pyecharts.org/assets/echarts.min.js"></script>
+        <script type="text/javascript" src="https://assets.pyecharts.org/assets/maps/gansu.js"></script>
+
+</head>
+<body>
+    <div id="a99962cb8baa432980909c2fbfcf2282" class="chart-container" style="width:600px; height:400px;"></div>
+    <script>
+        var chart_a99962cb8baa432980909c2fbfcf2282 = echarts.init(
+            document.getElementById('a99962cb8baa432980909c2fbfcf2282'), 'white', {renderer: 'canvas'});
+        var option_a99962cb8baa432980909c2fbfcf2282 = {
+    "animation": true,
+    "animationThreshold": 2000,
+    "animationDuration": 1000,
+    "animationEasing": "cubicOut",
+    "animationDelay": 0,
+    "animationDurationUpdate": 300,
+    "animationEasingUpdate": "cubicOut",
+    "animationDelayUpdate": 0,
+    "color": [
+        "#c23531",
+        "#2f4554",
+        "#61a0a8",
+        "#d48265",
+        "#749f83",
+        "#ca8622",
+        "#bda29a",
+        "#6e7074",
+        "#546570",
+        "#c4ccd3",
+        "#f05b72",
+        "#ef5b9c",
+        "#f47920",
+        "#905a3d",
+        "#fab27b",
+        "#2a5caa",
+        "#444693",
+        "#726930",
+        "#b2d235",
+        "#6d8346",
+        "#ac6767",
+        "#1d953f",
+        "#6950a1",
+        "#918597"
+    ],
+    "series": [
+        {
+            "type": "map",
+            "label": {
+                "show": false,
+                "position": "top",
+                "margin": 8
+            },
+            "mapType": "\u7518\u8083",
+            "data": [
+                {
+                    "name": "\u5170\u5dde\u5e02",
+                    "value": 116.4
+                },
+                {
+                    "name": "\u5e86\u9633\u5e02",
+                    "value": 132.7
+                },
+                {
+                    "name": "\u9152\u6cc9\u5e02",
+                    "value": 92.4
+                },
+                {
+                    "name": "\u5929\u6c34\u5e02",
+                    "value": 179.0
+                },
+                {
+                    "name": "\u6b66\u5a01\u5e02",
+                    "value": 105.5
+                },
+                {
+                    "name": "\u5f20\u6396\u5e02",
+                    "value": 103.7
+                },
+                {
+                    "name": "\u5609\u5cea\u5173\u5e02",
+                    "value": 85.6
+                },
+                {
+                    "name": "\u91d1\u660c\u5e02",
+                    "value": 100.0
+                },
+                {
+                    "name": "\u767d\u94f6\u5e02",
+                    "value": 112.4
+                },
+                {
+                    "name": "\u5b9a\u897f\u5e02",
+                    "value": 113.2
+                },
+                {
+                    "name": "\u5e73\u51c9\u5e02",
+                    "value": 148.5
+                },
+                {
+                    "name": "\u9647\u5357\u5e02",
+                    "value": 159.0
+                },
+                {
+                    "name": "\u4e34\u590f\u56de\u65cf\u81ea\u6cbb\u5dde",
+                    "value": 154.6
+                },
+                {
+                    "name": "\u7518\u5357\u85cf\u65cf\u81ea\u6cbb\u5dde",
+                    "value": 120.0
+                }
+            ],
+            "roam": true,
+            "aspectScale": 0.75,
+            "nameProperty": "name",
+            "selectedMode": false,
+            "zoom": 1,
+            "mapValueCalculation": "sum",
+            "showLegendSymbol": false,
+            "emphasis": {},
+            "rippleEffect": {
+                "show": true,
+                "brushType": "stroke",
+                "scale": 2.5,
+                "period": 4
+            }
+        }
+    ],
+    "legend": [
+        {
+            "data": [
+                ""
+            ],
+            "selected": {
+                "": true
+            },
+            "show": false,
+            "padding": 5,
+            "itemGap": 10,
+            "itemWidth": 25,
+            "itemHeight": 14
+        }
+    ],
+    "tooltip": {
+        "show": true,
+        "trigger": "item",
+        "triggerOn": "mousemove|click",
+        "axisPointer": {
+            "type": "line"
+        },
+        "showContent": true,
+        "alwaysShowContent": false,
+        "showDelay": 0,
+        "hideDelay": 100,
+        "textStyle": {
+            "fontSize": 14
+        },
+        "borderWidth": 0,
+        "padding": 5
+    },
+    "title": [
+        {
+            "text": "LCOH",
+            "padding": 5,
+            "itemGap": 10,
+            "textStyle": {
+                "color": "Black",
+                "fontWeight": "bold",
+                "fontFamily": "Cambria",
+                "fontSize": 24
+            }
+        }
+    ],
+    "visualMap": {
+        "show": true,
+        "type": "piecewise",
+        "min": 85.6,
+        "max": 179.0,
+        "textStyle": {
+            "fontFamily": "Cambria",
+            "fontSize": 12
+        },
+        "inRange": {
+            "color": [
+                "#50a3ba",
+                "#eac763",
+                "#d94e5d"
+            ]
+        },
+        "calculable": true,
+        "inverse": false,
+        "splitNumber": 5,
+        "orient": "vertical",
+        "showLabel": true,
+        "itemWidth": 20,
+        "itemHeight": 14,
+        "borderWidth": 0
+    }
+};
+        chart_a99962cb8baa432980909c2fbfcf2282.setOption(option_a99962cb8baa432980909c2fbfcf2282);
+    </script>
+</body>
+</html>

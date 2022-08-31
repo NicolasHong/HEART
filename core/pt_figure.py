@@ -153,11 +153,11 @@ def label_replace(label):
     return result
 
 
-def H2_map(data_dict,title,r=1): 
+def H2_map(data_dict,title,r=1,height="600px", width="800px"): 
     values = [[i, round(data_dict[i],r)] for i in data_dict.keys()]
     r_min = round(min(list(data_dict.values())),r)
     r_max = round(max(list(data_dict.values())),r)
-    map = Map(init_opts=opts.InitOpts(height="600px", width="800px")) 
+    map = Map(init_opts=opts.InitOpts(height=height, width=width)) 
     map.add("", values,is_map_symbol_show=False)     #,name_map=name_tran
     map.set_global_opts(visualmap_opts=opts.VisualMapOpts(max_=r_max, min_=r_min,is_piecewise=True,textstyle_opts=opts.TextStyleOpts(font_size=12,font_family='Cambria')),
                             legend_opts=opts.LegendOpts(is_show=False),
@@ -168,23 +168,26 @@ def H2_map(data_dict,title,r=1):
 
     return map
 
-def H2_map_province(province,data_dict,title,r=1):
+def H2_map_province(province,data_dict,title,r=1,label=True,height="600px", width="800px"):
     values = [[i, round(data_dict[i],r)] for i in data_dict.keys()]
     r_min = round(min(list(data_dict.values())),r)
     r_max = round(max(list(data_dict.values())),r)
-    map = Map(init_opts=opts.InitOpts(height="600px", width="800px")) 
+    map = Map(init_opts=opts.InitOpts(height=height, width=width)) 
     map.add("",values,province,is_map_symbol_show=False)
     map.set_global_opts(visualmap_opts=opts.VisualMapOpts(max_=r_max, min_=r_min,is_piecewise=True,textstyle_opts=opts.TextStyleOpts(font_size=12,font_family='Cambria')),
                             legend_opts=opts.LegendOpts(is_show=False),
                             title_opts=opts.TitleOpts(title=title,title_textstyle_opts=opts.TextStyleOpts(color='Black',font_size=24,font_family='Cambria',font_weight='bold')))
-    map.set_series_opts(label_opts=opts.LabelOpts(is_show=True, color="black",font_size=12,font_family='Cambria'))    
+    if label == True:
+        map.set_series_opts(label_opts=opts.LabelOpts(is_show=True, color="black",font_size=12,font_family='Cambria'))    
+    else:
+        map.set_series_opts(label_opts=opts.LabelOpts(is_show=False))   
     # map.render(path="LCOH_Map_Max.html")
     # map.render_notebook()
     return map
 
 def H2_heatmap(data,mask,xlabel,ylabel,title,hidden=False,filename=None,fig_dpi=300):
     fig, ax = plt.subplots(figsize=(10,10),squeeze=False)
-    sns.heatmap(data,xticklabels=xlabel,yticklabels=ylabel,cmap='RdYlGn',annot =True,mask=mask,
+    sns.heatmap(data,xticklabels=xlabel,yticklabels=ylabel,cmap='RdYlGn',annot =True,fmt='g',mask=mask,
         linewidth=1,linecolor='white',cbar=True,cbar_kws={"shrink":0.5,'extend':'both',},square =True,
         annot_kws={'color':'black','size':10,'family':'Cambria','style':None,'weight':10}
         ) # center=0, annot=True   cmap=sns.diverging_palette(20, 220, n=200)  center=np.average(data),
@@ -198,3 +201,61 @@ def H2_heatmap(data,mask,xlabel,ylabel,title,hidden=False,filename=None,fig_dpi=
     if filename != None:
         fig.savefig(filename,dpi=fig_dpi,bbox_inches='tight',pil_kwargs={"compression":'tiff_lzw'})
 
+hatch = ['+',"\\","/","x",'--','o','O','|','-']
+color = {'GRID':'C0','PV':'C1','WT':'C2','BT':'C3','WE':'C4','BTC':'C5','HS':'C6','HC':'C7','LCOH':'C0','CEOH':'C1','LCOE':'C2'}
+
+def plot_bar(data_list,title,xlabel,ylabel,size=(30, 4),ymf='None'):
+    number = len(data_list)
+    (m,n)=size
+    fig, ax = plt.subplots(nrows=number, ncols=1, figsize=(m,n*number)) #,squeeze=False
+
+    for k in range(number):     
+        data_df = data_list[k]
+        ax_c = ax[k]
+        item_list =  data_df.index.tolist()
+        column =  data_df.columns.tolist()
+
+        n=0
+        for (index,val) in enumerate(column):
+            data = np.array(data_df[val])
+            if n !=0:
+                ax_c.bar(data_df.index, data, bottom = p_data, label=val,width=0.3,hatch=hatch[n],color=color[val])
+                p_data = p_data + data
+            else:
+
+                ax_c.bar(data_df.index, data, label=val,width=0.3,hatch=hatch[n],color=color[val])
+                p_data = data
+            n=n+1
+
+        ax_c.set(xlim=[-0.5,len(data_df.index)]) #,ylim=[0,1]
+        ax_c.set_title(title[k],**font2) 
+        ax_c.set_xlabel(xlabel[k],**font2)
+        ax_c.set_ylabel(ylabel[k],**font2)
+        if k != number-1:        
+            ax_c.legend(prop=font3)
+            ax_c.legend_.remove()
+            ax_c.get_xaxis().set_visible(False)
+        else:
+            ax_c.legend(prop=font3,loc="best",ncol = 5)
+
+        if ymf !="None":
+            ymajorLocator   = MultipleLocator(ymf[0]) 
+            ymajorFormatter = FormatStrFormatter(ymf[1]) #'%.0f'
+            yminorLocator   = MultipleLocator(ymf[2]) 
+            ax_c.yaxis.set_major_locator(ymajorLocator)
+            ax_c.yaxis.set_major_formatter(ymajorFormatter)
+            ax_c.yaxis.set_minor_locator(yminorLocator)    
+        
+        if k == number-1:
+            for tick in ax_c.get_xticklabels():
+                tick.set_rotation(90)
+
+        for label in ax_c.get_xticklabels():
+            label.set_fontproperties(ticks_font)
+        for label in ax_c.get_yticklabels():
+            label.set_fontproperties(ticks_font)
+    
+    fig.tight_layout()
+    plt.subplots_adjust(left=0.15,bottom=0.1,top=0.92,right=0.95,hspace=0.2,wspace=0.1)
+    plt.show()
+    # fig.savefig('T.png',dpi=300,bbox_inches='tight')

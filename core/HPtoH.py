@@ -274,6 +274,118 @@ def splithours(data):
 # print(electricity_curve(rush=1.2396,peak=1.025,flat=0.6925,valley=0.3116,rushhours='9-11,15-17',peakhours='8-9,13-15,17-22',
 # valleyhours='11-13,22-24,0-8',rushplus='1:13-15;7:13-15;8:13-15;12:18-19,21-22',peakplus='None',valleyplus='None',time_of_use=YES))
 
+
+def MLCOE(alpha,beta,theta,delta,eta,sigma,epsilon,zeta=4,f=['PV','WT','BT'],fsetc=['PV','WT'],logfile=None,solver='GUROBI',gap=0):
+    # Construct model
+    model = pyo.ConcreteModel()
+
+    # Sets
+    model.t = pyo.RangeSet(0,8759)
+    model.f = pyo.Set(initialize = f)
+    model.fsetc = pyo.Set(initialize = fsetc)
+    # Parameters
+    model.alpha = pyo.Param(model.f, initialize = alpha)
+    model.beta = pyo.Param(model.f, initialize = beta)
+    model.delta = pyo.Param(model.f,model.t,initialize = delta)
+    model.eta_BTC = pyo.Param(initialize = eta[0])
+    model.eta_BTD = pyo.Param(initialize = eta[1])
+    model.eta_DoD = pyo.Param(initialize = eta[2])    
+    model.sigma = pyo.Param(initialize = sigma)
+    model.theta = pyo.Param(initialize = theta)
+    model.epsilon = pyo.Param(initialize = epsilon)
+    model.zeta = pyo.Param(initialize = zeta)
+    
+    def mu_init(model):
+        return (1+model.epsilon)**model.theta*model.epsilon/((1+model.epsilon)**model.theta-1)
+    model.mu = pyo.Param(initialize=mu_init)
+
+    # Variables
+    model.P = pyo.Var(model.f,model.t, domain=pyo.NonNegativeReals)
+    model.C = pyo.Var(model.f, domain=pyo.NonNegativeReals)
+    model.PC = pyo.Var(model.fsetc, model.t, domain=pyo.NonNegativeReals)
+    model.S = pyo.Var(model.t, domain=pyo.NonNegativeReals)
+    model.SC = pyo.Var(model.t,domain=pyo.Binary)
+    model.SR = pyo.Var(model.t,domain=pyo.Binary)
+
+    model.LCOE = pyo.Var(domain=pyo.NonNegativeReals)
+    model.CAPEX = pyo.Var(domain=pyo.NonNegativeReals)
+    model.FOM = pyo.Var(domain=pyo.NonNegativeReals)
+    model.VOP = pyo.Var(domain=pyo.NonNegativeReals)
+
+    # Constraints
+    def rule_P_1(model):
+        return sum(sum(model.P[f,t] for f in model.f) for t in model.t) == 8760
+          
+    model.e_P_1 = pyo.Constraint(rule= rule_P_1)
+    
+    def rule_PV_1(model,t):
+        return model.P['PV',t] + model.PC['PV',t] <= model.C['PV'] * model.delta['PV',t]
+    def rule_WT_1(model,t):
+        return model.P['WT',t] + model.PC['WT',t] <= model.C['WT'] * model.delta['WT',t]     
+    if 'PV' in f:
+        model.e_PV_1 = pyo.Constraint(model.t, rule= rule_PV_1)
+    if 'WT' in f:
+        model.e_WT_1 = pyo.Constraint(model.t, rule= rule_WT_1)
+
+    def rule_BT_1(model,t):
+        return model.S[t] <= model.C['BT']*model.zeta
+    def rule_BT_2(model,t):
+        return model.P['BT',t] <= model.C['BT']  
+    def rule_BT_3(model,t):
+        if t != 0:
+            return model.S[t] == model.S[t-1]*(1-model.sigma/24) + sum(model.PC[ss,t]*model.eta_BTC for ss in model.fsetc) - model.P['BT',t]/model.eta_BTD
+        elif t == 0:
+            return model.S[t] == model.S[8759]*(1-model.sigma/24) + sum(model.PC[ss,t]*model.eta_BTC for ss in model.fsetc)
+    def rule_BT_4(model,t):
+        return model.S[t] >= model.C['BT']*model.zeta*(1-model.eta_DoD)
+    def rule_BT_5(model,t):
+        return sum(model.PC[ss,t] for ss in model.fsetc)*model.eta_BTC*((1-model.sigma/24)**model.zeta)*model.eta_BTD <= 8760*model.SC[t]
+    def rule_BT_6(model,t):
+        return model.P['BT',t] <= 8760*model.SR[t]
+    def rule_BT_7(model,t):
+        return model.SR[t] + model.SC[t] <= 1
+
+    if 'BT' in f:
+        model.e_BT_1 = pyo.Constraint(model.t, rule= rule_BT_1)
+        model.e_BT_2 = pyo.Constraint(model.t, rule= rule_BT_2)
+        model.e_BT_3 = pyo.Constraint(model.t, rule= rule_BT_3)
+        model.e_BT_4 = pyo.Constraint(model.t, rule= rule_BT_4)
+        model.e_BT_5 = pyo.Constraint(model.t, rule= rule_BT_5)
+        model.e_BT_6 = pyo.Constraint(model.t, rule= rule_BT_6)
+        model.e_BT_7 = pyo.Constraint(model.t, rule= rule_BT_7)
+
+    model.e_CAPEX = pyo.Constraint(expr = model.CAPEX == sum(model.mu*model.alpha[f]*model.C[f] for f in model.f))
+    model.e_FOM = pyo.Constraint(expr = model.FOM == sum(model.beta[f]*model.C[f] for f in model.f))
+    model.e_VOP = pyo.Constraint(expr = model.VOP == 0)
+
+    model.e_LCOE = pyo.Constraint(expr = model.LCOE == (model.CAPEX + model.FOM + model.VOP)/(8760))
+    model.e_obj = pyo.Objective(expr = model.LCOE, sense = pyo.minimize)
+    
+    optimizer = SolverFactory('gams')
+    if solver =='GUROBI':
+        optimizer.solve(model, solver='GUROBI',keepfiles=True, tee=True,add_options = ['GAMS_MODEL.optfile = 1;','$onecho > GUROBI.opt', 'threads = 16', 'OptCR = 0', '$offecho'],logfile=logfile)#
+    elif solver == 'CPLEX':
+        optimizer.solve(model, solver='CPLEX',keepfiles=True, tee=True,add_options = ['GAMS_MODEL.optfile = 1;','$onecho > CPLEX.opt', 'threads = 16', 'OptCR = 0', '$offecho'],logfile=logfile)#
+
+    # Output
+    P = {f: {t:pyo.value(model.P[f,t]) for t in model.t} for f in model.f}
+    C = {f:pyo.value(model.C[f]) for f in model.f}
+    if 'BT' in f:
+        S = {t:pyo.value(model.S[t]) for t in model.t}
+        PC = {fsetc:{t:pyo.value(model.PC[fsetc,t]) for t in model.t} for fsetc in model.fsetc}
+    LCOE=pyo.value(model.LCOE)
+
+    df_power = pd.DataFrame(columns=['f'])
+    df_power.set_index('f',inplace=True)
+    
+    for k in P:
+        pd_new = pd.Series(P[k],name = k) #  P[k].values(), index=P[k].keys()
+        df_power = df_power.append(pd_new,ignore_index=False)
+   
+    df_power = df_power.loc[~(df_power==0).all(axis=1)]
+
+    return df_power,C,LCOE
+
 def MLCOH(alpha,beta,theta,delta,eta,sigma,epsilon,gama,xi,zeta=[4,1],CEOH_C='None',TPD=1,m=1,f=['PV','WE','BT','GRID'],fsetc=['PV','GRID'],fsetwe=['PV','BT','GRID'],logfile=None,solver='GUROBI',gap=0):
     # Construct model
     model = pyo.ConcreteModel()
