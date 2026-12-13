@@ -6,6 +6,8 @@
 
 HEART（氢能经济评估与资源工具）是一个用于氢能经济研究与供应链规划的 Python 工具。项目源于 Xiaodong Hong 在新加坡国立大学（NUS）开展的博士后研究，最初面向东盟（ASEAN）的氢能路线图研究。工具涵盖氢需求预测、制氢和储运路径的成本与排放评估，以及多时期氢供应链优化。
 
+这个版本写于生成式 AI 编程工具普及之前。代码由研究者手工编写，技术选型和开发方式反映了当时的研究工作流。
+
 回国工作后，Xiaodong Hong 与合作者开展了中国氢能经济的后续研究，关注风电、光伏和电网供电条件下的制氢成本与碳排放，以及氢气运输对区域供应的影响。相关分析和绘图笔记本位于 `paper_fig/H2_China/`。
 
 ### 仓库结构
@@ -29,6 +31,8 @@ HEART（氢能经济评估与资源工具）是一个用于氢能经济研究与
 ## English
 
 HEART (Hydrogen Economy Assessment & Resource Tool) is a Python research tool for hydrogen economy assessment and supply chain planning. It grew out of Xiaodong Hong's postdoctoral research at the National University of Singapore (NUS) and was originally developed for hydrogen roadmap studies in ASEAN. It covers hydrogen demand projections, cost and emissions assessment for production, storage and transport pathways, and multi-period hydrogen supply chain optimization.
+
+The researchers wrote this version by hand before generative AI coding tools became widely used. Its technology choices and development practices reflect the research workflow of that period.
 
 After returning to China, Xiaodong Hong and collaborators carried out a follow-on study of China's hydrogen economy. It examined hydrogen production costs and carbon emissions under wind, solar and grid electricity supply, as well as the effect of hydrogen transport on regional supply. Related analysis and plotting notebooks are in `paper_fig/H2_China/`.
 
