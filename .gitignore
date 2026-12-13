@@ -1,7 +1,6 @@
 /.history 
 # ignore /.history dir
-/.ipynb_checkpoints 
-# ignore /.ipynb_checkpoints dir
+.ipynb_checkpoints/
 /.vscode
 # ignore /.vscode dir
 
@@ -24,4 +23,8 @@
 *.lst
 *.opt
 
-log.txt 
+log.txt
+
+# Local account data and generated map exports
+/docs/password/
+/paper_fig/H2_China/*.html

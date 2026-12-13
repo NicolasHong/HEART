@@ -153,34 +153,84 @@ def label_replace(label):
     return result
 
 
-def H2_map(data_dict,title,r=1,height="600px", width="800px"): 
+PROVINCE_NAMES = {
+    '河北': '河北省',
+    '山西': '山西省',
+    '黑龙江': '黑龙江省',
+    '吉林': '吉林省',
+    '辽宁': '辽宁省',
+    '江苏': '江苏省',
+    '浙江': '浙江省',
+    '安徽': '安徽省',
+    '福建': '福建省',
+    '江西': '江西省',
+    '山东': '山东省',
+    '河南': '河南省',
+    '湖北': '湖北省',
+    '湖南': '湖南省',
+    '广东': '广东省',
+    '海南': '海南省',
+    '四川': '四川省',
+    '贵州': '贵州省',
+    '云南': '云南省',
+    '陕西': '陕西省',
+    '甘肃': '甘肃省',
+    '青海': '青海省',
+    '台湾': '台湾省',
+    '内蒙古': '内蒙古自治区',
+    '广西': '广西壮族自治区',
+    '西藏': '西藏自治区',
+    '宁夏': '宁夏回族自治区',
+    '新疆': '新疆维吾尔自治区',
+    '北京': '北京市',
+    '上海': '上海市',
+    '天津': '天津市',
+    '重庆': '重庆市',
+    '香港': '香港特别行政区',
+    '澳门': '澳门特别行政区',
+}
+
+
+def replace_province(data):
+    return {PROVINCE_NAMES.get(name, name): value for name, value in data.items()}
+
+
+def H2_map(data_dict, title, r=1, height="600px", width="800px", *, r_min=None, r_max=None, label=True):
+    data_dict = replace_province(data_dict)
     values = [[i, round(data_dict[i],r)] for i in data_dict.keys()]
-    r_min = round(min(list(data_dict.values())),r)
-    r_max = round(max(list(data_dict.values())),r)
-    map = Map(init_opts=opts.InitOpts(height=height, width=width)) 
+    if r_min in (None, 'None'):
+        r_min = round(min(list(data_dict.values())),r)
+    if r_max in (None, 'None'):
+        r_max = round(max(list(data_dict.values())),r)
+    map = Map(init_opts=opts.InitOpts(height=height, width=width))
     map.add("", values,is_map_symbol_show=False)     #,name_map=name_tran
     map.set_global_opts(visualmap_opts=opts.VisualMapOpts(max_=r_max, min_=r_min,is_piecewise=True,textstyle_opts=opts.TextStyleOpts(font_size=12,font_family='Cambria')),
                             legend_opts=opts.LegendOpts(is_show=False),
                             title_opts=opts.TitleOpts(title=title,title_textstyle_opts=opts.TextStyleOpts(color='Black',font_size=24,font_family='Cambria',font_weight='bold')))
-    map.set_series_opts(label_opts=opts.LabelOpts(is_show=True, color="black",font_size=12,font_family='Cambria'))    
+    if label:
+        map.set_series_opts(label_opts=opts.LabelOpts(is_show=True, color="black",font_size=12,font_family='Cambria'))
+    else:
+        map.set_series_opts(label_opts=opts.LabelOpts(is_show=False))
     # map.render(path="LCOH_Map_Max.html")
     # map.render_notebook()
 
     return map
 
-def H2_map_province(province,data_dict,title,r=1,label=True,height="600px", width="800px"):
+def H2_map_province(province, data_dict, title, r=1, label=True, height="600px", width="800px", *, r_min=None, r_max=None):
     values = [[i, round(data_dict[i],r)] for i in data_dict.keys()]
-    r_min = round(min(list(data_dict.values())),r)
-    r_max = round(max(list(data_dict.values())),r)
-    map = Map(init_opts=opts.InitOpts(height=height, width=width)) 
+    if r_min in (None, 'None'):
+        r_min = round(min(list(data_dict.values())),r)
+    if r_max in (None, 'None'):
+        r_max = round(max(list(data_dict.values())),r)
+    map = Map(init_opts=opts.InitOpts(height=height, width=width))
     map.add("",values,province,is_map_symbol_show=False)
     map.set_global_opts(visualmap_opts=opts.VisualMapOpts(max_=r_max, min_=r_min,is_piecewise=True,textstyle_opts=opts.TextStyleOpts(font_size=12,font_family='Cambria')),
                             legend_opts=opts.LegendOpts(is_show=False),
                             title_opts=opts.TitleOpts(title=title,title_textstyle_opts=opts.TextStyleOpts(color='Black',font_size=24,font_family='Cambria',font_weight='bold')))
-    if label == True:
-        map.set_series_opts(label_opts=opts.LabelOpts(is_show=True, color="black",font_size=12,font_family='Cambria'))    
+    if label:
+        map.set_series_opts(label_opts=opts.LabelOpts(is_show=True, color="black",font_size=12,font_family='Cambria'))
     else:
-        map.set_series_opts(label_opts=opts.LabelOpts(is_show=False))   
+        map.set_series_opts(label_opts=opts.LabelOpts(is_show=False))
     # map.render(path="LCOH_Map_Max.html")
     # map.render_notebook()
     return map
